@@ -586,8 +586,6 @@ theorem mKer_eq {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
 /-- `|log (1 - x) + x + x² / 2| ≤ x³ (1 - log (1 - x))` for `0 ≤ x < 1`. -/
 theorem abs_log_one_sub_add_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     |Real.log (1 - x) + x + x ^ 2 / 2| ≤ x ^ 3 * (1 - Real.log (1 - x)) := by
-  have hpos : 0 < 1 - x := by linarith
-
   have hs := (Real.hasSum_pow_div_log_of_abs_lt_one (abs_lt.2 ⟨by linarith, h1⟩))
   have h3 := (hasSum_nat_add_iff' 2).2 hs
   have h2 : HasSum (fun n : ℕ ↦ if n = 0 then (1 : ℝ) else x ^ n / n) (1 - Real.log (1 - x)) := by
