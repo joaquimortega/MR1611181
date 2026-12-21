@@ -318,16 +318,18 @@ theorem IsDensity.diag_eq (h : IsDensity Θ σ H) (j : Fin 2) (z : ℂ × ℂ) :
     H j j z = (‖H j j z‖ : ℂ) := by
   sorry
 
-theorem IsDensity.integral_dz_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ}
-    (hG : ContDiffOn ℝ (⊤ : ℕ∞) G bidisc) (h₁ : Integrable (fun ζ ↦ dz l G ζ * H j k ζ) σ)
+theorem IsDensity.integral_dz_eq (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ}
+    (hG : ContDiffOn ℝ (⊤ : ℕ∞) G bidisc)
+    {j k l : Fin 2} (h₁ : Integrable (fun ζ ↦ dz l G ζ * H j k ζ) σ)
     (h₂ : Integrable (fun ζ ↦ G ζ / rho (coord l ζ) * H j k ζ) σ)
     (h₃ : Integrable (fun ζ ↦ dz j G ζ * H l k ζ) σ)
     (h₄ : Integrable (fun ζ ↦ G ζ / rho (coord j ζ) * H l k ζ) σ) :
     ∫ ζ, dz l G ζ * H j k ζ ∂σ = ∫ ζ, dz j G ζ * H l k ζ ∂σ := by
   sorry
 
-theorem IsDensity.integral_dzbar_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ}
-    (hG : ContDiffOn ℝ (⊤ : ℕ∞) G bidisc) (h₁ : Integrable (fun ζ ↦ dzbar l G ζ * H j k ζ) σ)
+theorem IsDensity.integral_dzbar_eq (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ}
+    (hG : ContDiffOn ℝ (⊤ : ℕ∞) G bidisc)
+    {j k l : Fin 2} (h₁ : Integrable (fun ζ ↦ dzbar l G ζ * H j k ζ) σ)
     (h₂ : Integrable (fun ζ ↦ G ζ / rho (coord l ζ) * H j k ζ) σ)
     (h₃ : Integrable (fun ζ ↦ dzbar k G ζ * H j l ζ) σ)
     (h₄ : Integrable (fun ζ ↦ G ζ / rho (coord k ζ) * H j l ζ) σ) :

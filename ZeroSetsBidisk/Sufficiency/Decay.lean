@@ -230,10 +230,12 @@ theorem fstCompact_opSnd {k : ℂ → ℂ → ℂ} {F : ℂ × ℂ → ℂ} (hF 
   simp [h0.eq_zero w hw x hx]
 
 theorem fstCompact_opSnd_kerM (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerM φ) :=
-  fstCompact_opSnd (FstCompact.of_testFunction φ) (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerM
+  fstCompact_opSnd (FstCompact.of_testFunction φ)
+    (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerM
 
 theorem fstCompact_opSnd_tKer (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd tKer φ) :=
-  fstCompact_opSnd (FstCompact.of_testFunction φ) (SndCompact.of_testFunction φ).contDiffOn_opSnd_tKer
+  fstCompact_opSnd (FstCompact.of_testFunction φ)
+    (SndCompact.of_testFunction φ).contDiffOn_opSnd_tKer
 
 theorem fstCompact_opSnd_kerTbar (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerTbar φ) :=
   fstCompact_opSnd (FstCompact.of_testFunction φ)

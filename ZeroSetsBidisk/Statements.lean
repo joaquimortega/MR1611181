@@ -26,29 +26,12 @@ theorem IsSlicing.ae_eq {Θ : ClosedPositiveCurrent} {κ₁ κ₂ κ₁' κ₂' 
     (∀ᵐ w ∂volume.restrict disc, κ₁ w = κ₁' w) ∧ ∀ᵐ w ∂volume.restrict disc, κ₂ w = κ₂' w := by
   sorry
 
-/-- **Theorem 2.1.** -/
-theorem theorem21 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂)
-    {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ MemLp u (ENNReal.ofReal p) (volume.restrict bidisc)) ↔
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z ^ p < ∞ := by
-  sorry
-
 /-- The norm estimate in the necessity part of Theorem 2.1 (§2.2). -/
 theorem necessity {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     ∃ C : ℝ, ∀ (Θ : ClosedPositiveCurrent) (κ₁ κ₂ : Kernel ℂ ℂ), IsSlicing Θ κ₁ κ₂ →
       ∀ u : ℂ × ℂ → ℝ, IsSolution Θ u →
         eLpNorm (sliceMass κ₁ κ₂ ε) (ENNReal.ofReal p) (volume.restrict bidisc) ≤
           ENNReal.ofReal C * eLpNorm u (ENNReal.ofReal p) (volume.restrict bidisc) := by
-  sorry
-
-/-- The norm estimate in the sufficiency part of Theorem 2.1 (§2.3). -/
-theorem sufficiency {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    ∃ C : ℝ, ∀ (Θ : ClosedPositiveCurrent) (κ₁ κ₂ : Kernel ℂ ℂ), IsSlicing Θ κ₁ κ₂ →
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z ^ p < ∞ →
-        ∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧
-          eLpNorm u (ENNReal.ofReal p) (volume.restrict bidisc) ≤
-            ENNReal.ofReal C *
-              eLpNorm (sliceMass κ₁ κ₂ ε) (ENNReal.ofReal p) (volume.restrict bidisc) := by
   sorry
 
 /-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. -/
@@ -64,13 +47,6 @@ theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc
     (∃ f : ℂ × ℂ → ℂ, SameZeros f h ∧
       MemLp (fun z ↦ Real.log ‖f z‖) (ENNReal.ofReal p) (volume.restrict bidisc)) ↔
       ∫⁻ z in (bidisc : Set (ℂ × ℂ)), crossCount h ε z ^ p < ∞ := by
-  sorry
-
-/-- **Theorem 2.4** (Charpentier). -/
-theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂) :
-    (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ IntegrableOn u bidisc) ↔
-      (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
-        ∫⁻ z₁ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₂ z₁) < ∞ := by
   sorry
 
 /-- **Lemma 2.6** (Schur). -/
