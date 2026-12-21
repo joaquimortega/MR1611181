@@ -285,6 +285,20 @@ theorem measurable_bKer : Measurable (Function.uncurry bKer) :=
 theorem measurable_pKer : Measurable (Function.uncurry pKer) :=
   (measurable_const.div (measurable_norm_one_sub.pow_const 2)).ennreal_ofReal
 
+theorem measurable_pKer_comp {α : Type*} [MeasurableSpace α] {f g : α → ℂ} (hf : Measurable f)
+    (hg : Measurable g) : Measurable fun x ↦ pKer (f x) (g x) := by
+  have h : Measurable fun x ↦ ‖1 - conj (f x) * g x‖ :=
+    (measurable_const.sub ((Complex.continuous_conj.measurable.comp hf).mul hg)).norm
+  simp only [pKer]
+  exact (measurable_const.div (h.pow_const 2)).ennreal_ofReal
+
+theorem measurable_bKer_comp {α : Type*} [MeasurableSpace α] {f g : α → ℂ} (hf : Measurable f)
+    (hg : Measurable g) : Measurable fun x ↦ bKer (f x) (g x) := by
+  have h : Measurable fun x ↦ ‖1 - conj (f x) * g x‖ :=
+    (measurable_const.sub ((Complex.continuous_conj.measurable.comp hf).mul hg)).norm
+  simp only [bKer]
+  exact ((measurable_rho.comp hf).div (h.pow_const 3)).ennreal_ofReal
+
 theorem pKer_comm (ζ z : ℂ) : pKer ζ z = pKer z ζ := by rw [pKer, norm_one_sub_comm, pKer]
 
 /-- The estimate `lintegral_rho_rpow_div_le` for a natural exponent `n`, in the form used below. -/
