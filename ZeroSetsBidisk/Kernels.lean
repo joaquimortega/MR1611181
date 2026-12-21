@@ -150,7 +150,7 @@ theorem congr_of_eventuallyEq (h : HasWirtAt f a b z) (hg : g =ᶠ[nhds z] f) :
 
 end HasWirtAt
 
-/-! ## Elementary facts on `ρ` and `u` -/
+/-! ## Facts of M01 (identical statements in `Disc.lean`) -/
 
 theorem mem_disc {z : ℂ} : z ∈ disc ↔ ‖z‖ < 1 := by simp [disc]
 
@@ -161,6 +161,18 @@ theorem rho_pos {ζ : ℂ} (h : ζ ∈ disc) : 0 < rho ζ := by
   unfold rho; nlinarith [norm_nonneg ζ]
 
 theorem rho_le_one (ζ : ℂ) : rho ζ ≤ 1 := by unfold rho; nlinarith [norm_nonneg ζ]
+
+/-- `ρ(ζ) ≤ 2 |1 - ζ̄ w|`. -/
+theorem rho_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
+    rho ζ ≤ 2 * ‖1 - conj ζ * w‖ := by
+  have h1 := norm_sub_norm_le (1 : ℂ) (conj ζ * w)
+  rw [norm_one, norm_mul, RCLike.norm_conj] at h1
+  have := mem_disc.1 hζ
+  have := mem_disc.1 hw
+  unfold rho
+  nlinarith [norm_nonneg ζ, norm_nonneg w]
+
+/-! ## Elementary facts on `ρ` and `u` -/
 
 theorem ofReal_rho (ζ : ℂ) : (rho ζ : ℂ) = 1 - ζ * conj ζ := by
   rw [mul_conj']; simp [rho]
@@ -194,16 +206,6 @@ theorem norm_sq_sub_norm_sq (ζ w : ℂ) :
   simp only [rho, Complex.sq_norm, Complex.normSq_apply, sub_re, sub_im, mul_re, mul_im, conj_re,
     conj_im, one_re, one_im]
   ring
-
-/-- `ρ(ζ) ≤ 2 |1 - ζ̄ w|`. -/
-theorem rho_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
-    rho ζ ≤ 2 * ‖1 - conj ζ * w‖ := by
-  have h1 := norm_sub_norm_le (1 : ℂ) (conj ζ * w)
-  rw [norm_one, norm_mul, RCLike.norm_conj] at h1
-  have := mem_disc.1 hζ
-  have := mem_disc.1 hw
-  unfold rho
-  nlinarith [norm_nonneg ζ, norm_nonneg w]
 
 theorem rho_snd_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     rho w ≤ 2 * ‖1 - conj ζ * w‖ := by
@@ -519,23 +521,17 @@ theorem contDiffOn_kerTbar :
     ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ kerTbar p.1 p.2) (disc ×ˢ disc) :=
   contDiffOn_tKer.star
 
-theorem measurable_rho : Measurable rho := by unfold rho; fun_prop
-
 theorem measurable_mKer : Measurable (Function.uncurry mKer) := by
-  have := measurable_rho
+  have : Measurable rho := by unfold rho; fun_prop
   unfold Function.uncurry mKer; fun_prop
 
 theorem measurable_hKer : Measurable (Function.uncurry hKer) := by
-  have := measurable_rho
+  have : Measurable rho := by unfold rho; fun_prop
   unfold Function.uncurry hKer; fun_prop
 
 theorem measurable_tKer : Measurable (Function.uncurry tKer) := by
-  have := measurable_rho
+  have : Measurable rho := by unfold rho; fun_prop
   unfold Function.uncurry tKer; fun_prop
-
-theorem measurable_bKer : Measurable (Function.uncurry bKer) := by
-  have := measurable_rho
-  unfold Function.uncurry bKer; fun_prop
 
 /-! ## Bounds (K3) -/
 

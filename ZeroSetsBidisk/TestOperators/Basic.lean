@@ -25,7 +25,7 @@ namespace ZB
 
 /-! ## Elementary facts on `dz` and `dzbar` -/
 
-theorem mem_bidisc {ζ : ℂ × ℂ} : ζ ∈ (bidisc : Set (ℂ × ℂ)) ↔ ζ.1 ∈ disc ∧ ζ.2 ∈ disc := Iff.rfl
+theorem mem_bidisc {ζ : ℂ × ℂ} : ζ ∈ bidisc ↔ ζ.1 ∈ disc ∧ ζ.2 ∈ disc := Iff.rfl
 
 theorem isOpen_bidisc : IsOpen (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen
 

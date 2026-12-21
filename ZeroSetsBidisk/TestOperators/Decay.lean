@@ -404,6 +404,32 @@ theorem SuppFst.opSnd {K : Set ℂ} {F : ℂ × ℂ → ℂ} (hF : SuppFst K F) 
 theorem exists_bound_testFunction (φ : 𝓓(bidisc, ℂ)) : ∃ A : ℝ, ∀ z, ‖φ z‖ ≤ A :=
   φ.contDiff.continuous.bounded_above_of_compact_support φ.hasCompactSupport
 
+/-- `M φ` and its derivatives in the first variable, for a test function `φ`: the form used when
+`ζ₂` stays in a compact set. -/
+theorem exists_opFst_kerM_bounds (φ : 𝓓(bidisc, ℂ)) : ∃ C : ℝ≥0, ∀ ζ ∈ bidisc,
+    ‖opFst kerM φ ζ‖ ≤ C * rho ζ.1 ^ 3 ∧ ‖dz 0 (opFst kerM φ) ζ‖ ≤ C * rho ζ.1 ^ 2 ∧
+      ‖dzbar 0 (opFst kerM φ) ζ‖ ≤ C * rho ζ.1 ^ 2 ∧
+      ‖dz 0 (dzbar 0 (opFst kerM φ)) ζ‖ ≤ C := by
+  obtain ⟨K, hKd, hK, hf, _⟩ := exists_suppFst_suppSnd φ
+  obtain ⟨C, hC⟩ := exists_hasDecay hK hKd
+  obtain ⟨A, hA⟩ := exists_bound_testFunction φ
+  have hA0 : 0 ≤ A := (norm_nonneg _).trans (hA 0)
+  have hC0 := hC.nonneg
+  refine ⟨⟨(C + 1) * A, by positivity⟩, fun ζ hζ ↦ ?_⟩
+  have hr := (rho_pos (mem_bidisc.1 hζ).1).le
+  have mono {x : ℝ} (n : ℕ) (h : x ≤ C * rho ζ.1 ^ n * A) : x ≤ (C + 1) * A * rho ζ.1 ^ n := by
+    have : 0 ≤ A * rho ζ.1 ^ n := by positivity
+    linarith
+  refine ⟨mono 3 (hC.opFst_kerM hf hζ fun w _ ↦ hA _),
+    mono 2 (hC.dz_opFst_kerM hf hζ fun w _ ↦ hA _),
+    mono 2 (hC.dzbar_opFst_kerM hf hζ fun w _ ↦ hA _), ?_⟩
+  have h := hC.dz_dzbar_opFst_kerM hf hζ fun w _ ↦ hA _
+  have h1 : C * rho ζ.1 ^ 1 * A ≤ C * 1 * A := by
+    rw [pow_one]; gcongr; exact rho_le_one _
+  have h2 := norm_le_norm_add_norm_sub' (dz 0 (dzbar 0 (opFst kerM φ)) ζ) (φ ζ)
+  change _ ≤ (C + 1) * A
+  linarith [hA ζ]
+
 /-- The function `G = T₀ ∂₀ M₁ ∂̄₁φ`. -/
 def mixedG (φ : ℂ × ℂ → ℂ) : ℂ × ℂ → ℂ := opFst tKer (dz 0 (opSnd kerM (dzbar 1 φ)))
 
