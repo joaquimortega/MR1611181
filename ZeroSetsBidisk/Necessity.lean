@@ -53,7 +53,7 @@ theorem IsSolution.swap (h : IsSolution Θ u) : IsSolution Θ.swap fun z ↦ u z
   · refine (locallyIntegrableOn_iff bidisc.isOpen.isLocallyClosed).2 fun K hK hKc ↦ ?_
     have h1 : IntegrableOn u (Prod.swap ⁻¹' K) := by
       refine h.locallyIntegrableOn.integrableOn_compact_subset
-        (fun z hz ↦ swap_mem_bidisc_iff.1 (hK hz)) ?_
+        (fun z hz ↦ swap_mem_bidisc.1 (hK hz)) ?_
       exact (Homeomorph.prodComm ℂ ℂ).isCompact_preimage.2 hKc
     exact (hmp.integrableOn_comp_preimage he).2 h1
   · rw [ClosedPositiveCurrent.swap_coeff, h.coeff_eq]
@@ -69,7 +69,7 @@ theorem IsSolution.swap (h : IsSolution Θ u) : IsSolution Θ.swap fun z ↦ u z
     refine Eq.trans ?_ h3
     congr 2
     ext z
-    exact swap_mem_bidisc_iff.symm
+    exact swap_mem_bidisc.symm
 
 theorem dz_dzbar_prodTest_zero (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
     dz 0 (dzbar 0 (prodTest χ ψ)) z = ddbar χ z.1 * ψ z.2 := by
@@ -306,7 +306,7 @@ theorem exists_lintegral_sliceMass_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 
     refine Eq.trans ?_ h3
     congr 2
     ext z
-    exact swap_mem_bidisc_iff.symm
+    exact swap_mem_bidisc.symm
   rw [hsw fun z ↦ ‖u z‖ₑ ^ p] at h2
   rw [← hsw fun z ↦ κ₂ z.2 (pdisc ε z.1) ^ p] at h2
   calc _ ≤ ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (2 : ℝ≥0∞) ^ (p - 1) *

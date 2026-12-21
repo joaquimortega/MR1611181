@@ -28,19 +28,6 @@ namespace ZB
 
 /-! ## Test functions -/
 
-@[simp] theorem testDz_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
-    testDz j φ z = dz j φ z := rfl
-
-@[simp] theorem testDzbar_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
-    testDzbar j φ z = dzbar j φ z := rfl
-
-theorem coe_testDz (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) : (testDz j φ : ℂ × ℂ → ℂ) = dz j φ := rfl
-
-theorem coe_testDzbar (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) :
-    (testDzbar j φ : ℂ × ℂ → ℂ) = dzbar j φ := rfl
-
-theorem contDiff_two (φ : 𝓓(bidisc, ℂ)) : ContDiff ℝ 2 φ := φ.contDiff.of_le (by simp)
-
 /-- `∑ ξ_j ξ̄_k ∂_j ∂̄_k φ`, `ξ = (1, c)`, as a test function. -/
 def testLevi (c : ℂ) (φ : 𝓓(bidisc, ℂ)) : 𝓓(bidisc, ℂ) :=
   testDz 0 (testDzbar 0 φ) + conj c • testDz 0 (testDzbar 1 φ) + c • testDz 1 (testDzbar 0 φ) +
@@ -77,8 +64,6 @@ def shear (c : ℂ) : ℂ × ℂ ≃ᵐ ℂ × ℂ := (Homeomorph.mk
     left_inv := fun x ↦ by simp
     right_inv := fun x ↦ by simp } (by fun_prop) (by fun_prop)).toMeasurableEquiv
 
-theorem shear_apply (c : ℂ) (x : ℂ × ℂ) : shear c x = (x.1, x.2 + c * x.1) := rfl
-
 theorem measurePreserving_shear (c : ℂ) : MeasurePreserving (shear c) := by
   have h : MeasurePreserving (fun x : ℂ × ℂ ↦ (x.1, x.2 + c * x.1))
       ((volume : Measure ℂ).prod volume) ((volume : Measure ℂ).prod volume) :=
@@ -91,7 +76,7 @@ theorem ae_order_line_ne_top {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
     (h0 : ∃ z ∈ bidisc, h z ≠ 0) (c : ℂ) :
     ∀ᵐ w : ℂ, ∀ a ∈ lineSet c w, analyticOrderAt (fun s ↦ h (s, w + c * s)) a ≠ ⊤ := by
   have h1 : ∀ᵐ z : ℂ × ℂ, z ∈ (bidisc : Set (ℂ × ℂ)) → h z ≠ 0 :=
-    (ae_restrict_iff' measurable_bidisc).1 (ae_ne_zero hh h0)
+    (ae_restrict_iff' measurableSet_bidisc).1 (ae_ne_zero hh h0)
   have h2 := (measurePreserving_shear c).quasiMeasurePreserving.ae h1
   have h3 : ∀ᵐ x : ℂ × ℂ, shear c x.swap ∈ (bidisc : Set (ℂ × ℂ)) → h (shear c x.swap) ≠ 0 :=
     (Measure.measurePreserving_swap (μ := (volume : Measure ℂ))

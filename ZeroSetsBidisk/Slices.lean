@@ -31,18 +31,18 @@ variable {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)} {H : Fin 2 →
 /-! ### The measures `θ_jj` -/
 
 theorem IsDensity.diagMeasure_compl (h : IsDensity Θ σ H) (j : Fin 2) :
-    h.diagMeasure j (bidisc : Set (ℂ × ℂ))ᶜ = 0 :=
+    diagMeasure σ H j (bidisc : Set (ℂ × ℂ))ᶜ = 0 :=
   withDensity_absolutelyContinuous _ _ h.measure_compl
 
 theorem IsDensity.diagMeasure_lt_top (h : IsDensity Θ σ H) (j : Fin 2) (K : Set (ℂ × ℂ))
-    (hKb : K ⊆ (bidisc : Set (ℂ × ℂ))) (hK : IsCompact K) : h.diagMeasure j K < ∞ := by
+    (hKb : K ⊆ (bidisc : Set (ℂ × ℂ))) (hK : IsCompact K) : diagMeasure σ H j K < ∞ := by
   rw [diagMeasure, withDensity_apply _ hK.measurableSet]
   refine (lintegral_mono (g := 1) fun z ↦ ?_).trans_lt (by simpa using h.lt_top K hKb hK)
   rw [← ofReal_norm]
   exact ENNReal.ofReal_le_one.2 (h.norm_le_one _ _ _)
 
 theorem IsDensity.integral_diagMeasure (h : IsDensity Θ σ H) (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) :
-    ∫ z, φ z ∂(h.diagMeasure j) = Θ.coeff j j φ := by
+    ∫ z, φ z ∂(diagMeasure σ H j) = Θ.coeff j j φ := by
   rw [h.coeff_eq, diagMeasure, integral_withDensity_eq_integral_toReal_smul
     (h.measurable j j).eNorm (Eventually.of_forall fun z ↦ by simp)]
   refine integral_congr_ae (Eventually.of_forall fun z ↦ ?_)
@@ -67,7 +67,7 @@ theorem exists_isSliceKernel_left (Θ : ClosedPositiveCurrent) :
     exact integrable_testFunction (h.diagMeasure_lt_top 0) φ
   refine Eq.trans ?_ (Measure.integral_compProd hi)
   rw [hcomp, ← h.integral_diagMeasure]
-  exact (he.integral_map (μ := h.diagMeasure 0) fun x : ℂ × ℂ ↦ φ x.swap).symm
+  exact (he.integral_map (μ := diagMeasure σ H 0) fun x : ℂ × ℂ ↦ φ x.swap).symm
 
 /-- The slices `θ₁₁(·, z₂)` and `θ₂₂(z₁, ·)` exist. -/
 theorem exists_isSlicing (Θ : ClosedPositiveCurrent) : ∃ κ₁ κ₂ : Kernel ℂ ℂ, IsSlicing Θ κ₁ κ₂ := by
@@ -91,7 +91,7 @@ theorem swap (h : IsSlicing Θ κ₁ κ₂) : IsSlicing Θ.swap κ₂ κ₁ wher
 /-! ### Fubini's formula -/
 
 theorem compProd_left (h : IsSlicing Θ κ₁ κ₂) (hd : IsDensity Θ σ H) :
-    volume.restrict disc ⊗ₘ κ₁ = (hd.diagMeasure 0).map Prod.swap :=
+    volume.restrict disc ⊗ₘ κ₁ = (diagMeasure σ H 0).map Prod.swap :=
   h.left.compProd_eq_of_forall_testFunction (hd.diagMeasure_compl 0) (hd.diagMeasure_lt_top 0)
     fun φ ↦ by rw [hd.integral_diagMeasure, h.coeff_left]
 
@@ -104,7 +104,7 @@ theorem lintegral_left (h : IsSlicing Θ κ₁ κ₂) (hd : IsDensity Θ σ H) {
     (hF.comp measurable_swap)
   rw [h.compProd_left hd, lintegral_map (hF.comp measurable_swap) measurable_swap] at h1
   refine Eq.trans ?_ h1
-  simp only [Function.comp_def, Prod.swap_swap, IsDensity.diagMeasure]
+  simp only [Function.comp_def, Prod.swap_swap, diagMeasure]
   rw [lintegral_withDensity_eq_lintegral_mul _ (hd.measurable 0 0).eNorm hF]
   simp only [Pi.mul_apply, mul_comm]
 

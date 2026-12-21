@@ -53,12 +53,12 @@ theorem zeroMeasure_apply (g : ℂ → ℂ) {S : Set ℂ} (hS : MeasurableSet S)
 theorem isDiscMeasure_zeroMeasure {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g disc)
     (hne : ∀ z ∈ disc, analyticOrderAt g z ≠ ⊤) : IsDiscMeasure (zeroMeasure g) where
   measure_compl := by
-    rw [← lintegral_indicator_one isOpen_unitDisc.measurableSet.compl, lintegral_zeroMeasure]
+    rw [← lintegral_indicator_one isOpen_disc.measurableSet.compl, lintegral_zeroMeasure]
     simp
   lt_top K hK hKc := by
     rw [← lintegral_indicator_one hKc.measurableSet, lintegral_zeroMeasure]
     refine ENNReal.mul_lt_top ENNReal.ofReal_lt_top ?_
-    have hfin := (finite_support_order_mul isOpen_unitDisc hg hne hKc hK).preimage
+    have hfin := (finite_support_order_mul isOpen_disc hg hne hKc hK).preimage
       (Subtype.val_injective.injOn (s := (Subtype.val : disc → ℂ) ⁻¹' _))
     rw [tsum_eq_sum (s := hfin.toFinset) fun a ha ↦ ?_]
     · refine ENNReal.sum_lt_top.2 fun a _ ↦ ENNReal.mul_lt_top ?_ ?_
@@ -77,14 +77,14 @@ theorem isDiscMeasure_zeroMeasure {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g di
 theorem integral_zeroMeasure {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g disc)
     (hne : ∀ z ∈ disc, analyticOrderAt g z ≠ ⊤) {χ : ℂ → ℝ} (hχ : IsDiscTest χ) :
     ∫ z, χ z ∂(zeroMeasure g) = ∫ z, Real.log ‖g z‖ * (Δ χ z / 4) := by
-  have h1 := integral_log_norm_mul_laplacian_eq isOpen_unitDisc hg hne hχ.contDiff
+  have h1 := integral_log_norm_mul_laplacian_eq isOpen_disc hg hne hχ.contDiff
     hχ.hasCompactSupport hχ.tsupport_subset
   simp_rw [← mul_div_assoc]
   rw [integral_div, h1, integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hχ.nonneg)
     hχ.contDiff.continuous.aestronglyMeasurable, lintegral_zeroMeasure]
   obtain ⟨S, hS⟩ : ∃ S : Finset ℂ, (S : Set ℂ) =
       {a ∈ tsupport χ | analyticOrderNatAt g a ≠ 0} :=
-    ⟨(finite_support_order_mul isOpen_unitDisc hg hne hχ.hasCompactSupport.isCompact
+    ⟨(finite_support_order_mul isOpen_disc hg hne hχ.hasCompactSupport.isCompact
       hχ.tsupport_subset).toFinset, by simp⟩
   have hSd : ∀ a ∈ S, a ∈ disc := fun a ha ↦
     hχ.tsupport_subset ((hS ▸ Finset.mem_coe.2 ha : a ∈ {a ∈ tsupport χ | _}).1)
@@ -116,21 +116,13 @@ theorem integral_zeroMeasure {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g disc)
 
 /-- The tensor product `χ(z₁) ψ(z₂)` of two real test functions of the disc. -/
 def tensorTest {χ ψ : ℂ → ℝ} (hχ : IsDiscTest χ) (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ)
-    (hψc : HasCompactSupport ψ) (hψs : tsupport ψ ⊆ disc) : 𝓓(bidisc, ℂ) where
-  toFun z := (χ z.1 * ψ z.2 : ℝ)
-  contDiff' := Complex.ofRealCLM.contDiff.comp
-    ((hχ.contDiff.comp contDiff_fst).mul (hψ.comp contDiff_snd))
-  hasCompactSupport' := by
-    refine HasCompactSupport.of_support_subset_isCompact
-      (hχ.hasCompactSupport.isCompact.prod hψc.isCompact) fun z hz ↦ ?_
-    have h : χ z.1 * ψ z.2 ≠ 0 := by simpa using hz
-    exact ⟨subset_tsupport _ (left_ne_zero_of_mul h), subset_tsupport _ (right_ne_zero_of_mul h)⟩
-  tsupport_subset' := by
-    refine (closure_minimal (t := tsupport χ ×ˢ tsupport ψ) (fun z hz ↦ ?_)
-      ((isClosed_tsupport _).prod (isClosed_tsupport _))).trans
-      (prod_mono hχ.tsupport_subset hψs)
-    have h : χ z.1 * ψ z.2 ≠ 0 := by simpa using hz
-    exact ⟨subset_tsupport _ (left_ne_zero_of_mul h), subset_tsupport _ (right_ne_zero_of_mul h)⟩
+    (hψc : HasCompactSupport ψ) (hψs : tsupport ψ ⊆ disc) : 𝓓(bidisc, ℂ) :=
+  prodTest
+    ⟨fun z ↦ χ z, Complex.ofRealCLM.contDiff.comp hχ.contDiff,
+      hχ.hasCompactSupport.comp_left Complex.ofReal_zero,
+      (tsupport_comp_subset Complex.ofReal_zero χ).trans hχ.tsupport_subset⟩
+    ⟨fun z ↦ ψ z, Complex.ofRealCLM.contDiff.comp hψ, hψc.comp_left Complex.ofReal_zero,
+      (tsupport_comp_subset Complex.ofReal_zero ψ).trans hψs⟩
 
 theorem levi_zero_tensorTest {χ ψ : ℂ → ℝ} (hχ : IsDiscTest χ)
     (hψ : ContDiff ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) ψ) (hψc : HasCompactSupport ψ)
@@ -142,7 +134,7 @@ theorem levi_zero_tensorTest {χ ψ : ℂ → ℝ} (hχ : IsDiscTest χ)
   let l : ℝ →L[ℝ] ℂ := (ψ w) • Complex.ofRealCLM
   have h2 : (fun s ↦ tensorTest hχ hψ hψc hψs (s, w)) = l ∘ χ := by
     ext s
-    change ((χ s * ψ w : ℝ) : ℂ) = l (χ s)
+    change (χ s : ℂ) * (ψ w : ℂ) = l (χ s)
     simp [l, mul_comm]
   have hχ2 : ContDiff ℝ 2 χ := hχ.contDiff.of_le (by simp)
   rw [h2, hχ2.contDiffAt.laplacian_CLM_comp_left]
@@ -153,7 +145,7 @@ theorem levi_zero_tensorTest {χ ψ : ℂ → ℝ} (hχ : IsDiscTest χ)
 theorem locallyIntegrableOn_slice_log {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc)
     (h0 : ∃ z ∈ bidisc, h z ≠ 0) {χ : ℂ → ℝ} (hχ : IsDiscTest χ) :
     LocallyIntegrableOn (fun w ↦ ∫ s, Real.log ‖h (s, w)‖ * (Δ χ s / 4)) disc := by
-  refine (locallyIntegrableOn_iff isOpen_unitDisc.isLocallyClosed).2 fun K hKd hK ↦ ?_
+  refine (locallyIntegrableOn_iff isOpen_disc.isLocallyClosed).2 fun K hKd hK ↦ ?_
   have hΔs : Function.support (Δ χ) ⊆ tsupport χ := fun z hz ↦ by
     by_contra hz'
     refine hz ?_
@@ -179,7 +171,7 @@ theorem locallyIntegrableOn_slice_log {h : ℂ × ℂ → ℂ} (hh : Differentia
 /-- The two sides of the slice identity are locally integrable: the side of the kernel. -/
 theorem locallyIntegrableOn_slice_kernel {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {χ : ℂ → ℝ}
     (hχ : IsDiscTest χ) : LocallyIntegrableOn (fun w ↦ ∫ s, χ s ∂(κ w)) disc := by
-  refine (locallyIntegrableOn_iff isOpen_unitDisc.isLocallyClosed).2 fun K hKd hK ↦ ?_
+  refine (locallyIntegrableOn_iff isOpen_disc.isLocallyClosed).2 fun K hKd hK ↦ ?_
   have hT : IsCompact (tsupport χ) := hχ.hasCompactSupport
   obtain ⟨C, hC⟩ := hχ.contDiff.continuous.bounded_above_of_compact_support hχ.hasCompactSupport
   have hcont := hχ.contDiff.continuous
@@ -220,11 +212,11 @@ theorem ae_integral_slice_eq {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
       ∫ s, χ s ∂(κ w) = ∫ s, Real.log ‖h (s, w)‖ * (Δ χ s / 4) := by
   have hloc := (locallyIntegrableOn_slice_kernel hκ hχ).sub
     (locallyIntegrableOn_slice_log hh h0 hχ)
-  have key := isOpen_unitDisc.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc ?_
-  · rw [ae_restrict_iff' isOpen_unitDisc.measurableSet]
+  have key := isOpen_disc.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc ?_
+  · rw [ae_restrict_iff' isOpen_disc.measurableSet]
     filter_upwards [key] with w hw hwd using sub_eq_zero.1 (hw hwd)
   intro ψ hψ hψc hψs
-  let Ψ : 𝓓((⟨disc, isOpen_unitDisc⟩ : Opens ℂ), ℝ) := ⟨ψ, hψ, hψc, hψs⟩
+  let Ψ : 𝓓((⟨disc, isOpen_disc⟩ : Opens ℂ), ℝ) := ⟨ψ, hψ, hψc, hψs⟩
   have hi1 : Integrable fun w ↦ ψ w • ∫ s, χ s ∂(κ w) :=
     Ψ.integrable_smul (locallyIntegrableOn_slice_kernel hκ hχ)
   have hi2 : Integrable fun w ↦ ψ w • ∫ s, Real.log ‖h (s, w)‖ * (Δ χ s / 4) :=
@@ -237,12 +229,12 @@ theorem ae_integral_slice_eq {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ
       have h1 : ψ w = 0 := image_eq_zero_of_notMem_tsupport fun h' ↦ hw (hψs h')
       rw [h1, zero_smul]
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero h2, ← integral_complex_ofReal]
-    refine setIntegral_congr_fun isOpen_unitDisc.measurableSet fun w _ ↦ ?_
+    refine setIntegral_congr_fun isOpen_disc.measurableSet fun w _ ↦ ?_
     have h1 : ψ w • ∫ s, χ s ∂(κ w) = ∫ s, χ s * ψ w ∂(κ w) := by
       rw [integral_mul_const, smul_eq_mul, mul_comm]
     simp only [h1]
     rw [← integral_complex_ofReal]
-    rfl
+    exact integral_congr_ae (ae_of_all _ fun s ↦ (Complex.ofReal_mul _ _).symm)
   have hlevi : ∀ z, dz 0 (dzbar 0 φ) z = levi 0 φ z := fun z ↦ by simp [levi]
   have hL : ∫ z in (bidisc : Set (ℂ × ℂ)), (Real.log ‖h z‖ : ℂ) * dz 0 (dzbar 0 φ) z =
       ((∫ w, ψ w • ∫ s, Real.log ‖h (s, w)‖ * (Δ χ s / 4) : ℝ) : ℂ) := by
@@ -269,7 +261,7 @@ theorem ae_slice_eq_zeroMeasure {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn 
     ∀ᵐ w ∂(volume.restrict disc), κ w = zeroMeasure fun s ↦ h (s, w) := by
   obtain ⟨S, hSc, hS, hsep⟩ := exists_countable_separating
   have h1 := (ae_ball_iff hSc).2 fun χ hχ ↦ ae_integral_slice_eq hh h0 hκ hκφ (hS χ hχ)
-  filter_upwards [h1, ae_order_fst_ne_top hh h0, ae_restrict_mem isOpen_unitDisc.measurableSet]
+  filter_upwards [h1, ae_order_fst_ne_top hh h0, ae_restrict_mem isOpen_disc.measurableSet]
     with w hw hne hwd
   refine hsep _ _ ⟨hκ.measure_compl w, hκ.lt_top w⟩
     (isDiscMeasure_zeroMeasure (analyticOnNhd_fst hh hwd) hne) fun χ hχ ↦ ?_
@@ -277,31 +269,13 @@ theorem ae_slice_eq_zeroMeasure {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn 
 
 /-! ## Exchange of the variables -/
 
-/-- `φ(z₂, z₁)` as a test function. -/
-def testSwap (φ : 𝓓(bidisc, ℂ)) : 𝓓(bidisc, ℂ) where
-  toFun z := φ z.swap
-  contDiff' := φ.contDiff.comp (contDiff_snd.prodMk contDiff_fst)
-  hasCompactSupport' := φ.hasCompactSupport.comp_homeomorph (Homeomorph.prodComm ℂ ℂ)
-  tsupport_subset' := fun z hz ↦ by
-    have h1 : z ∈ Prod.swap ⁻¹' tsupport φ :=
-      closure_minimal (t := Prod.swap ⁻¹' tsupport φ) (fun y hy ↦ subset_tsupport φ hy)
-        ((isClosed_tsupport φ).preimage continuous_swap) hz
-    exact (φ.tsupport_subset h1).symm
-
-theorem fderiv_swap (φ : ℂ × ℂ → ℂ) (z v : ℂ × ℂ) :
-    fderiv ℝ (fun y ↦ φ y.swap) z v = fderiv ℝ φ z.swap v.swap := by
-  have h := (ContinuousLinearEquiv.prodComm ℝ ℂ ℂ).comp_right_fderiv (f := φ) (x := z)
-  exact congrArg (fun L ↦ L v) h
-
 theorem dz_zero_swap (φ : ℂ × ℂ → ℂ) :
-    dz 0 (fun y ↦ φ y.swap) = fun z ↦ dz 1 φ z.swap := by
-  ext z
-  simp [dz, fderiv_swap, dir]
+    dz 0 (fun y ↦ φ y.swap) = fun z ↦ dz 1 φ z.swap :=
+  funext fun z ↦ dz_comp_swap φ z 0
 
 theorem dzbar_zero_swap (φ : ℂ × ℂ → ℂ) :
-    dzbar 0 (fun y ↦ φ y.swap) = fun z ↦ dzbar 1 φ z.swap := by
-  ext z
-  simp [dzbar, fderiv_swap, dir]
+    dzbar 0 (fun y ↦ φ y.swap) = fun z ↦ dzbar 1 φ z.swap :=
+  funext fun z ↦ dzbar_comp_swap φ z 0
 
 theorem differentiableOn_swap {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) :
     DifferentiableOn ℂ (fun z : ℂ × ℂ ↦ h z.swap) bidisc :=
@@ -329,13 +303,13 @@ theorem ae_slice_eq {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc
   · obtain ⟨q, hq, hq0⟩ := h0
     refine ae_slice_eq_zeroMeasure (differentiableOn_swap hh)
       ⟨q.swap, hq.symm, by simpa using hq0⟩ hκ.right fun φ ↦ ?_
-    have h1 := (hΘ.coeff_eq 1 1 (testSwap φ)).symm.trans (hκ.coeff_right (testSwap φ))
+    have h1 := (hΘ.coeff_eq 1 1 (swapTest φ)).symm.trans (hκ.coeff_right (swapTest φ))
     refine Eq.trans ?_ h1
     rw [← setIntegral_swap]
     refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
     dsimp only
-    have h2 : (φ : ℂ × ℂ → ℂ) = fun y ↦ testSwap φ y.swap := rfl
-    rw [h2, dzbar_zero_swap, dz_zero_swap (dzbar 1 (testSwap φ))]
+    have h2 : (φ : ℂ × ℂ → ℂ) = fun y ↦ swapTest φ y.swap := rfl
+    rw [h2, dzbar_zero_swap, dz_zero_swap (dzbar 1 (swapTest φ))]
     simp
 
 /-- The function (1) of the paper for `i∂∂̄ log |h|` is `(π/2) n_V` almost everywhere. -/
@@ -346,7 +320,7 @@ theorem sliceMass_ae_eq {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bi
       sliceMass κ₁ κ₂ ε z = ENNReal.ofReal (π / 2) * crossCount h ε z := by
   obtain ⟨h1, h2⟩ := ae_slice_eq hh h0 hΘ hκ
   have hms : ∀ z, MeasurableSet (pdisc ε z) := fun z ↦ by
-    refine isOpen_unitDisc.measurableSet.inter (measurableSet_lt (α := ℝ) ?_ measurable_const)
+    refine isOpen_disc.measurableSet.inter (measurableSet_lt (α := ℝ) ?_ measurable_const)
     fun_prop
   have h3 : (volume : Measure (ℂ × ℂ)).restrict (bidisc : Set (ℂ × ℂ)) =
       (volume.restrict disc).prod (volume.restrict disc) := (Measure.prod_restrict _ _).symm

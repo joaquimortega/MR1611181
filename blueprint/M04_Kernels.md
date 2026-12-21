@@ -14,7 +14,7 @@ and the identities and bounds are proved.
 
 ## 1. Calculus
 `dz₁ f`, `dzbar₁ f`: ∂f, ∂̄f in one variable. `HasWirtAt f a b z` : `f` has real derivative v ↦ a v + b v̄ at z, i.e. ∂f = a,
-∂̄f = b (`dz_eq`, `dzbar_eq`, `unique`, `of_differentiableAt`). Rules: `const`, `of_hasDerivAt` (holomorphic: b = 0), `conj_id`,
+∂̄f = b (`dz_eq`, `dzbar_eq`, `of_differentiableAt`). Rules: `const`, `of_hasDerivAt` (holomorphic: b = 0), `conj_id`,
 `star` (conjugate: (b̄, ā)), `add`, `sub`, `mul`, `const_mul`, `pow`, `inv`, `comp` (with a holomorphic function), `log_normSq`:
 ∂ log|f|² = a/f + conj(b/f). `self_left`, `self_right` replace a (or b) by `dz₁ f z` (`dzbar₁ f z`); useful after an `∃ a`.
 
@@ -42,8 +42,8 @@ The identity ∂̄_ζ∂_w S = -∂_w t gives (O4) without the maximum principle
 is O(ρ²): from 1/(ζ-w) - ζ̄u = ρu/(ζ-w), used twice, and w̄ū + w̄ū² - ζ̄(ū²-1) = ρw̄(ū+ū²).
 
 ## 4. Bounds (K3)
-Elementary: ρ(ζ), ρ(w) ≤ 2|1-ζ̄w| ≤ 4, so |u| ≥ ½; |1-ζ̄w|² - |ζ-w|² = ρ(ζ)ρ(w) (`norm_sq_sub_norm_sq`).
-* `norm_qKer_le` (6), `abs_hKer_le` (7), `norm_tKer_le` (3): 1 ≤ 8|u|³, |u| ≤ 4|u|³, |u|² ≤ 2|u|³ and π > 3.
+Elementary: ρ(ζ), ρ(w) ≤ 2|1-ζ̄w| ≤ 4, so |u| ≥ ½; |1-ζ̄w|² - |ζ-w|² = ρ(ζ)ρ(w) (`sq_norm_sub_sq_norm`, M01).
+* `abs_hKer_le` (7), `norm_tKer_le` (3): 1 ≤ 8|u|³, |u| ≤ 4|u|³, |u|² ≤ 2|u|³ and π > 3.
 * `mKer_eq`: with d = |1-ζ̄z|, x = ρ(ζ)ρ(z)/d² = 1-|φ|²,
   π m = [log(1-x)+x+x²/2] + ρ³|z|²(2d²+2ρ(z)+|z|²ρ)/(2d⁴). It also holds for ζ = z with `Real.log 0 = 0`.
   Proof: real coordinates, ζ̄z = X+iY, `mKer_aux`: X is eliminated by 2(1-X) = d²+1-|ζ|²|z|², Y² by Y² = d²-(1-X)².
@@ -57,8 +57,8 @@ Elementary: ρ(ζ), ρ(w) ≤ 2|1-ζ̄w| ≤ 4, so |u| ≥ ½; |1-ζ̄w|² - |ζ
 
 ## NOTEBOOK candidates
 * p. 106, display after (2): the factor of Π should be 1/π² if dm is Lebesgue measure of ℂ² (test u = 1: ∫_{D²} π(ζ,z) dm(ζ) = π²).
-* p. 107 (3), p. 111 (9): no mistake. ∂∂̄_ζ and ∂∂̄_z of the printed m were checked numerically (they are πδ - (2Re(1-ζ̄z)⁻² - 1)
-  and πδ up to the normalization), and (9) follows from the argument of §4.
+* p. 107 (3): the bracket of m is right, but the factor i is missing (NOTEBOOK N-02). p. 111 (9): no mistake. ∂∂̄_ζ and ∂∂̄_z of the
+  printed bracket of m were checked numerically (πδ - (2Re(1-ζ̄z)⁻² - 1) and πδ up to the normalization); (9) follows from §4.
 * Simplification: in (9), log(1-x)+x = O(x²(1+log 1/(1-x))) and ρ ≤ 2|1-ζ̄z| give the bound of m in two lines.
 
 ## Requests

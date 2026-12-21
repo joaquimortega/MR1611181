@@ -204,7 +204,8 @@ theorem IsSlicing.ae_eq {Θ : ClosedPositiveCurrent} {κ₁ κ₂ κ₁' κ₂' 
 
 /-! ### Theorem 2.1 and the norm estimates of its two halves -/
 
-/-- **Theorem 2.1.** -/
+/-- **Theorem 2.1.** There is a solution `u ∈ Lᵖ(D²)` of `i∂∂̄u = Θ` if and only if the function
+(1) is in `Lᵖ(D²)`. -/
 theorem theorem21 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂)
     {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ MemLp u (ENNReal.ofReal p) (volume.restrict bidisc)) ↔
@@ -228,7 +229,8 @@ theorem sufficiency {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : 
 
 /-! ### Proposition 2.2 -/
 
-/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. -/
+/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. The statement
+for `θ₂₂` is the same after exchanging the two variables. -/
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
     (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc δ z.1) ^ p < ∞ ↔
@@ -236,7 +238,9 @@ theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (
 
 /-! ### Corollary 2.3 -/
 
-/-- **Corollary 2.3.** -/
+/-- **Corollary 2.3.** The zero variety `V` is given by a holomorphic `h ≢ 0` on `D²` and counted
+with multiplicities (`SameZeros`, `crossCount`); that every variety in `D²` has such a defining
+function (Cousin II) is not formalized. -/
 theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) (h0 : ∃ z ∈ bidisc, h z ≠ 0)
     {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (∃ f : ℂ × ℂ → ℂ, SameZeros f h ∧
@@ -245,15 +249,26 @@ theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc
 
 /-! ### Theorem 2.4 -/
 
-/-- **Theorem 2.4** (Charpentier). -/
+/-- **Theorem 2.4** (Charpentier). There is a solution `u ∈ L¹(D²)` of `i∂∂̄u = Θ` if and only if
+`Θ` satisfies the weighted Blaschke condition. -/
 theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂) :
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ IntegrableOn u bidisc) ↔
       (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
         ∫⁻ z₁ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₂ z₁) < ∞ := by sorry
 
+/-- **The remark after Theorem 2.4** (p. 105): for `p = 1` condition (1), the integrability of
+`sliceMass`, is equivalent to the weighted Blaschke condition of Theorem 2.4. -/
+theorem blaschke_iff_condition_one {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ}
+    (hκ : IsSlicing Θ κ₁ κ₂) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z < ∞ ↔
+      (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
+        ∫⁻ z₁ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₂ z₁) < ∞ := by sorry
+
 /-! ### Lemmas 2.6, 2.7, 2.8 and the inequality of p. 109 -/
 
-/-- **Lemma 2.6** (Schur). -/
+/-- **Lemma 2.6** (Schur), for nonnegative `f`; that `T` is bounded on `Lᵖ` with norm at most `C`
+follows from `|T f| ≤ T |f|`. The second hypothesis integrates `dμ(x)`, correcting a misprint of the
+paper. -/
 theorem lemma26 {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ] {K : X → X → ℝ≥0∞}
     (hK : Measurable (Function.uncurry K)) {p q : ℝ} (hpq : p.HolderConjugate q) {C : ℝ≥0∞}
     {h : X → ℝ≥0∞} (hh : Measurable h) (hh0 : ∀ x, h x ≠ 0) (hh1 : ∀ x, h x ≠ ∞)
@@ -280,7 +295,8 @@ theorem lemma27 {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
         ENNReal.ofReal (rho ζ.1 * rho ζ.2) * ‖H 0 1 ζ‖ₑ ∂σ) /
           volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞ := by sorry
 
-/-- **Lemma 2.8**, for `1 < p`. -/
+/-- **Lemma 2.8**, for `1 < p` (it is false for `p = 1`). In Lean the logarithm is `0`, not `+∞`,
+at `ζ₂ = z₂`; this changes the inner integral only for a null set of `z`. -/
 theorem lemma28 {μ : Measure (ℂ × ℂ)} {p : ℝ} (hp : 1 < p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hμ : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (μ (pdisc ε z.1 ×ˢ pdisc ε z.2) /
       volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞) :

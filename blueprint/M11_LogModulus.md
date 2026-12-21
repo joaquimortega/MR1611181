@@ -4,7 +4,7 @@
 **Depends on**: `Defs` only, plus Mathlib and Tau Ceti (not on M06/M07: `IsSlicing` is a definition of `Defs`).
 **Provides** (contract): `logCurrent h hh h0`, `isSolution_logCurrent`, `ae_slice_eq`; also `isSolution_log_norm_of_sameZeros`,
 `sliceMass_ae_eq`, `ae_ne_zero`, `locallyIntegrableOn_log_norm_bidisc`, `integrable_mul_test`, `setIntegral_mul_test`, `currentOf`,
-`exists_countable_separating`, `dz_comm`, `dzbar_comm`, `dz_comm_dzbar`.
+`exists_countable_separating`. The commutations `dz_dz_comm`, `dzbar_dzbar_comm`, `dz_dzbar_comm` are in `Calculus.lean`.
 
 Hypotheses throughout: `hh : DifferentiableOn ℂ h bidisc`, `h0 : ∃ z ∈ bidisc, h z ≠ 0`. `L = log‖h‖` (`Real.log 0 = 0`).
 
@@ -27,7 +27,7 @@ No regularization, no several-variable Weierstrass theory, no Osgood lemma (only
 * `integral_log_norm_mul_laplacian_eq` (real `χ`) and `…_complex`: `∫ log|g| Δχ = 2π Σᶠ_a ord_a(g) χ(a)`
   (Tau Ceti `integral_laplacian_mul_planarNewtonianKernel_sub`; `log|G|` is harmonic).
 
-**`LogModulus/Lines.lean`**: `hess φ z` = second derivative; commutation of `dz j`, `dzbar k` on `C²` functions;
+**`LogModulus/Lines.lean`**: (second derivatives: `Calculus.lean`)
 `levi c φ = Σ ξ_jξ̄_k ∂_j∂̄_kφ`, and `levi_eq_laplacian_line : levi c φ (l, w+c*l) = Δ(s ↦ φ(s,w+cs)) l / 4`.
 
 **`LogModulus/Basic.lean`**
@@ -64,8 +64,7 @@ theorem ae_slice_eq … (hΘ : IsSolution Θ fun z ↦ Real.log ‖h z‖) (hκ 
 * `sliceMass_ae_eq`: `sliceMass κ₁ κ₂ ε = ofReal (π/2) * crossCount h ε` a.e. on `D²`.
 
 ## Requests
-None. At integration, some helpers duplicate other modules under different names (`isOpen_unitDisc`, `mem_bidisc_iff_disc`,
-`dz_comm_dzbar`, `dz_eq_comb`, `dzbar_eq_comb`); the coordinator may merge them.
+None.
 
 ## NOTEBOOK candidates
 * p. 104, `θ₁₁ = Δ_{z₁}u`: with `Θ = i∂∂̄u` and `Θ = i Σ θ_ij dz_i ∧ dz̄_j`, `θ₁₁ = ∂₁∂̄₁u = ¼Δ_{z₁}u`. A constant; harmless.

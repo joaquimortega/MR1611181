@@ -140,7 +140,7 @@ theorem rho_rpow_div_le_mul {α a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) {s r θ
       ‖1 - conj ((s : ℂ) * (Real.cos θ + Real.sin θ * Complex.I)) * (r : ℂ)‖ ^ (a + b)) ≤
     2 ^ |α| * (8 * Real.pi) ^ (a + b) *
       ((1 - s) ^ α * ((1 - r) + (1 - s)) ^ (-a) * ((1 - r) + |θ|) ^ (-b)) := by
-  have _ := Real.pi_pos
+  have := Real.pi_pos
   have h1 := add_abs_le_norm_one_sub hs0.le hs1.le hr0 hr1.le hθ
   set w : ℂ := (s : ℂ) * (Real.cos θ + Real.sin θ * Complex.I) with hw
   set N := ‖1 - conj w * (r : ℂ)‖

@@ -388,7 +388,7 @@ theorem lemma28_kernel_le {δ : ℝ} (hδ0 : 0 < δ) {ζ z : ℂ × ℂ} (hζ : 
       refine ENNReal.ofReal_le_ofReal ?_
       rw [← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
       have h2 : rho z.2 ≤ 2 * ‖1 - conj ζ.2 * z.2‖ := by
-        rw [norm_one_sub_comm]; exact rho_le_two_mul hz.2 hζ.2
+        rw [Complex.norm_one_sub_conj_mul_comm]; exact rho_le_two_mul hz.2 hζ.2
       calc rho z.2 ^ 2 ≤ (2 * ‖1 - conj ζ.2 * z.2‖) ^ 2 := by gcongr
         _ = _ := by ring
     calc _ = 1 * (pKer ζ.1 z.1 * pKer ζ.2 z.2) +
@@ -546,7 +546,8 @@ theorem sigmaFinite_restrict_of_lintegral_lt_top {μ : Measure (ℂ × ℂ)} {p 
     · exact Or.inr (htU hx)
     · exact Or.inl hx
 
-/-- **Lemma 2.8**, for `1 < p`. -/
+/-- **Lemma 2.8**, for `1 < p` (it is false for `p = 1`). In Lean the logarithm is `0`, not `+∞`,
+at `ζ₂ = z₂`; this changes the inner integral only for a null set of `z`. -/
 theorem lemma28 {μ : Measure (ℂ × ℂ)} {p : ℝ} (hp : 1 < p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hμ : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (μ (pdisc ε z.1 ×ˢ pdisc ε z.2) /
       volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞) :

@@ -18,7 +18,7 @@ For a measure `μ` on the disc and `1 ≤ p < ∞` the potentials `∫ ρ(ζ)³ 
 * `lintegral_cubePotential_rpow_le`, `lintegral_potential_rpow_le`: the two estimates (p. 115-116).
 * `lintegral_measure_pdisc_rpow_le`, `proposition22`: Proposition 2.2; the first one is an immediate
   consequence of `lintegral_cubePotential_rpow_le`.
-* `lintegral_kernel_rpow_le_fst`, `lintegral_kernel_rpow_le_snd`: passage from measures on the disc
+* `lintegral_kernel_rpow_le_fst`: passage from measures on the disc
   to families of measures (the slices of a current).
 -/
 
@@ -214,7 +214,7 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
     {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.2) z.1 ^ p ≤
       C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p := by
-  have _ := hκ.isSFiniteKernel
+  have := hκ.isSFiniteKernel
   set G : ℂ × ℂ → ℝ≥0∞ := fun z ↦ (disc ×ˢ disc).indicator (fun z ↦ κ z.2 (pdisc ε z.1)) z
   have hG : Measurable G := measurable_kernel_pdisc κ ε
   have hGe : ∀ z ∈ disc ×ˢ disc, G z = κ z.2 (pdisc ε z.1) := fun z hz ↦ indicator_of_mem hz _
@@ -236,19 +236,8 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
         congr 1
         exact setLIntegral_congr_fun hS fun z hz ↦ by simp only [hGe z hz]
 
-/-- The same, the parameter being the first variable. -/
-theorem lintegral_kernel_rpow_le_snd {Φ : Measure ℂ → ℂ → ℝ≥0∞} {p ε : ℝ} {C : ℝ≥0}
-    (h : ∀ μ : Measure ℂ, SFinite μ → μ discᶜ = 0 →
-      ∫⁻ z in disc, Φ μ z ^ p ≤ C * ∫⁻ z in disc, μ (pdisc ε z) ^ p)
-    {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.1) z.2 ^ p ≤
-      C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.1 (pdisc ε z.2) ^ p := by
-  have h1 := lintegral_kernel_rpow_le_fst h hκ
-  rw [restrict_bidisc] at h1 ⊢
-  rw [← lintegral_prod_swap, ← lintegral_prod_swap fun z : ℂ × ℂ ↦ κ z.1 (pdisc ε z.2) ^ p]
-  exact h1
-
-/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. -/
+/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. The statement
+for `θ₂₂` is the same after exchanging the two variables. -/
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
     (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc δ z.1) ^ p < ∞ ↔
@@ -277,7 +266,7 @@ theorem log_rpow_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : 
       ENNReal.ofReal ((2 * p) ^ p * (2 / (1 - ε ^ 2)) * rho ζ * ‖ζ - z‖ ^ (-1 : ℝ)) := by
   have hp0 : 0 < p := by linarith
   have _ : 0 < 1 - ε ^ 2 := by nlinarith
-  have _ := rho_pos hζ
+  have := rho_pos hζ
   have hN : 0 < ‖1 - conj ζ * z‖ := norm_one_sub_pos hζ hz.1
   have hNρ : ‖1 - conj ζ * z‖ ≤ 2 / (1 - ε ^ 2) * rho ζ :=
     norm_one_sub_le_rho hε0.le hε1 hz.1 ((mem_pdisc_comm hz.1 hζ).1 hz)

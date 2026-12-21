@@ -1,8 +1,7 @@
 # M12 ZeroVarieties: Corollary 2.3
 
-**Status: complete, no `sorry` of its own**; `corollary23` depends on `sorryAx` only through `theorem21` (M10) and
-`exists_isSlicing` (M07), now imported from `Statements.lean`.
-**Depends on**: M11, `theorem21`, `exists_isSlicing`. **Provides**: `corollary23` (moved verbatim from `Statements.lean`),
+**Status: complete, no `sorry`.**
+**Depends on**: M07, M10, M11. **Provides**: `corollary23`,
 `IsPluriharmonic.exists_re_ae_eq`, `IsSolution.sub`.
 
 ## `ZeroVarieties/Weyl.lean`: pluriharmonic distributions
@@ -25,8 +24,7 @@
   same current (`isSolution_log_norm_of_sameZeros`). (⟸) the previous item.
 
 ## Requests
-At integration replace `public import ZeroSetsBidisk.Statements` in `ZeroVarieties.lean` by the modules of `exists_isSlicing`
-(M07) and `theorem21` (M10). Nothing else changes.
+None.
 
 ## NOTEBOOK candidates
 * p. 105, proof of Corollary 2.3 ("in fact a reformulation of Theorem 2.1"): the step from a solution `u ∈ Lᵖ` to `f` is omitted:

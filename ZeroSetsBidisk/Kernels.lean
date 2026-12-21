@@ -82,10 +82,6 @@ theorem self_left (h : HasWirtAt f a b z) : HasWirtAt f (dz₁ f z) b z := h.con
 theorem self_right (h : HasWirtAt f a b z) : HasWirtAt f a (dzbar₁ f z) z :=
   h.congr' rfl h.dzbar_eq.symm
 
-/-- Wirtinger derivatives are unique. -/
-theorem unique (h : HasWirtAt f a b z) (h' : HasWirtAt f a' b' z) : a = a' ∧ b = b' :=
-  ⟨h.dz_eq.symm.trans h'.dz_eq, h.dzbar_eq.symm.trans h'.dzbar_eq⟩
-
 theorem const (c z : ℂ) : HasWirtAt (fun _ ↦ c) 0 0 z :=
   (hasFDerivAt_const c z).congr_fderiv (by ext v; simp)
 
@@ -158,41 +154,16 @@ theorem ofReal_rho (ζ : ℂ) : (rho ζ : ℂ) = 1 - ζ * conj ζ := by
 /-- The function `u(ζ, w) = 1 / (1 - ζ̄ w)`. -/
 def uKer (ζ w : ℂ) : ℂ := (1 - conj ζ * w)⁻¹
 
-theorem one_sub_ne_zero {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) : 1 - conj ζ * w ≠ 0 := by
-  intro h
-  have h1 : ‖conj ζ * w‖ = 1 := by rw [← sub_eq_zero.1 h, norm_one]
-  rw [norm_mul, RCLike.norm_conj] at h1
-  nlinarith [mem_disc.1 hζ, mem_disc.1 hw, norm_nonneg ζ, norm_nonneg w]
-
 theorem one_sub_mul_conj_ne_zero {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     1 - ζ * conj w ≠ 0 := by
-  have h := (map_ne_zero (starRingEnd ℂ)).2 (one_sub_ne_zero hζ hw)
+  have h := (map_ne_zero (starRingEnd ℂ)).2 (one_sub_conj_mul_ne_zero hζ hw)
   simpa using h
-
-theorem uKer_ne_zero {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) : uKer ζ w ≠ 0 :=
-  inv_ne_zero (one_sub_ne_zero hζ hw)
 
 /-- `ζ̄ w u = u - 1`. -/
 theorem conj_mul_uKer {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     conj ζ * w * uKer ζ w = uKer ζ w - 1 := by
-  have := one_sub_ne_zero hζ hw
+  have := one_sub_conj_mul_ne_zero hζ hw
   unfold uKer; field_simp; ring
-
-/-- `|1 - ζ̄ w|² - |ζ - w|² = ρ(ζ) ρ(w)`. -/
-theorem norm_sq_sub_norm_sq (ζ w : ℂ) :
-    ‖1 - conj ζ * w‖ ^ 2 - ‖ζ - w‖ ^ 2 = rho ζ * rho w := by
-  simp only [rho, Complex.sq_norm, Complex.normSq_apply, sub_re, sub_im, mul_re, mul_im, conj_re,
-    conj_im, one_re, one_im]
-  ring
-
-theorem rho_snd_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
-    rho w ≤ 2 * ‖1 - conj ζ * w‖ := by
-  have h1 := norm_sub_norm_le (1 : ℂ) (conj ζ * w)
-  rw [norm_one, norm_mul, RCLike.norm_conj] at h1
-  have := mem_disc.1 hζ
-  have := mem_disc.1 hw
-  unfold rho
-  nlinarith [norm_nonneg ζ, norm_nonneg w]
 
 theorem norm_one_sub_le_two {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     ‖1 - conj ζ * w‖ ≤ 2 := by
@@ -204,7 +175,7 @@ theorem norm_uKer (ζ w : ℂ) : ‖uKer ζ w‖ = ‖1 - conj ζ * w‖⁻¹ :=
 
 theorem half_le_norm_uKer {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) : 1 / 2 ≤ ‖uKer ζ w‖ := by
   rw [norm_uKer, one_div]
-  exact inv_anti₀ (norm_pos_iff.2 (one_sub_ne_zero hζ hw)) (norm_one_sub_le_two hζ hw)
+  exact inv_anti₀ (norm_pos_iff.2 (one_sub_conj_mul_ne_zero hζ hw)) (norm_one_sub_le_two hζ hw)
 
 /-- On a compact subset of the disc in the second variable, `|u|` is bounded. -/
 theorem exists_norm_uKer_le {K : Set ℂ} (hK : IsCompact K) (hKd : K ⊆ disc) :
@@ -253,7 +224,7 @@ def dwS (ζ w : ℂ) : ℂ :=
 theorem kerM_eq_add {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) (hne : ζ ≠ w) :
     kerM ζ w = kerL ζ w + kerS ζ w := by
   have h1 : ‖ζ - w‖ ^ 2 ≠ 0 := by simpa [sub_eq_zero] using hne
-  have h2 : ‖1 - conj ζ * w‖ ^ 2 ≠ 0 := by simpa using one_sub_ne_zero hζ hw
+  have h2 : ‖1 - conj ζ * w‖ ^ 2 ≠ 0 := by simpa using one_sub_conj_mul_ne_zero hζ hw
   have h3 (z : ℂ) : (z.re : ℂ) = (z + conj z) / 2 := re_eq_add_conj z
   unfold kerM kerL kerS mKer uKer
   rw [Real.log_div h1 h2]
@@ -263,7 +234,7 @@ theorem kerM_eq_add {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) (hne : ζ
 
 theorem tKer_eq {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     tKer ζ w = -(rho ζ ^ 2 / Real.pi) * w * (uKer ζ w + uKer ζ w ^ 2 + uKer ζ w ^ 3) := by
-  have := one_sub_ne_zero hζ hw
+  have := one_sub_conj_mul_ne_zero hζ hw
   unfold tKer uKer; field_simp; ring
 
 theorem qKer_eq (ζ w : ℂ) : qKer ζ w = 2 * rho ζ / Real.pi * (uKer ζ w ^ 3 - 1) := by
@@ -288,13 +259,13 @@ theorem hasWirtAt_rho (ζ : ℂ) : HasWirtAt (fun ζ ↦ (rho ζ : ℂ)) (-conj 
 theorem hasWirtAt_uKer_fst {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     HasWirtAt (fun ζ ↦ uKer ζ w) 0 (w * uKer ζ w ^ 2) ζ := by
   have h := (((HasWirtAt.const 1 ζ).sub ((HasWirtAt.conj_id ζ).mul (HasWirtAt.const w ζ)))).inv
-    (one_sub_ne_zero hζ hw)
+    (one_sub_conj_mul_ne_zero hζ hw)
   exact h.congr' (by simp) (by simp [uKer]; ring)
 
 /-- `∂_ζ S` and `∂̄_ζ S`. -/
 theorem hasWirtAt_kerS_fst {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     HasWirtAt (fun ζ ↦ kerS ζ w) (dzS ζ w) (conj (dzS ζ w)) ζ := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have h2 := one_sub_mul_conj_ne_zero hζ hw
   have hu := hasWirtAt_uKer_fst hζ hw
   have hr := hasWirtAt_rho ζ
@@ -314,7 +285,7 @@ theorem hasWirtAt_kerS_fst {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
 /-- (K1) `∂̄_ζ ∂_ζ S = -h`. -/
 theorem hasWirtAt_dzS {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     ∃ a, HasWirtAt (fun ζ ↦ dzS ζ w) a (-kerH ζ w) ζ := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have h2 := one_sub_mul_conj_ne_zero hζ hw
   have hu := hasWirtAt_uKer_fst hζ hw
   have hr := hasWirtAt_rho ζ
@@ -333,7 +304,7 @@ theorem hasWirtAt_dzS {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
 /-- `∂̄_ζ ∂_w S = -∂_w t = 3 ρ² u⁴ / π`. -/
 theorem hasWirtAt_dwS_fst {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     ∃ a, HasWirtAt (fun ζ ↦ dwS ζ w) a (3 * rho ζ ^ 2 * uKer ζ w ^ 4 / Real.pi) ζ := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have hu := hasWirtAt_uKer_fst hζ hw
   have hr := hasWirtAt_rho ζ
   have h := ((HasWirtAt.conj_id ζ).mul ((hu.add (hr.mul (hu.pow 2))).add
@@ -364,7 +335,7 @@ theorem hasWirtAt_tKer_fst {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
 theorem dzS_add_inv {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) (hne : ζ ≠ w) :
     dzS ζ w + (Real.pi : ℂ)⁻¹ * (ζ - w)⁻¹ =
       rho ζ ^ 2 / Real.pi * uKer ζ w ^ 2 * (ζ - w)⁻¹ - kerTbar ζ w := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have h2 := one_sub_mul_conj_ne_zero hζ hw
   have h3 := sub_ne_zero.2 hne
   simp only [dzS, kerTbar, tKer_eq hζ hw, uKer, map_mul, map_add, map_div₀, map_pow, map_inv₀,
@@ -377,13 +348,13 @@ theorem dzS_add_inv {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) (hne : ζ
 theorem hasWirtAt_uKer_snd {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     HasWirtAt (fun w ↦ uKer ζ w) (conj ζ * uKer ζ w ^ 2) 0 w := by
   have h := ((HasWirtAt.const 1 w).sub ((HasWirtAt.of_hasDerivAt (hasDerivAt_id w)).const_mul
-    (conj ζ))).inv (one_sub_ne_zero hζ hw)
+    (conj ζ))).inv (one_sub_conj_mul_ne_zero hζ hw)
   exact h.congr' (by simp [uKer]; ring) (by simp)
 
 /-- `∂_w S` and `∂̄_w S`. -/
 theorem hasWirtAt_kerS_snd {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     HasWirtAt (fun w ↦ kerS ζ w) (dwS ζ w) (conj (dwS ζ w)) w := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have h2 := one_sub_mul_conj_ne_zero hζ hw
   have hu := hasWirtAt_uKer_snd hζ hw
   have hd := (HasWirtAt.const 1 w).sub
@@ -412,7 +383,7 @@ theorem hasWirtAt_dwS_snd {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
 /-- `t(ζ, ·)` is holomorphic, with `∂_w t = -3 ρ² u⁴ / π`. -/
 theorem hasWirtAt_tKer_snd {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     HasWirtAt (fun w ↦ tKer ζ w) (-(3 * rho ζ ^ 2 * uKer ζ w ^ 4 / Real.pi)) 0 w := by
-  have h1 := one_sub_ne_zero hζ hw
+  have h1 := one_sub_conj_mul_ne_zero hζ hw
   have hu := hasWirtAt_uKer_snd hζ hw
   have h := ((HasWirtAt.of_hasDerivAt (hasDerivAt_id w)).const_mul
     (-(rho ζ ^ 2 / Real.pi) : ℂ)).mul ((hu.add (hu.pow 2)).add (hu.pow 3))
@@ -443,7 +414,7 @@ theorem contDiff_one_sub : ContDiff ℝ ∞ (fun p : ℂ × ℂ ↦ 1 - conj p.1
   contDiff_const.sub (contDiff_conj_fst.mul contDiff_snd)
 
 theorem contDiffOn_uKer : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ uKer p.1 p.2) (disc ×ˢ disc) :=
-  contDiff_one_sub.contDiffOn.inv fun _ hp ↦ one_sub_ne_zero hp.1 hp.2
+  contDiff_one_sub.contDiffOn.inv fun _ hp ↦ one_sub_conj_mul_ne_zero hp.1 hp.2
 
 theorem contDiff_rho : ContDiff ℝ ∞ (fun p : ℂ × ℂ ↦ (rho p.1 : ℂ)) := by
   simp only [ofReal_rho]
@@ -455,7 +426,7 @@ theorem contDiffOn_kerS : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ kerS p.1 p.
   have hl : ContDiffOn ℝ ∞ (fun p : ℂ × ℂ ↦ (Real.log (‖1 - conj p.1 * p.2‖ ^ 2) : ℂ))
       (disc ×ˢ disc) := ofRealCLM.contDiff.comp_contDiffOn
     ((contDiff_one_sub.norm_sq ℝ).contDiffOn.log fun p hp ↦ by
-      simpa using one_sub_ne_zero hp.1 hp.2)
+      simpa using one_sub_conj_mul_ne_zero hp.1 hp.2)
   exact ((hl.neg.add (hr.mul ((hu.add hu.star).sub contDiffOn_const))).add
     (((hr.pow 2).div_const 2).mul (((hu.pow 2).add (hu.star.pow 2)).sub
       contDiffOn_const))).div_const _
@@ -544,9 +515,9 @@ theorem mKer_eq {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
         (2 * ‖1 - conj ζ * z‖ ^ 2 + 2 * rho z + ‖z‖ ^ 2 * rho ζ) /
         (2 * ‖1 - conj ζ * z‖ ^ 4) := by
   have h1 : 0 < ‖1 - conj ζ * z‖ ^ 2 := by
-    have := norm_pos_iff.2 (one_sub_ne_zero hζ hz); positivity
+    have := norm_pos_iff.2 (one_sub_conj_mul_ne_zero hζ hz); positivity
   have h2 : 1 - rho ζ * rho z / ‖1 - conj ζ * z‖ ^ 2 = ‖ζ - z‖ ^ 2 / ‖1 - conj ζ * z‖ ^ 2 := by
-    rw [eq_div_iff h1.ne', sub_mul, div_mul_cancel₀ _ h1.ne', ← norm_sq_sub_norm_sq]; ring
+    rw [eq_div_iff h1.ne', sub_mul, div_mul_cancel₀ _ h1.ne', ← sq_norm_sub_sq_norm]; ring
   have h3 : (‖1 - conj ζ * z‖ ^ 4 : ℝ) = (‖1 - conj ζ * z‖ ^ 2) ^ 2 := by ring
   rw [h2, h3, mKer, mul_div_cancel₀ _ Real.pi_ne_zero, ← inv_pow]
   simp only [pow_two ((1 - conj ζ * z)⁻¹), mul_re, inv_re, inv_im]
@@ -594,7 +565,7 @@ theorem log_div_nonneg {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
   have h0 : 0 < ‖ζ - z‖ ^ 2 := by
     have := norm_pos_iff.2 (sub_ne_zero.2 hne); positivity
   refine Real.log_nonneg ((one_le_div h0).2 ?_)
-  nlinarith [norm_sq_sub_norm_sq ζ z, mul_pos (rho_pos hζ) (rho_pos hz)]
+  nlinarith [sq_norm_sub_sq_norm ζ z, mul_pos (rho_pos hζ) (rho_pos hz)]
 
 /-- (K3) The bound of `m`. On the diagonal the logarithm is `Real.log 0 = 0`. -/
 theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
@@ -602,13 +573,14 @@ theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
       (1 + Real.log (‖1 - conj ζ * z‖ ^ 2 / ‖ζ - z‖ ^ 2)) := by
   have hr := rho_pos hζ
   have hs := rho_pos hz
-  have hd := norm_pos_iff.2 (one_sub_ne_zero hζ hz)
+  have hd := norm_pos_iff.2 (one_sub_conj_mul_ne_zero hζ hz)
   have hl := log_div_nonneg hζ hz
   have h1 : rho ζ ≤ 2 * ‖1 - conj ζ * z‖ := rho_le_two_mul hζ hz
-  have h2 : rho z ≤ 2 * ‖1 - conj ζ * z‖ := rho_snd_le_two_mul hζ hz
+  have h2 : rho z ≤ 2 * ‖1 - conj ζ * z‖ :=
+    Complex.norm_one_sub_conj_mul_comm z ζ ▸ rho_le_two_mul hz hζ
   have h3 := norm_one_sub_le_two hζ hz
   have ht : ‖z‖ ^ 2 ≤ 1 := by have := mem_disc.1 hz; nlinarith [norm_nonneg z]
-  have hsq := norm_sq_sub_norm_sq ζ z
+  have hsq := sq_norm_sub_sq_norm ζ z
   have hm := mKer_eq hζ hz
   set d := ‖1 - conj ζ * z‖
   set l := Real.log (d ^ 2 / ‖ζ - z‖ ^ 2)
@@ -653,27 +625,6 @@ theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
   have h9 := mul_nonneg (abs_nonneg (mKer ζ z)) (sub_nonneg.2 Real.pi_gt_three.le)
   have h10 : 0 ≤ R * (1 + l) := by positivity
   nlinarith
-
-/-- (K3) The bound of `q`. -/
-theorem norm_qKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
-    ‖qKer ζ z‖ ≤ 6 * (rho ζ / ‖1 - conj ζ * z‖ ^ 3) := by
-  have hr := rho_pos hζ
-  have hU := half_le_norm_uKer hζ hz
-  have hpi := Real.pi_gt_three
-  rw [qKer_eq, norm_mul, div_eq_mul_inv (rho ζ), ← inv_pow, ← norm_uKer]
-  have h1 : ‖(2 * rho ζ / Real.pi : ℂ)‖ = 2 * rho ζ / Real.pi := by
-    rw [norm_div, norm_mul, norm_real, norm_real, Real.norm_of_nonneg hr.le,
-      Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_ofNat]
-  have h2 : ‖uKer ζ z ^ 3 - 1‖ ≤ 9 * ‖uKer ζ z‖ ^ 3 := by
-    have := norm_sub_le (uKer ζ z ^ 3) 1
-    rw [norm_pow, norm_one] at this
-    have h3 := pow_le_pow_left₀ (by norm_num) hU 3
-    linarith
-  have h4 : 2 * rho ζ / Real.pi ≤ 2 / 3 * rho ζ := by
-    rw [div_le_iff₀ Real.pi_pos]; nlinarith
-  rw [h1]
-  calc _ ≤ 2 / 3 * rho ζ * (9 * ‖uKer ζ z‖ ^ 3) := by gcongr
-    _ = _ := by ring
 
 /-- (K3) The bound of `h`. -/
 theorem abs_hKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :

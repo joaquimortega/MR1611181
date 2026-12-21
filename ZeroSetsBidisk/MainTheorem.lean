@@ -22,7 +22,8 @@ open scoped ENNReal ComplexConjugate Distributions
 
 namespace ZB
 
-/-- **Theorem 2.1.** -/
+/-- **Theorem 2.1.** There is a solution `u ∈ Lᵖ(D²)` of `i∂∂̄u = Θ` if and only if the function
+(1) is in `Lᵖ(D²)`. -/
 theorem theorem21 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂)
     {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ MemLp u (ENNReal.ofReal p) (volume.restrict bidisc)) ↔
@@ -47,7 +48,8 @@ theorem theorem21 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (h
     exact ⟨u, hu, (memLp_iff_eLpNorm_of_ne_zero hpE).2
       (hup.trans_lt (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (hiff.2 hf)))⟩
 
-/-- **Theorem 2.4** (Charpentier). -/
+/-- **Theorem 2.4** (Charpentier). There is a solution `u ∈ L¹(D²)` of `i∂∂̄u = Θ` if and only if
+`Θ` satisfies the weighted Blaschke condition. -/
 theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂) :
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ IntegrableOn u bidisc) ↔
       (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
@@ -57,5 +59,14 @@ theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (h
   have h := theorem21 hκ le_rfl h0 h1
   simp only [ENNReal.ofReal_one, memLp_one_iff_integrable, ENNReal.rpow_one] at h
   exact h.trans (lintegral_sliceMass_lt_top_iff hκ.left hκ.right h0 h1)
+
+/-- **The remark after Theorem 2.4** (p. 105): for `p = 1` condition (1), the integrability of
+`sliceMass`, is equivalent to the weighted Blaschke condition of Theorem 2.4. -/
+theorem blaschke_iff_condition_one {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ}
+    (hκ : IsSlicing Θ κ₁ κ₂) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z < ∞ ↔
+      (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
+        ∫⁻ z₁ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₂ z₁) < ∞ :=
+  lintegral_sliceMass_lt_top_iff hκ.left hκ.right hε0 hε1
 
 end ZB

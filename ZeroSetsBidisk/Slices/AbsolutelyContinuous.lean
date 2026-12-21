@@ -144,14 +144,15 @@ theorem IsDensity.exists_integral_le (h : IsDensity Θ σ H) (χ₁ χ₂ : 𝓓
       (mul_le_mul_of_nonneg_left (hM' z hz) (norm_nonneg _))
 
 /-- The measure `θ₁₁`. -/
-@[expose] def IsDensity.diagMeasure (_h : IsDensity Θ σ H) (j : Fin 2) : Measure (ℂ × ℂ) :=
+@[expose] def diagMeasure (σ : Measure (ℂ × ℂ)) (H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ) (j : Fin 2) :
+    Measure (ℂ × ℂ) :=
   σ.withDensity fun z ↦ ‖H j j z‖ₑ
 
 /-- The mass `θ₁₁(K × N)` is at most `∫ χ₁(ζ₁) g(ζ₂) dθ₁₁` if `χ₁ ≥ 1_K` and `g ≥ 1_N`. -/
 theorem IsDensity.measure_prod_le (h : IsDensity Θ σ H) {K N : Set ℂ} (hK : MeasurableSet K)
     (hN : MeasurableSet N) (χ₁ g : 𝓓(discOpens, ℝ)) (hχ : ∀ z, 0 ≤ χ₁ z) (hg : ∀ z, 0 ≤ g z)
     (hχK : ∀ z ∈ K, χ₁ z = 1) (hgN : ∀ z ∈ N, g z = 1) :
-    h.diagMeasure 0 (K ×ˢ N) ≤
+    diagMeasure σ H 0 (K ×ˢ N) ≤
       ENNReal.ofReal ‖∫ z, ofRealTest χ₁ z.1 * ofRealTest g z.2 * H 0 0 z ∂σ‖ := by
   have hi := h.integrable_testFunction (prodTest (ofRealTest χ₁) (ofRealTest g)) 0 0
   have e : ∀ z, ofRealTest χ₁ z.1 * ofRealTest g z.2 * H 0 0 z =
@@ -175,7 +176,7 @@ theorem IsDensity.measure_prod_le (h : IsDensity Θ σ H) {K N : Set ℂ} (hK : 
 /-- `θ₁₁` does not charge `K × N` if `N` is compact and null. -/
 theorem IsDensity.measure_prod_eq_zero_of_isCompact (h : IsDensity Θ σ H) {K N : Set ℂ}
     (hK : IsCompact K) (hKd : K ⊆ disc) (hN : IsCompact N) (hNd : N ⊆ disc) (hN0 : volume N = 0) :
-    h.diagMeasure 0 (K ×ˢ N) = 0 := by
+    diagMeasure σ H 0 (K ×ˢ N) = 0 := by
   obtain ⟨C, _, hC⟩ := exists_norm_cauchyTransform_le
   obtain ⟨R, hR, hRd⟩ := hN.exists_cthickening_subset_open (t := disc) isOpen_ball hNd
   obtain ⟨χ₁, hχ0, -, hχK⟩ := exists_testFunction_eq_one (Ω := discOpens) hK hKd
@@ -211,19 +212,19 @@ theorem IsDensity.measure_prod_eq_zero_of_isCompact (h : IsDensity Θ σ H) {K N
 
 /-- **`θ₁₁` does not charge the sets `ℂ × N` with `|N| = 0`.** -/
 theorem IsDensity.measure_univ_prod_eq_zero (h : IsDensity Θ σ H) {N : Set ℂ}
-    (hN : MeasurableSet N) (hN0 : volume N = 0) : h.diagMeasure 0 (univ ×ˢ N) = 0 := by
+    (hN : MeasurableSet N) (hN0 : volume N = 0) : diagMeasure σ H 0 (univ ×ˢ N) = 0 := by
   -- a finite measure on `ℂ`
-  have hν : ∀ n, h.diagMeasure 0 (discK n ×ˢ (N ∩ discK n)) = 0 := fun n ↦ by
+  have hν : ∀ n, diagMeasure σ H 0 (discK n ×ˢ (N ∩ discK n)) = 0 := fun n ↦ by
     have hm := measurableSet_discK n
-    let ν := ((h.diagMeasure 0).restrict (discK n ×ˢ discK n)).map Prod.snd
-    have hν : ∀ B, MeasurableSet B → ν B = h.diagMeasure 0 (discK n ×ˢ (B ∩ discK n)) :=
+    let ν := ((diagMeasure σ H 0).restrict (discK n ×ˢ discK n)).map Prod.snd
+    have hν : ∀ B, MeasurableSet B → ν B = diagMeasure σ H 0 (discK n ×ˢ (B ∩ discK n)) :=
       fun B hB ↦ by
         rw [Measure.map_apply measurable_snd hB, Measure.restrict_apply (measurable_snd hB)]
         congr 1
         ext z
         simp only [mem_inter_iff, mem_preimage, mem_prod]
         tauto
-    have hf : IsFiniteMeasure ((h.diagMeasure 0).restrict (discK n ×ˢ discK n)) := ⟨by
+    have hf : IsFiniteMeasure ((diagMeasure σ H 0).restrict (discK n ×ˢ discK n)) := ⟨by
       rw [Measure.restrict_apply_univ, diagMeasure, withDensity_apply _ (hm.prod hm)]
       refine (lintegral_mono (g := 1) fun z ↦ ?_).trans_lt ?_
       · rw [← ofReal_norm]

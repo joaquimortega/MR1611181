@@ -63,8 +63,9 @@ theorem laplacian_euc {φ : ℂ × ℂ → ℂ} (hφ : ContDiff ℝ 2 φ) (x : W
     rw [ContinuousMultilinearMap.compContinuousLinearMap_apply, iteratedFDeriv_two_apply]
     rfl
   rw [laplacian_eq_iteratedFDeriv_orthonormalBasis _ eucBasis]
-  simp only [Fintype.sum_sum_type, Fin.sum_univ_two, key, h1, h2, h3, h4, dz_dzbar_eq hφ]
-  rw [hess_comm hφ _ (Complex.I • dir 0) (dir 0), hess_comm hφ _ (Complex.I • dir 1) (dir 1)]
+  simp only [Fintype.sum_sum_type, Fin.sum_univ_two, key, h1, h2, h3, h4, dz_dzbar_eq hφ.contDiffAt]
+  rw [hess_comm hφ.contDiffAt (Complex.I • dir 0) (dir 0),
+    hess_comm hφ.contDiffAt (Complex.I • dir 1) (dir 1)]
   ring
 
 /-- A pluriharmonic distribution is weakly harmonic. -/
@@ -120,7 +121,7 @@ theorem exists_contDiffOn_ae_eq {w : ℂ × ℂ → ℝ} (hw : IsPluriharmonic w
   · refine hv.contDiffOn.comp ofEuc.symm.contDiff.contDiffOn fun z hz ↦ ?_
     simpa [bidiscEuc] using hz
   · have h1 := (ae_restrict_iff' bidiscEuc.isOpen.measurableSet).1 hwv
-    rw [EventuallyEq, ae_restrict_iff' measurable_bidisc]
+    rw [EventuallyEq, ae_restrict_iff' measurableSet_bidisc]
     have h2 := (measurePreserving_ofEuc.symm ofEuc.toHomeomorph.toMeasurableEquiv
       ).quasiMeasurePreserving.ae h1
     filter_upwards [h2] with z hz hzb
@@ -205,7 +206,7 @@ theorem dz_dzbar_eq_zero_of_integral {V : ℂ × ℂ → ℂ} (hV : ContDiff ℝ
   · have h2 : dzbar k (dz j V) =ᵐ[volume.restrict B] fun _ ↦ 0 :=
       (ae_restrict_iff' hB.measurableSet).2 hae
     intro z hz
-    rw [dz_comm_dzbar hV]
+    rw [dz_dzbar_comm hV.contDiffAt]
     exact Measure.eqOn_open_of_ae_eq h2 hB hcont.continuousOn continuousOn_const hz
   intro g hg hgc hgs
   let φ : 𝓓(bidisc, ℂ) :=
@@ -258,7 +259,7 @@ theorem IsPluriharmonic.exists_local {w v : ℂ × ℂ → ℝ} (hw : IsPlurihar
   have h1 := setIntegral_mul_test (fun z ↦ (w z : ℂ)) (testDz j (testDzbar k φ))
   refine Eq.trans ?_ h1.symm
   refine integral_congr_ae ?_
-  filter_upwards [(ae_restrict_iff' measurable_bidisc).1 hwv] with z hz
+  filter_upwards [(ae_restrict_iff' measurableSet_bidisc).1 hwv] with z hz
   by_cases hzB : z ∈ ball a (r / 4)
   · simp only [hVv z hzB, hz (hBb hzB), testDz_apply, coe_testDzbar]
   · have h2 : testDz j (testDzbar k φ) z = 0 := by
@@ -329,11 +330,12 @@ theorem IsPluriharmonic.exists_re_ae_eq {w : ℂ × ℂ → ℝ} (hw : IsPluriha
         (((hd 1).hasFDerivAt.const_mul 2).smul_const _)).congr_of_eventuallyEq hωV
     refine ⟨hder.differentiableAt, fun x y ↦ ?_⟩
     have hz (j k : Fin 2) : dzbar k (dz j V) a = 0 := by
-      rw [← dz_comm_dzbar hV]; exact hVa.self_of_nhds.2 j k
+      rw [← dz_dzbar_comm hV.contDiffAt]; exact hVa.self_of_nhds.2 j k
     rw [hder.fderiv]
     simp only [add_apply, ContinuousLinearMap.smulRight_apply, smul_apply, smul_eq_mul,
       ContinuousLinearMap.coe_fst', ContinuousLinearMap.coe_snd',
-      fderiv_eq_of_dzbar_eq_zero (hz 0), fderiv_eq_of_dzbar_eq_zero (hz 1), dz_comm hV 1 0]
+      fderiv_eq_of_dzbar_eq_zero (hz 0), fderiv_eq_of_dzbar_eq_zero (hz 1),
+      dz_dz_comm hV.contDiffAt 1 0]
     ring
   obtain ⟨G, hG⟩ := hdisc.exists_forall_hasFDerivAt_of_fderiv_symmetric bidisc.isOpen
     (fun a ha ↦ (hω a ha).1.differentiableWithinAt) fun a ha ↦ (hω a ha).2
@@ -360,7 +362,7 @@ theorem IsPluriharmonic.exists_re_ae_eq {w : ℂ × ℂ → ℝ} (hw : IsPluriha
       exact h.fderiv
   refine ⟨fun z ↦ G z - c, fun a ha ↦
     ((hG a ha).differentiableAt.sub_const _).differentiableWithinAt, ?_⟩
-  filter_upwards [hwv, ae_restrict_mem measurable_bidisc] with z hz hzb
+  filter_upwards [hwv, ae_restrict_mem measurableSet_bidisc] with z hz hzb
   have := hc z hzb
   simp only [Complex.sub_re, Complex.ofReal_re, hz]
   linarith

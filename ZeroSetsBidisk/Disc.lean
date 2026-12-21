@@ -5,6 +5,8 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
+public import ZeroSetsBidisk.Calculus
+public import TauCeti.Analysis.Complex.Basic
 public import ZeroSetsBidisk.KernelDefs
 
 /-!
@@ -27,8 +29,6 @@ namespace ZB
 
 theorem mem_disc {z : ℂ} : z ∈ disc ↔ ‖z‖ < 1 := by simp [disc]
 
-theorem isOpen_disc : IsOpen disc := isOpen_ball
-
 theorem measurableSet_disc : MeasurableSet disc := isOpen_disc.measurableSet
 
 theorem coe_bidisc : (bidisc : Set (ℂ × ℂ)) = disc ×ˢ disc := rfl
@@ -43,11 +43,6 @@ theorem rho_pos {z : ℂ} (hz : z ∈ disc) : 0 < rho z := by
 
 theorem rho_le_one (z : ℂ) : rho z ≤ 1 := by unfold rho; nlinarith [norm_nonneg z]
 
-/-- `|1 - ζ̄z| = |1 - z̄ζ|`. -/
-theorem norm_one_sub_comm (ζ z : ℂ) : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := by
-  rw [← Complex.norm_conj]
-  simp [mul_comm]
-
 /-- `1 - |ζ|² ≤ 2 |1 - ζ̄z|`. -/
 theorem rho_le_two_mul {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     rho ζ ≤ 2 * ‖1 - conj ζ * z‖ := by
@@ -59,6 +54,9 @@ theorem rho_le_two_mul {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
 
 theorem norm_one_sub_pos {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) : 0 < ‖1 - conj ζ * z‖ := by
   linarith [rho_pos hζ, rho_le_two_mul hζ hz]
+
+theorem one_sub_conj_mul_ne_zero {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
+    1 - conj ζ * z ≠ 0 := norm_pos_iff.1 (norm_one_sub_pos hζ hz)
 
 /-- `|1 - ζ̄z|² - |ζ - z|² = (1 - |ζ|²)(1 - |z|²)`. -/
 theorem sq_norm_sub_sq_norm (ζ z : ℂ) :
@@ -93,13 +91,10 @@ theorem pdisc_subset_disc (ε : ℝ) (z : ℂ) : pdisc ε z ⊆ disc := fun _ h 
 theorem pdisc_mono {δ ε : ℝ} (h : δ ≤ ε) (z : ℂ) : pdisc δ z ⊆ pdisc ε z :=
   fun _ hζ ↦ ⟨hζ.1, hζ.2.trans_le h⟩
 
-theorem self_mem_pdisc {ε : ℝ} (hε : 0 < ε) {z : ℂ} (hz : z ∈ disc) : z ∈ pdisc ε z :=
-  ⟨hz, by simpa using hε⟩
-
 /-- Symmetry: `ζ ∈ D_z ↔ z ∈ D_ζ`. -/
 theorem mem_pdisc_comm {ε : ℝ} {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     ζ ∈ pdisc ε z ↔ z ∈ pdisc ε ζ := by
-  rw [mem_pdisc hz, mem_pdisc hζ, norm_sub_rev, norm_one_sub_comm]
+  rw [mem_pdisc hz, mem_pdisc hζ, norm_sub_rev, Complex.norm_one_sub_conj_mul_comm]
   simp [hζ, hz]
 
 /-- The set `{(ζ, z) : z ∈ D, ζ ∈ D_z(ε)}`. -/
@@ -145,7 +140,7 @@ theorem norm_one_sub_le_rho {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {ζ z :
   have h1 := sq_norm_sub_sq_norm ζ z
   have h2 := norm_one_sub_pos hζ hz
   have h3 : rho z ≤ 2 * ‖1 - conj ζ * z‖ := by
-    rw [norm_one_sub_comm]; exact rho_le_two_mul hz hζ
+    rw [Complex.norm_one_sub_conj_mul_comm]; exact rho_le_two_mul hz hζ
   have h4 : ‖ζ - z‖ ^ 2 ≤ ε ^ 2 * ‖1 - conj ζ * z‖ ^ 2 := by
     rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) h.le 2
   have h5 : 0 < 1 - ε ^ 2 := by nlinarith
@@ -159,7 +154,7 @@ theorem rho_le_of_mem_pdisc {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {ζ η 
     (h : η ∈ pdisc ε ζ) : rho ζ ≤ 4 / (1 - ε ^ 2) * rho η := by
   have h1 := norm_one_sub_le_rho hε0 hε1 hζ h
   have h2 := rho_le_two_mul hζ h.1
-  rw [norm_one_sub_comm] at h2
+  rw [Complex.norm_one_sub_conj_mul_comm] at h2
   calc rho ζ ≤ 2 * (2 / (1 - ε ^ 2) * rho η) := by linarith
     _ = _ := by ring
 
@@ -209,49 +204,6 @@ theorem div_le_inv_of_notMem_pdisc {ε : ℝ} (hε : 0 < ε) {ζ z : ℂ} (hζ :
 
 /-! ## Inclusions between discs -/
 
-/-- If `z ∈ D_ζ(ε)`, then `D_z(ε) ⊆ D_ζ(δ)` with `δ < 1` depending only on `ε`. -/
-theorem pdisc_subset_of_mem {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    ∃ δ, ε ≤ δ ∧ δ < 1 ∧ ∀ ζ ∈ disc, ∀ z ∈ pdisc ε ζ, pdisc ε z ⊆ pdisc δ ζ := by
-  have h5 : 0 < 1 - ε ^ 2 := by nlinarith
-  set A := 1 + 4 * ε / (1 - ε ^ 2)
-  set B := 2 / (1 - ε ^ 2) with hB
-  -- `|1 - w̄ζ| ≤ A |1 - z̄ζ| ≤ A B ρ(z) ≤ 2 A B² ρ(w)`, `|1 - w̄ζ| ≤ A B ρ(ζ)`
-  set c := (4 * A ^ 2 * B ^ 3)⁻¹ with hc
-  have hc0 : 0 < c := by positivity
-  refine ⟨max ε (√(1 - c)), le_max_left _ _, max_lt hε1 ?_, fun ζ hζ z hz w hw ↦ ⟨hw.1, ?_⟩⟩
-  · rw [Real.sqrt_lt' one_pos]; linarith
-  refine lt_of_lt_of_le ?_ (le_max_right _ _)
-  have hzD := hz.1
-  have hwD := hw.1
-  have k1 : ‖1 - conj w * ζ‖ ≤ A * ‖1 - conj z * ζ‖ :=
-    norm_one_sub_le_of_mem_pdisc hε0.le hε1 hzD hζ hw
-  have k2 : ‖1 - conj z * ζ‖ ≤ B * rho z := norm_one_sub_le_rho hε0.le hε1 hζ hz
-  have k3 : ‖1 - conj z * ζ‖ ≤ B * rho ζ := by
-    rw [norm_one_sub_comm]
-    exact norm_one_sub_le_rho hε0.le hε1 hzD ((mem_pdisc_comm hzD hζ).1 hz)
-  have k4 : rho z ≤ 2 * B * rho w := by
-    have := rho_le_of_mem_pdisc hε0.le hε1 hzD hw
-    calc _ ≤ _ := this
-      _ = _ := by rw [hB]; ring
-  have hN := norm_one_sub_pos hwD hζ
-  apply Real.lt_sqrt_of_sq_lt
-  have key : 2 * c * ‖1 - conj w * ζ‖ ^ 2 ≤ rho w * rho ζ := by
-    have e1 : ‖1 - conj w * ζ‖ ≤ A * B * (2 * B * rho w) := by
-      calc _ ≤ A * (B * rho z) := k1.trans (by gcongr)
-        _ ≤ A * (B * (2 * B * rho w)) := by gcongr
-        _ = _ := by ring
-    have e2 : ‖1 - conj w * ζ‖ ≤ A * B * rho ζ := by
-      calc _ ≤ A * (B * rho ζ) := k1.trans (by gcongr)
-        _ = _ := by ring
-    have e3 := mul_le_mul e1 e2 hN.le (by have := rho_pos hwD; positivity)
-    calc 2 * c * ‖1 - conj w * ζ‖ ^ 2 ≤ 2 * c * (A * B * (2 * B * rho w) * (A * B * rho ζ)) := by
-          rw [sq]; gcongr
-      _ = rho w * rho ζ * (c * (4 * A ^ 2 * B ^ 3)) := by ring
-      _ = rho w * rho ζ := by rw [hc, inv_mul_cancel₀ (by positivity), mul_one]
-  have := one_sub_sq_div hwD hζ
-  have h6 : 2 * c ≤ rho w * rho ζ / ‖1 - conj w * ζ‖ ^ 2 := by rwa [le_div_iff₀ (by positivity)]
-  linarith
-
 /-- For small `δ` two steps of size `δ` stay within `D_ζ(ε)`. -/
 theorem exists_pdisc_subset {ε : ℝ} (hε0 : 0 < ε) :
     ∃ δ, 0 < δ ∧ δ ≤ ε ∧ δ < 1 ∧ ∀ ζ ∈ disc, ∀ z ∈ pdisc δ ζ, pdisc δ z ⊆ pdisc ε ζ := by
@@ -274,7 +226,7 @@ theorem exists_pdisc_subset {ε : ℝ} (hε0 : 0 < ε) :
   have k1 : ‖1 - conj z * ζ‖ ≤ 4 * ‖1 - conj w * ζ‖ :=
     (norm_one_sub_le_of_mem_pdisc' hδ0.le hδ3 hzD hζ hw).trans (by gcongr)
   have k2 : ‖1 - conj w * z‖ ≤ 4 * ‖1 - conj w * ζ‖ := by
-    rw [norm_one_sub_comm w z, norm_one_sub_comm w ζ]
+    rw [Complex.norm_one_sub_conj_mul_comm z w, Complex.norm_one_sub_conj_mul_comm ζ w]
     exact (norm_one_sub_le_of_mem_pdisc hδ0.le hδ3 hζ hwD hz).trans (by gcongr)
   have k3 := ((mem_pdisc hzD).1 hw).2
   have k4 := ((mem_pdisc hζ).1 hz).2

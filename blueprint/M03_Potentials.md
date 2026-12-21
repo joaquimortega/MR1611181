@@ -1,7 +1,6 @@
 # M03 Potentials
-File `ZeroSetsBidisk/Potentials.lean`. Depends on: M01, M02, and `abs_mKer_le` of M04 (stub `Stub/A.lean`, copied from author B's
-`Kernels.lean`). Provides: `lintegral_cubePotential_rpow_le`, `lintegral_potential_rpow_le`, `proposition22` (pinned).
-**Status: completely proved; the only `sorry` used is the stub, and only by `enorm_mKer_le`, `lintegral_potential_rpow_le`.**
+File `ZeroSetsBidisk/Potentials.lean`. Depends on: M01, M02, and `abs_mKer_le` of M04.
+**Status: completely proved, no `sorry`.**
 
 ## Overview, differences from the paper
 * Prop. 2.2 is a corollary of the cube potential estimate, instead of a covering argument ([L1] in the paper).
@@ -33,7 +32,7 @@ Write N = |1-ζ̄z|.
 
 ## Requests
 B: keep `abs_mKer_le` with the constant 5 and `Real.log (‖1 - conj ζ * z‖ ^ 2 / ‖ζ - z‖ ^ 2)`; numerically the supremum of the quotient
-is below 0.7, so the statement is safe, including ζ = z. At integration replace `import ZeroSetsBidisk.Stub.A` by `ZeroSetsBidisk.Kernels`.
+is below 0.7, so the statement is safe, including ζ = z.
 
 ## Lean statements
 
@@ -83,13 +82,6 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
     {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.2) z.1 ^ p ≤
       C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p
-
-theorem lintegral_kernel_rpow_le_snd {Φ : Measure ℂ → ℂ → ℝ≥0∞} {p ε : ℝ} {C : ℝ≥0}
-    (h : ∀ μ : Measure ℂ, SFinite μ → μ discᶜ = 0 →
-      ∫⁻ z in disc, Φ μ z ^ p ≤ C * ∫⁻ z in disc, μ (pdisc ε z) ^ p)
-    {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.1) z.2 ^ p ≤
-      C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.1 (pdisc ε z.2) ^ p
 
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
     (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :

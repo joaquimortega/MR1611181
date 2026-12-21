@@ -25,7 +25,7 @@ total constant C^{p/q}·C = C^p. All in ℝ≥0∞ (0 < h < ∞ is used for h·h
 * Rows and columns with weights ρ^{-s}: `lintegral_bKer_row_le` (0<s<2), `lintegral_bKer_col_le` (0≤s<1), `lintegral_pKer_*` (0<s<1).
 * `exists_lintegral_rpow_le_of_schur`: Lemma 2.6 with h = ρ^{-1/(pq)} on D (1 outside): h^q = ρ^{-1/p}, h^p = ρ^{-1/q}.
 * `lintegral_bKer_rpow_le` (contract): p > 1 by the previous item; p = 1 by Tonelli and the column bound with s = 0.
-  The primed versions admit a.e. measurable g (needed for g = |u|).
+  These versions admit a.e. measurable g (needed for g = |u|).
 * `lintegral_average_rpow_le`: ρ(z)⁻² ≤ 4B⁵·b(w,z) for w ∈ D_z(r), B = 2/(1-r²).
 * `_fst`, `_snd`: the same on D², by `lintegral_rpow_prod_fst_le/_snd_le` (only `lintegral_prod_le`, so no measurability of the image).
 
@@ -194,28 +194,13 @@ theorem lintegral_pKer_rpow_le {p : ℝ} (hp : 1 < p) :
     ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, AEMeasurable g (volume.restrict disc) →
       ∫⁻ z in disc, (∫⁻ w in disc, pKer w z * g w) ^ p ≤ C * ∫⁻ z in disc, g z ^ p
 
-theorem lintegral_average_rpow_le' {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, AEMeasurable g (volume.restrict disc) →
-      ∫⁻ z in disc, (ENNReal.ofReal ((rho z ^ 2)⁻¹) * ∫⁻ w in pdisc r z, g w) ^ p ≤
-        C * ∫⁻ z in disc, g z ^ p
-
 theorem lintegral_average_rpow_le {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, Measurable g →
+    ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, AEMeasurable g (volume.restrict disc) →
       ∫⁻ z in disc, (ENNReal.ofReal ((rho z ^ 2)⁻¹) * ∫⁻ w in pdisc r z, g w) ^ p ≤
         C * ∫⁻ z in disc, g z ^ p
 
 theorem restrict_bidisc : (volume.restrict (bidisc : Set (ℂ × ℂ)) : Measure (ℂ × ℂ)) =
     (volume.restrict disc).prod (volume.restrict disc)
-
-theorem lintegral_bKer_rpow_le_fst {p : ℝ} (hp : 1 ≤ p) :
-    ∃ C : ℝ≥0, ∀ G : ℂ × ℂ → ℝ≥0∞, AEMeasurable G (volume.restrict bidisc) →
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (∫⁻ w in disc, bKer w z.1 * G (w, z.2)) ^ p ≤
-        C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p
-
-theorem lintegral_bKer_rpow_le_snd {p : ℝ} (hp : 1 ≤ p) :
-    ∃ C : ℝ≥0, ∀ G : ℂ × ℂ → ℝ≥0∞, AEMeasurable G (volume.restrict bidisc) →
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (∫⁻ w in disc, bKer w z.2 * G (z.1, w)) ^ p ≤
-        C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p
 
 theorem lintegral_average_rpow_le_fst {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     ∃ C : ℝ≥0, ∀ G : ℂ × ℂ → ℝ≥0∞, AEMeasurable G (volume.restrict bidisc) →

@@ -157,7 +157,7 @@ theorem testDz_testDzbar_comm (φ : 𝓓(bidisc, ℂ)) (j k : Fin 2) :
     testDz j (testDzbar k φ) = testDzbar k (testDz j φ) := by
   ext z
   by_cases hz : z ∈ (bidisc : Set (ℂ × ℂ))
-  · exact dz_dzbar_comm φ.contDiff.contDiffOn j k hz
+  · exact dz_dzbar_comm (contDiffAt_two φ.contDiff.contDiffOn hz) j k
   · rw [TestFunction.zero_on_compl _ hz, TestFunction.zero_on_compl _ hz]
 
 theorem integrable_opFst_integrand {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : KernelDecay k a) {F : ℂ × ℂ → ℂ}
@@ -262,7 +262,7 @@ theorem integral_opFst_kerM_one_one_aux (h : IsDensity Θ σ H) (hm : HasMass σ
       opFst kerM (testDz 1 (testDzbar 1 φ)) ζ := fun ζ hζ ↦ (dz_one_opFst_kerM hF' hζ).1
   have e2 : ∀ ζ ∈ bidisc, dz 0 (opFst kerM (testDzbar 1 φ)) ζ =
       dzbar 1 (dz 0 (opFst kerM φ)) ζ := fun ζ hζ ↦ by
-    rw [← dz_dzbar_comm (contDiffOn_opFst_kerM hF) 0 1 hζ]
+    rw [← dz_dzbar_comm (contDiffAt_two (contDiffOn_opFst_kerM hF) hζ) 0 1]
     exact dz_congr (fun y hy ↦ ((dz_one_opFst_kerM hF hy).2).symm) 0 hζ
   rw [← h.integral_congr 0 0 e1, ← h.integral_congr 1 0 e2]
   refine integral_dz_eq_of_decay h hm (contDiffOn_opFst_kerM hF') 0 0 1 ?_ ?_ ?_
@@ -279,10 +279,10 @@ theorem integral_opFst_kerM_one_one (h : IsDensity Θ σ H) (hm : HasMass σ H)
   have hG := contDiffOn_opFst_kerM hF
   have e1 : ∀ ζ ∈ bidisc, dzbar 1 (dz 0 (opFst kerM φ)) ζ =
       dz 0 (opFst kerM (testDzbar 1 φ)) ζ := fun ζ hζ ↦ by
-    rw [← dz_dzbar_comm hG 0 1 hζ]
+    rw [← dz_dzbar_comm (contDiffAt_two hG hζ) 0 1]
     exact dz_congr (fun y hy ↦ (dz_one_opFst_kerM hF hy).2) 0 hζ
   have e2 : ∀ ζ ∈ bidisc, dzbar 0 (dz 0 (opFst kerM φ)) ζ = φ ζ - opFst kerH φ ζ := fun ζ hζ ↦ by
-    rw [← dz_dzbar_comm hG 0 0 hζ]
+    rw [← dz_dzbar_comm (contDiffAt_two hG hζ) 0 0]
     exact dz_dzbar_opFst_kerM hF hζ
   rw [integral_opFst_kerM_one_one_aux h hm, ← h.integral_congr 1 1 e2]
   refine integral_dzbar_eq_of_decay h hm (contDiffOn_dz hG 0) 1 0 1 ?_ ?_ ?_

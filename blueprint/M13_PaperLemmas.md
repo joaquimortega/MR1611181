@@ -43,7 +43,7 @@ countable set of z₂.
 
 ## Requests
 C: `IsDensity` (fields as in `Currents/Density.lean`), `IsDensity.sigmaFinite`, `IsSlicing.lintegral_left/_right (hκ) (hH) (hF : Measurable F)`.
-README table: M13 depends also on M07 and M03. At integration delete `Stub/A.lean` and import `Slices` in `PaperLemmas.lean`.
+README table: M13 depends also on M07 and M03.
 
 ## Lean statements
 
