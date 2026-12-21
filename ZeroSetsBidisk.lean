@@ -1,7 +1,8 @@
 module
 
 public import ZeroSetsBidisk.KernelDefs
-public import ZeroSetsBidisk.Statements
+public import ZeroSetsBidisk.Sufficiency
+public import ZeroSetsBidisk.MainTheorem
 public import ZeroSetsBidisk.Currents
 public import ZeroSetsBidisk.Slices
 public import ZeroSetsBidisk.Necessity

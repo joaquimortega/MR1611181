@@ -8,7 +8,7 @@ module
 public import ZeroSetsBidisk.LogModulus
 public import ZeroSetsBidisk.ZeroVarieties.Weyl
 public import ZeroSetsBidisk.Slices
-public import ZeroSetsBidisk.Statements
+public import ZeroSetsBidisk.MainTheorem
 
 /-!
 # Zero varieties of holomorphic functions with `log |f| ∈ Lᵖ(D²)`
