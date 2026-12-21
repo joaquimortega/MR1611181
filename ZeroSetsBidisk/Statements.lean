@@ -40,14 +40,6 @@ theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (
       ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p < ∞ := by
   sorry
 
-/-- **Corollary 2.3.** -/
-theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) (h0 : ∃ z ∈ bidisc, h z ≠ 0)
-    {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    (∃ f : ℂ × ℂ → ℂ, SameZeros f h ∧
-      MemLp (fun z ↦ Real.log ‖f z‖) (ENNReal.ofReal p) (volume.restrict bidisc)) ↔
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), crossCount h ε z ^ p < ∞ := by
-  sorry
-
 /-- **Theorem 2.4** (Charpentier). -/
 theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂) :
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ IntegrableOn u bidisc) ↔
