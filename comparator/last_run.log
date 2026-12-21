@@ -1,0 +1,27 @@
+commit 0e6e947, 2026-12-22T00:10:57+01:00
+Resolving dependencies
+Building ZBChallenge
+⚠ [18399/18401] Built ZBChallenge (3.8s)
+warning: ZBChallenge.lean:198:8: declaration uses `sorry`
+warning: ZBChallenge.lean:201:8: declaration uses `sorry`
+warning: ZBChallenge.lean:209:8: declaration uses `sorry`
+warning: ZBChallenge.lean:215:8: declaration uses `sorry`
+warning: ZBChallenge.lean:222:8: declaration uses `sorry`
+warning: ZBChallenge.lean:234:8: declaration uses `sorry`
+warning: ZBChallenge.lean:244:8: declaration uses `sorry`
+warning: ZBChallenge.lean:254:8: declaration uses `sorry`
+warning: ZBChallenge.lean:261:8: declaration uses `sorry`
+warning: ZBChallenge.lean:272:8: declaration uses `sorry`
+warning: ZBChallenge.lean:281:8: declaration uses `sorry`
+warning: ZBChallenge.lean:287:8: declaration uses `sorry`
+warning: ZBChallenge.lean:300:8: declaration uses `sorry`
+warning: ZBChallenge.lean:309:8: declaration uses `sorry`
+Build completed successfully (18401 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, ZB.exists_isSlicing, ZB.IsSlicing.ae_eq, ZB.theorem21, ZB.necessity, ZB.sufficiency, ZB.proposition22, ZB.corollary23, ZB.theorem24, ZB.blaschke_iff_condition_one, ZB.lemma26, ZB.ClosedPositiveCurrent.exists_density, ZB.lemma27, ZB.lemma28, ZB.p109_inequality, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from ZBChallenge
+Building ZBSolution
+Build completed successfully (19920 jobs).
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, ZB.exists_isSlicing, ZB.IsSlicing.ae_eq, ZB.theorem21, ZB.necessity, ZB.sufficiency, ZB.proposition22, ZB.corollary23, ZB.theorem24, ZB.blaschke_iff_condition_one, ZB.lemma26, ZB.ClosedPositiveCurrent.exists_density, ZB.lemma27, ZB.lemma28, ZB.p109_inequality, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outParam] from ZBSolution
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+exit 0

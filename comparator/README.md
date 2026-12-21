@@ -15,3 +15,6 @@ python3 scripts/extract_statements.py && python3 scripts/make_challenge.py
 COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
 ```
 `scripts/bwrap-pkgs` is needed only when `.lake/packages` is a symlink to a shared package directory.
+
+**Result (2026-12-22, final tree): all 14 theorems accepted**; `last_run.log` ends with `Lean default kernel accepts the solution` and
+`Your solution is okay!`.
