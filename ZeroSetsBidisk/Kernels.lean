@@ -24,6 +24,12 @@ namespace ZB
 
 /-! ## A pointwise Wirtinger calculus in one variable -/
 
+/-- The derivative `∂f = (∂f/∂x - i ∂f/∂y) / 2` of a function of one variable. -/
+def dz₁ (f : ℂ → ℂ) (z : ℂ) : ℂ := (fderiv ℝ f z 1 - I * fderiv ℝ f z I) / 2
+
+/-- The derivative `∂̄f = (∂f/∂x + i ∂f/∂y) / 2` of a function of one variable. -/
+def dzbar₁ (f : ℂ → ℂ) (z : ℂ) : ℂ := (fderiv ℝ f z 1 + I * fderiv ℝ f z I) / 2
+
 /-- The real linear map `v ↦ a v + b v̄` of `ℂ`. -/
 def wirtCLM (a b : ℂ) : ℂ →L[ℝ] ℂ :=
   a • ContinuousLinearMap.id ℝ ℂ + b • (conjCLE : ℂ →L[ℝ] ℂ)
@@ -44,15 +50,14 @@ theorem congr' (h : HasWirtAt f a b z) (ha : a = a') (hb : b = b') : HasWirtAt f
 
 /-- Every real differentiable function has Wirtinger derivatives. -/
 theorem of_differentiableAt (h : DifferentiableAt ℝ f z) :
-    HasWirtAt f ((fderiv ℝ f z 1 - I * fderiv ℝ f z I) / 2)
-      ((fderiv ℝ f z 1 + I * fderiv ℝ f z I) / 2) z := by
+    HasWirtAt f (dz₁ f z) (dzbar₁ f z) z := by
   refine h.hasFDerivAt.congr_fderiv ?_
   ext v
   have hv : v = (v.re : ℝ) • (1 : ℂ) + (v.im : ℝ) • I := by apply Complex.ext <;> simp
   have h1 : fderiv ℝ f z v = v.re * fderiv ℝ f z 1 + v.im * fderiv ℝ f z I := by
     conv_lhs => rw [hv]
     rw [map_add, map_smul, map_smul, real_smul, real_smul]
-  rw [h1, wirtCLM_apply]
+  rw [h1, wirtCLM_apply, dz₁, dzbar₁]
   have h2 : conj v = v.re - v.im * I := by apply Complex.ext <;> simp
   have h3 : v = v.re + v.im * I := (re_add_im v).symm
   rw [h2]
@@ -64,12 +69,12 @@ theorem of_differentiableAt (h : DifferentiableAt ℝ f z) :
 theorem fderiv_apply (h : HasWirtAt f a b z) (v : ℂ) : fderiv ℝ f z v = a * v + b * conj v := by
   rw [HasFDerivAt.fderiv h, wirtCLM_apply]
 
-theorem dz_eq (h : HasWirtAt f a b z) : (fderiv ℝ f z 1 - I * fderiv ℝ f z I) / 2 = a := by
-  simp only [h.fderiv_apply, map_one, conj_I]
+theorem dz_eq (h : HasWirtAt f a b z) : dz₁ f z = a := by
+  simp only [dz₁, h.fderiv_apply, map_one, conj_I]
   linear_combination (b - a) / 2 * I_sq
 
-theorem dzbar_eq (h : HasWirtAt f a b z) : (fderiv ℝ f z 1 + I * fderiv ℝ f z I) / 2 = b := by
-  simp only [h.fderiv_apply, map_one, conj_I]
+theorem dzbar_eq (h : HasWirtAt f a b z) : dzbar₁ f z = b := by
+  simp only [dzbar₁, h.fderiv_apply, map_one, conj_I]
   linear_combination (a - b) / 2 * I_sq
 
 /-- Wirtinger derivatives are unique. -/
@@ -188,6 +193,15 @@ theorem norm_sq_sub_norm_sq (ζ w : ℂ) :
 /-- `ρ(ζ) ≤ 2 |1 - ζ̄ w|`. -/
 theorem rho_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
     rho ζ ≤ 2 * ‖1 - conj ζ * w‖ := by
+  have h1 := norm_sub_norm_le (1 : ℂ) (conj ζ * w)
+  rw [norm_one, norm_mul, RCLike.norm_conj] at h1
+  have := mem_disc.1 hζ
+  have := mem_disc.1 hw
+  unfold rho
+  nlinarith [norm_nonneg ζ, norm_nonneg w]
+
+theorem rho_snd_le_two_mul {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
+    rho w ≤ 2 * ‖1 - conj ζ * w‖ := by
   have h1 := norm_sub_norm_le (1 : ℂ) (conj ζ * w)
   rw [norm_one, norm_mul, RCLike.norm_conj] at h1
   have := mem_disc.1 hζ
@@ -436,7 +450,7 @@ theorem hasWirtAt_qKer_snd {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
 theorem contDiff_conj_fst : ContDiff ℝ ∞ (fun p : ℂ × ℂ ↦ conj p.1) :=
   (conjCLE : ℂ ≃L[ℝ] ℂ).contDiff.comp contDiff_fst
 
-theorem ContDiffOn.star {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℂ}
+theorem _root_.ContDiffOn.star {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {f : E → ℂ}
     {s : Set E} {n : ℕ∞ω} (h : ContDiffOn ℝ n f s) : ContDiffOn ℝ n (fun x ↦ conj (f x)) s :=
   (conjCLE : ℂ ≃L[ℝ] ℂ).contDiff.comp_contDiffOn h
 
@@ -533,12 +547,16 @@ theorem mKer_aux {L s t x y : ℝ} (hA : (1 - x) ^ 2 + y ^ 2 ≠ 0) (hp : s * t 
   have hx : 2 * (1 - x) = A + 1 - s * t := by rw [hAd, hp]; ring
   have hy : y ^ 2 = A - (1 - x) ^ 2 := by rw [hAd]; ring
   rw [← hAd] at hA ⊢
+  obtain rfl : x = 1 - (A + 1 - s * t) / 2 := by linarith
+  have h1 : - -y / A * (- -y / A) = (A - ((A + 1 - s * t) / 2) ^ 2) / A ^ 2 := by
+    rw [neg_neg, div_mul_div_comm, ← pow_two, ← pow_two, hy]; ring
+  rw [h1]
   field_simp
-  sorry
+  ring
 
 /-- The exact form of `m`, with `x = ρ(ζ) ρ(z) / |1 - ζ̄ z|² = 1 - |φ|²`: the factor `ρ(ζ)³` is
 explicit. -/
-theorem mKer_eq {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) (hne : ζ ≠ z) :
+theorem mKer_eq {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     Real.pi * mKer ζ z =
       (Real.log (1 - rho ζ * rho z / ‖1 - conj ζ * z‖ ^ 2) +
         rho ζ * rho z / ‖1 - conj ζ * z‖ ^ 2 +
@@ -569,12 +587,27 @@ theorem mKer_eq {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) (hne : ζ ≠
 theorem abs_log_one_sub_add_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     |Real.log (1 - x) + x + x ^ 2 / 2| ≤ x ^ 3 * (1 - Real.log (1 - x)) := by
   have hpos : 0 < 1 - x := by linarith
-  have hlog : Real.log (1 - x) ≤ 0 := Real.log_nonpos hpos.le (by linarith)
+
   have hs := (Real.hasSum_pow_div_log_of_abs_lt_one (abs_lt.2 ⟨by linarith, h1⟩))
-  have h3 := (hasSum_nat_add_iff' 3).2 hs
-  have h2 := (hs.mul_left (x ^ 3)).add
-    ((hasSum_ite_eq 0 (x ^ 3)))
-  sorry
+  have h3 := (hasSum_nat_add_iff' 2).2 hs
+  have h2 : HasSum (fun n : ℕ ↦ if n = 0 then (1 : ℝ) else x ^ n / n) (1 - Real.log (1 - x)) := by
+    refine (hasSum_nat_add_iff' 1).1 ?_
+    simpa using hs
+  have h4 := hasSum_le (fun n ↦ ?_) h3 (h2.mul_left (x ^ 3))
+  · have h5 : 0 ≤ -Real.log (1 - x) - ∑ i ∈ Finset.range 2, x ^ (i + 1) / ((i : ℝ) + 1) :=
+      h3.nonneg fun n ↦ by positivity
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h4 h5
+    norm_num at h4 h5
+    rw [abs_le]
+    constructor <;> linarith
+  · rcases n with _ | n
+    · norm_num
+      nlinarith [pow_nonneg h0 3]
+    · rw [ite_eq_right n.succ_ne_zero, mul_div_assoc', ← pow_add]
+      push_cast
+      rw [show 3 + (n + 1) = n + 1 + 2 + 1 by ring]
+      gcongr
+      linarith
 
 /-- The logarithm in `abs_mKer_le` is nonnegative. -/
 theorem log_div_nonneg {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
@@ -590,7 +623,59 @@ theorem log_div_nonneg {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
 theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     |mKer ζ z| ≤ 5 * (rho ζ ^ 3 / ‖1 - conj ζ * z‖ ^ 3) *
       (1 + Real.log (‖1 - conj ζ * z‖ ^ 2 / ‖ζ - z‖ ^ 2)) := by
-  sorry
+  have hr := rho_pos hζ
+  have hs := rho_pos hz
+  have hd := norm_pos_iff.2 (one_sub_ne_zero hζ hz)
+  have hl := log_div_nonneg hζ hz
+  have h1 : rho ζ ≤ 2 * ‖1 - conj ζ * z‖ := rho_le_two_mul hζ hz
+  have h2 : rho z ≤ 2 * ‖1 - conj ζ * z‖ := rho_snd_le_two_mul hζ hz
+  have h3 := norm_one_sub_le_two hζ hz
+  have ht : ‖z‖ ^ 2 ≤ 1 := by have := mem_disc.1 hz; nlinarith [norm_nonneg z]
+  have hsq := norm_sq_sub_norm_sq ζ z
+  have hm := mKer_eq hζ hz
+  set d := ‖1 - conj ζ * z‖
+  set l := Real.log (d ^ 2 / ‖ζ - z‖ ^ 2)
+  set R := rho ζ ^ 3 / d ^ 3 with hR
+  have hR0 : 0 < R := by positivity
+  have hsec : |rho ζ ^ 3 * ‖z‖ ^ 2 * (2 * d ^ 2 + 2 * rho z + ‖z‖ ^ 2 * rho ζ) / (2 * d ^ 4)| ≤
+      5 * R := by
+    rw [abs_of_nonneg (by positivity), hR, mul_div_assoc', div_le_div_iff₀ (by positivity)
+      (by positivity)]
+    have h4 : ‖z‖ ^ 2 * (2 * d ^ 2 + 2 * rho z + ‖z‖ ^ 2 * rho ζ) ≤ 10 * d := by
+      have h5 : 2 * d ^ 2 + 2 * rho z + ‖z‖ ^ 2 * rho ζ ≤ 10 * d := by nlinarith
+      nlinarith [sq_nonneg ‖z‖]
+    have h6 : 0 ≤ rho ζ ^ 3 * d ^ 3 := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left h4 h6]
+  have hfst : |Real.log (1 - rho ζ * rho z / d ^ 2) + rho ζ * rho z / d ^ 2 +
+      (rho ζ * rho z / d ^ 2) ^ 2 / 2| ≤ 8 * R * (1 + l) := by
+    rcases eq_or_ne ζ z with rfl | hne
+    · have h5 : rho ζ * rho ζ = d ^ 2 := by rw [← hsq]; simp
+      have h6 : rho ζ = d := by nlinarith
+      have h7 : R = 1 := by rw [hR, h6, div_self (by positivity)]
+      rw [h5, div_self (by positivity), h7]
+      norm_num
+      linarith
+    · have h0 : 0 < ‖ζ - z‖ := norm_pos_iff.2 (sub_ne_zero.2 hne)
+      have h5 : 1 - rho ζ * rho z / d ^ 2 = (d ^ 2 / ‖ζ - z‖ ^ 2)⁻¹ := by
+        rw [← hsq]; field_simp; ring
+      refine (abs_log_one_sub_add_le (by positivity) ?_).trans ?_
+      · have : 0 < (d ^ 2 / ‖ζ - z‖ ^ 2)⁻¹ := by positivity
+        linarith
+      · rw [h5, Real.log_inv, sub_neg_eq_add]
+        refine mul_le_mul_of_nonneg_right ?_ (by linarith)
+        have h6 : (rho ζ * rho z / d ^ 2) ^ 3 = R * (rho z / d) ^ 3 := by rw [hR]; field_simp
+        have h7 : (rho z / d) ^ 3 ≤ 2 ^ 3 :=
+          pow_le_pow_left₀ (by positivity) ((div_le_iff₀ hd).2 h2) 3
+        rw [h6]; nlinarith
+  have h8 : Real.pi * |mKer ζ z| ≤ 13 * R * (1 + l) := by
+    have h7 : Real.pi * |mKer ζ z| = |Real.pi * mKer ζ z| := by
+      rw [abs_mul, abs_of_pos Real.pi_pos]
+    rw [h7, hm]
+    refine (abs_add_le _ _).trans ((add_le_add hfst hsec).trans ?_)
+    nlinarith [mul_nonneg hR0.le hl]
+  have h9 := mul_nonneg (abs_nonneg (mKer ζ z)) (sub_nonneg.2 Real.pi_gt_three.le)
+  have h10 : 0 ≤ R * (1 + l) := by positivity
+  nlinarith
 
 /-- (K3) The bound of `q`. -/
 theorem norm_qKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
@@ -627,10 +712,9 @@ theorem abs_hKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     constructor <;> linarith [h6.1, h6.2]
   have h4 : 2 * rho ζ / Real.pi ≤ 7 / 10 * rho ζ := by
     rw [div_le_iff₀ Real.pi_pos]; nlinarith [Real.pi_gt_d2]
-  rw [hKer, abs_mul, abs_of_nonneg (by positivity), div_eq_mul_inv (rho ζ) (_ ^ 3), ← inv_pow,
-    ← norm_uKer]
+  rw [hKer, abs_mul, abs_of_nonneg (by positivity)]
   calc _ ≤ 7 / 10 * rho ζ * (10 * ‖uKer ζ z‖ ^ 3) := by gcongr
-    _ = _ := by ring
+    _ = _ := by rw [norm_uKer]; ring
 
 /-- (K3) The bound of `t`. -/
 theorem norm_tKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
