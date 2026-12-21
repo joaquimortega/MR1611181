@@ -25,13 +25,6 @@ namespace ZB
 
 /-! ## Elementary facts on `dz` and `dzbar` -/
 
-theorem mem_bidisc {ζ : ℂ × ℂ} : ζ ∈ bidisc ↔ ζ.1 ∈ disc ∧ ζ.2 ∈ disc := Iff.rfl
-
-theorem isOpen_bidisc : IsOpen (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen
-
-theorem swap_mem_bidisc {ζ : ℂ × ℂ} :
-    ζ.swap ∈ (bidisc : Set (ℂ × ℂ)) ↔ ζ ∈ (bidisc : Set (ℂ × ℂ)) := and_comm
-
 /-- A function that is smooth on the bidisc is differentiable at its points. -/
 theorem differentiableAt_of_contDiffOn {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) {ζ : ℂ × ℂ}
     (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : DifferentiableAt ℝ F ζ :=
@@ -59,51 +52,6 @@ theorem contDiffOn_dzbar {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bid
   ((contDiffOn_fderiv_apply hF _).add
     (contDiffOn_const.mul (contDiffOn_fderiv_apply hF _))).div_const 2
 
-/-- `∂_j F` in terms of the second derivatives. -/
-theorem fderiv_fderiv_apply {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) (u v : ℂ × ℂ) :
-    fderiv ℝ (fun ζ ↦ fderiv ℝ F ζ v) ζ u = fderiv ℝ (fderiv ℝ F) ζ u v := by
-  have h1 : DifferentiableAt ℝ (fderiv ℝ F) ζ :=
-    ((hF.fderiv_of_isOpen isOpen_bidisc (m := ∞) (by simp)).contDiffAt
-      (isOpen_bidisc.mem_nhds hζ)).differentiableAt (by simp)
-  rw [fderiv_clm_apply h1 (differentiableAt_const v)]
-  simp
-
-theorem fderiv_dz {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j : Fin 2) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) (u : ℂ × ℂ) :
-    fderiv ℝ (dz j F) ζ u = (fderiv ℝ (fderiv ℝ F) ζ u (dir j) -
-      I * fderiv ℝ (fderiv ℝ F) ζ u (I • dir j)) / 2 := by
-  have h (v : ℂ × ℂ) := differentiableAt_of_contDiffOn (contDiffOn_fderiv_apply hF v) hζ
-  have h1 : HasFDerivAt (dz j F) _ ζ := (((h (dir j)).hasFDerivAt.sub
-    ((h (I • dir j)).hasFDerivAt.const_mul I)).mul_const ((2 : ℂ)⁻¹))
-  rw [h1.fderiv]
-  simp only [_root_.smul_apply, _root_.sub_apply, smul_eq_mul, fderiv_fderiv_apply hF hζ]
-  ring
-
-theorem fderiv_dzbar {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j : Fin 2) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) (u : ℂ × ℂ) :
-    fderiv ℝ (dzbar j F) ζ u = (fderiv ℝ (fderiv ℝ F) ζ u (dir j) +
-      I * fderiv ℝ (fderiv ℝ F) ζ u (I • dir j)) / 2 := by
-  have h (v : ℂ × ℂ) := differentiableAt_of_contDiffOn (contDiffOn_fderiv_apply hF v) hζ
-  have h1 : HasFDerivAt (dzbar j F) _ ζ := (((h (dir j)).hasFDerivAt.add
-    ((h (I • dir j)).hasFDerivAt.const_mul I)).mul_const ((2 : ℂ)⁻¹))
-  rw [h1.fderiv]
-  simp only [_root_.smul_apply, _root_.add_apply, smul_eq_mul, fderiv_fderiv_apply hF hζ]
-  ring
-
-/-- The second derivative is symmetric on the bidisc. -/
-theorem fderiv_fderiv_symm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) (u v : ℂ × ℂ) :
-    fderiv ℝ (fderiv ℝ F) ζ u v = fderiv ℝ (fderiv ℝ F) ζ v u :=
-  ((hF.contDiffAt (isOpen_bidisc.mem_nhds hζ)).isSymmSndFDerivAt (by simp)) u v
-
-theorem dz_dzbar_comm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j k : Fin 2) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dz j (dzbar k F) ζ = dzbar k (dz j F) ζ := by
-  rw [dz, dzbar, fderiv_dzbar hF k hζ, fderiv_dzbar hF k hζ, fderiv_dz hF j hζ, fderiv_dz hF j hζ,
-    fderiv_fderiv_symm hF hζ (dir k) (dir j), fderiv_fderiv_symm hF hζ (dir k) (I • dir j),
-    fderiv_fderiv_symm hF hζ (I • dir k) (dir j), fderiv_fderiv_symm hF hζ (I • dir k) (I • dir j)]
-  ring
-
 /-- The derivatives of a conjugate; no differentiability is needed. -/
 theorem dz_conj (j : Fin 2) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     dz j (fun ζ ↦ conj (F ζ)) ζ = conj (dzbar j F ζ) := by
@@ -121,30 +69,6 @@ theorem dzbar_conj (j : Fin 2) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     conjCLE_apply, map_div₀, map_sub, map_mul, conj_I, map_ofNat]
   ring
 
-/-- The exchange of the coordinates. -/
-theorem fderiv_comp_swap (F : ℂ × ℂ → ℂ) (ζ v : ℂ × ℂ) :
-    fderiv ℝ (F ∘ Prod.swap) ζ v = fderiv ℝ F ζ.swap v.swap := by
-  have h := (ContinuousLinearEquiv.prodComm ℝ ℂ ℂ).comp_right_fderiv (f := F) (x := ζ)
-  have h1 : F ∘ (ContinuousLinearEquiv.prodComm ℝ ℂ ℂ) = F ∘ Prod.swap := rfl
-  rw [h1] at h
-  rw [h]; rfl
-
-theorem dz_one_eq (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
-    dz 1 F ζ = dz 0 (F ∘ Prod.swap) ζ.swap := by
-  simp [dz, dir, fderiv_comp_swap]
-
-theorem dz_zero_eq (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
-    dz 0 F ζ = dz 1 (F ∘ Prod.swap) ζ.swap := by
-  simp [dz, dir, fderiv_comp_swap]
-
-theorem dzbar_one_eq (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
-    dzbar 1 F ζ = dzbar 0 (F ∘ Prod.swap) ζ.swap := by
-  simp [dzbar, dir, fderiv_comp_swap]
-
-theorem dzbar_zero_eq (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
-    dzbar 0 F ζ = dzbar 1 (F ∘ Prod.swap) ζ.swap := by
-  simp [dzbar, dir, fderiv_comp_swap]
-
 /-- `∂₀F` and `∂̄₀F` are derivatives of the slices `F(·, ζ₂)`. -/
 theorem fderiv_slice {F : ℂ × ℂ → ℂ} {ζ : ℂ × ℂ} (hF : DifferentiableAt ℝ F ζ) (v : ℂ) :
     fderiv ℝ (fun w ↦ F (w, ζ.2)) ζ.1 v = fderiv ℝ F ζ (v, 0) := by
@@ -159,6 +83,11 @@ theorem dz_zero_eq_slice {F : ℂ × ℂ → ℂ} {ζ : ℂ × ℂ} (hF : Differ
 theorem dzbar_zero_eq_slice {F : ℂ × ℂ → ℂ} {ζ : ℂ × ℂ} (hF : DifferentiableAt ℝ F ζ) :
     dzbar 0 F ζ = dzbar₁ (fun w ↦ F (w, ζ.2)) ζ.1 := by
   simp [dzbar, dzbar₁, dir, fderiv_slice hF]
+
+/-- The regularity needed to commute the derivatives. -/
+theorem contDiffAt_two {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) {ζ : ℂ × ℂ}
+    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : ContDiffAt ℝ 2 F ζ :=
+  (hF.contDiffAt (isOpen_bidisc.mem_nhds hζ)).of_le (WithTop.coe_le_coe.2 le_top)
 
 /-! ## The classes of functions -/
 

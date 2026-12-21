@@ -1,5 +1,6 @@
 module
 
+public import ZeroSetsBidisk.Calculus
 public import ZeroSetsBidisk.KernelDefs
 public import ZeroSetsBidisk.Sufficiency
 public import ZeroSetsBidisk.MainTheorem

@@ -25,8 +25,6 @@ namespace ZB
 
 /-! ## Measurability -/
 
-theorem measurableSet_bidisc : MeasurableSet (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen.measurableSet
-
 section comp
 
 variable {X : Type*} [MeasurableSpace X] {f g : X → ℂ}

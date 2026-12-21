@@ -169,8 +169,6 @@ theorem swapTest_testDzbar (φ : 𝓓(bidisc, ℂ)) (l : Fin 2) :
 theorem ClosedPositiveCurrent.swap_coeff (Θ : ClosedPositiveCurrent) (j k : Fin 2)
     (φ : 𝓓(bidisc, ℂ)) : Θ.swap.coeff j k φ = Θ.coeff (1 - j) (1 - k) (swapTest φ) := rfl
 
-theorem swap_mem_bidisc_iff {z : ℂ × ℂ} : z.swap ∈ bidisc ↔ z ∈ bidisc := and_comm
-
 theorem IsDensity.swap {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
     {H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ} (h : IsDensity Θ σ H) :
     IsDensity Θ.swap (σ.map Prod.swap) fun j k z ↦ H (1 - j) (1 - k) z.swap where
@@ -178,10 +176,10 @@ theorem IsDensity.swap {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
     rw [Measure.map_apply measurable_swap bidisc.isOpen.measurableSet.compl]
     convert h.measure_compl using 2
     ext z
-    exact not_congr swap_mem_bidisc_iff
+    exact not_congr swap_mem_bidisc
   lt_top K hK hKc := by
     rw [Measure.map_apply measurable_swap hKc.measurableSet]
-    refine h.lt_top _ (fun z hz ↦ swap_mem_bidisc_iff.1 (hK hz)) ?_
+    refine h.lt_top _ (fun z hz ↦ swap_mem_bidisc.1 (hK hz)) ?_
     exact (Homeomorph.prodComm ℂ ℂ).isCompact_preimage.2 hKc
   measurable j k := (h.measurable _ _).comp measurable_swap
   conj_symm j k z := h.conj_symm _ _ _

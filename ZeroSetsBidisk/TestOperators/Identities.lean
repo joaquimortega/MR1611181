@@ -204,7 +204,8 @@ theorem opFst_kerH_dz_eq (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ ×
 theorem opFst_kerH_dz_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opFst kerH (dz 0 (dzbar 0 F)) ζ = 0 := by
   rw [opFst_kerH_dz (hF.dzbar 0) hζ,
-    opFst_congr (fun _ h ↦ dz_dzbar_comm hF.contDiffOn 0 0 h) hζ, opFst_qKer_dzbar (hF.dz 0) hζ]
+    opFst_congr (fun _ h ↦ dz_dzbar_comm (contDiffAt_two hF.contDiffOn h) 0 0) hζ,
+    opFst_qKer_dzbar (hF.dz 0) hζ]
 
 /-- (O3) `M ∂₀∂̄₀F = F`. -/
 theorem opFst_kerM_dz_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
@@ -237,13 +238,13 @@ theorem dzbar_dz_opFst_kerM (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ
     (fun z hz w hw ↦ (hasWirtAt_dzS hz hw).choose_spec.self_left) hζ).2
   rw [dzbar_congr (fun ζ hζ ↦ (dz_zero_opFst_kerM hF hζ).1) 0 hζ, (dz_add h1 h2 0).2,
     (dz_opFst_kerL (hF.dz 0) 0 hζ).2, h3, opFst_neg,
-    opFst_congr (fun _ h ↦ (dz_dzbar_comm hF.contDiffOn 0 0 h).symm) hζ,
+    opFst_congr (fun _ h ↦ (dz_dzbar_comm (contDiffAt_two hF.contDiffOn h) 0 0).symm) hζ,
     opFst_kerL_dz_dzbar hF hζ.2, sub_eq_add_neg]
 
 /-- (O3) `∂₀∂̄₀ M F = F - H F`. -/
 theorem dz_dzbar_opFst_kerM (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     dz 0 (dzbar 0 (opFst kerM F)) ζ = F ζ - opFst kerH F ζ := by
-  rw [dz_dzbar_comm (contDiffOn_opFst_kerM hF) 0 0 hζ, dzbar_dz_opFst_kerM hF hζ]
+  rw [dz_dzbar_comm (contDiffAt_two (contDiffOn_opFst_kerM hF) hζ) 0 0, dzbar_dz_opFst_kerM hF hζ]
 
 /-- (O4) `∂̄₀ M ∂₀F = F - T ∂₀F`. -/
 theorem dzbar_opFst_kerM_dz (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
@@ -264,7 +265,7 @@ theorem dzbar_opFst_kerM_dz (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ
       refine (h4.congr_of_eventuallyEq (.of_forall fun x ↦ ?_)).self_left.congr' rfl (by ring)
       ring) hζ).2
   rw [dzbar_congr e1 0 hζ, (dz_add h1 h2 0).2, (dz_opFst_kerL (hF.dz 0) 0 hζ).2, h3,
-    opFst_congr (fun _ h ↦ (dz_dzbar_comm hF.contDiffOn 0 0 h).symm) hζ,
+    opFst_congr (fun _ h ↦ (dz_dzbar_comm (contDiffAt_two hF.contDiffOn h) 0 0).symm) hζ,
     opFst_kerL_dz_dzbar hF hζ.2,
     (opFst_dz contDiffOn_tKer (fun z hz w hw ↦ hasWirtAt_tKer_snd hz hw) hF hζ).1, ← opFst_neg]
   simp only [neg_neg, opFst_neg]
@@ -295,15 +296,16 @@ theorem comp_swap_dz_one (F : ℂ × ℂ → ℂ) :
     dz 1 F ∘ Prod.swap = dz 0 (F ∘ Prod.swap) ∧ dzbar 1 F ∘ Prod.swap = dzbar 0 (F ∘ Prod.swap) ∧
       dz 0 F ∘ Prod.swap = dz 1 (F ∘ Prod.swap) ∧
       dzbar 0 F ∘ Prod.swap = dzbar 1 (F ∘ Prod.swap) :=
-  ⟨funext fun ζ ↦ dz_one_eq F ζ.swap, funext fun ζ ↦ dzbar_one_eq F ζ.swap,
-    funext fun ζ ↦ dz_zero_eq F ζ.swap, funext fun ζ ↦ dzbar_zero_eq F ζ.swap⟩
+  ⟨funext fun ζ ↦ (dz_comp_swap F ζ 0).symm, funext fun ζ ↦ (dzbar_comp_swap F ζ 0).symm,
+    funext fun ζ ↦ (dz_comp_swap F ζ 1).symm, funext fun ζ ↦ (dzbar_comp_swap F ζ 1).symm⟩
 
 theorem dz_opSnd (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     dz 1 (opSnd k F) ζ = dz 0 (opFst k (F ∘ Prod.swap)) ζ.swap ∧
       dzbar 1 (opSnd k F) ζ = dzbar 0 (opFst k (F ∘ Prod.swap)) ζ.swap ∧
       dz 0 (opSnd k F) ζ = dz 1 (opFst k (F ∘ Prod.swap)) ζ.swap ∧
       dzbar 0 (opSnd k F) ζ = dzbar 1 (opFst k (F ∘ Prod.swap)) ζ.swap :=
-  ⟨dz_one_eq _ ζ, dzbar_one_eq _ ζ, dz_zero_eq _ ζ, dzbar_zero_eq _ ζ⟩
+  ⟨(dz_comp_swap _ ζ.swap 0).symm, (dzbar_comp_swap _ ζ.swap 0).symm,
+    (dz_comp_swap _ ζ.swap 1).symm, (dzbar_comp_swap _ ζ.swap 1).symm⟩
 
 /-- (O1) `∂₀ M₁F = M₁ ∂₀F`. -/
 theorem dz_zero_opSnd_kerM (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :

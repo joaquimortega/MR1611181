@@ -162,11 +162,17 @@ def currentOf {u : ℂ × ℂ → ℝ} (hu : LocallyIntegrableOn u bidisc)
   closed_dz j k l φ := by
     simp only [ddbarFunctional_apply, coe_testDz]
     have h2 : ContDiff ℝ 2 (dzbar k φ) := contDiff_two (testDzbar k φ)
-    rw [← dz_comm_dzbar (contDiff_two φ) l k, ← dz_comm_dzbar (contDiff_two φ) j k,
-      dz_comm h2 j l]
+    have h := funext fun z ↦ dz_dzbar_comm (contDiff_two φ).contDiffAt (z := z) l k
+    have h' := funext fun z ↦ dz_dzbar_comm (contDiff_two φ).contDiffAt (z := z) j k
+    rw [← h, ← h']
+    have h3 : dz j (dz l (dzbar k φ)) = dz l (dz j (dzbar k φ)) :=
+      funext fun z ↦ dz_dz_comm h2.contDiffAt j l
+    rw [h3]
   closed_dzbar j k l φ := by
     simp only [ddbarFunctional_apply, coe_testDzbar]
-    rw [dzbar_comm (contDiff_two φ) k l]
+    have h : dzbar k (dzbar l φ) = dzbar l (dzbar k φ) :=
+      funext fun z ↦ dzbar_dzbar_comm (contDiff_two φ).contDiffAt k l
+    rw [h]
 
 theorem isSolution_currentOf {u : ℂ × ℂ → ℝ} (hu : LocallyIntegrableOn u bidisc)
     (hpos : ∀ (c : ℂ) (φ : 𝓓(bidisc, ℂ)), (∀ z, 0 ≤ φ z) →

@@ -27,8 +27,6 @@ namespace ZB
 
 /-! ## Slices -/
 
-theorem isOpen_unitDisc : IsOpen disc := isOpen_ball
-
 /-- The part of the line `λ ↦ (λ, w + c λ)` in the bidisc. -/
 def lineSet (c w : ℂ) : Set ℂ := {s | (s, w + c * s) ∈ (bidisc : Set (ℂ × ℂ))}
 
@@ -43,11 +41,11 @@ theorem analyticOnNhd_line {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h
 
 theorem analyticOnNhd_fst {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) {w : ℂ}
     (hw : w ∈ disc) : AnalyticOnNhd ℂ (fun s ↦ h (s, w)) disc :=
-  DifferentiableOn.analyticOnNhd (hh.comp (by fun_prop) fun _ hs ↦ ⟨hs, hw⟩) isOpen_unitDisc
+  DifferentiableOn.analyticOnNhd (hh.comp (by fun_prop) fun _ hs ↦ ⟨hs, hw⟩) isOpen_disc
 
 theorem analyticOnNhd_snd {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) {w : ℂ}
     (hw : w ∈ disc) : AnalyticOnNhd ℂ (fun s ↦ h (w, s)) disc :=
-  DifferentiableOn.analyticOnNhd (hh.comp (by fun_prop) fun _ hs ↦ ⟨hw, hs⟩) isOpen_unitDisc
+  DifferentiableOn.analyticOnNhd (hh.comp (by fun_prop) fun _ hs ↦ ⟨hw, hs⟩) isOpen_disc
 
 theorem isPreconnected_disc : IsPreconnected disc := (convex_ball 0 1).isPreconnected
 
@@ -60,7 +58,7 @@ theorem order_ne_top {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g disc) {a : ℂ}
 /-- A holomorphic function on the disc that is not identically zero is a.e. nonzero. -/
 theorem ae_disc_ne_zero {g : ℂ → ℂ} (hg : AnalyticOnNhd ℂ g disc) {a : ℂ} (ha : a ∈ disc)
     (h0 : g a ≠ 0) : ∀ᵐ z ∂(volume.restrict disc), g z ≠ 0 :=
-  ae_restrict_le_codiscreteWithin isOpen_unitDisc.measurableSet
+  ae_restrict_le_codiscreteWithin isOpen_disc.measurableSet
     (hg.preimage_zero_mem_codiscreteWithin h0 ha ⟨⟨a, ha⟩, isPreconnected_disc⟩)
 
 /-! ## The zero set is negligible -/
@@ -83,15 +81,13 @@ theorem exists_ne_zero_near {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ 
   exact hq0 ((analyticOnNhd_snd hh hq.1).eqOn_zero_of_preconnected_of_eventuallyEq_zero
     isPreconnected_disc ha.2 (Filter.eventually_of_mem (ball_mem_nhds _ hr) h1) hq.2)
 
-theorem measurable_bidisc : MeasurableSet (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen.measurableSet
-
 /-- For almost every `z₂` the slice `h(·, z₂)` has only zeros of finite order. -/
 theorem ae_order_fst_ne_top {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc)
     (h0 : ∃ z ∈ bidisc, h z ≠ 0) :
     ∀ᵐ w ∂(volume.restrict disc), ∀ a ∈ disc, analyticOrderAt (fun s ↦ h (s, w)) a ≠ ⊤ := by
   obtain ⟨q, hq, hq0⟩ := h0
   filter_upwards [ae_disc_ne_zero (analyticOnNhd_snd hh hq.1) hq.2 hq0,
-    ae_restrict_mem isOpen_unitDisc.measurableSet] with w hw hwd
+    ae_restrict_mem isOpen_disc.measurableSet] with w hw hwd
   exact order_ne_top (analyticOnNhd_fst hh hwd) hq.1 hw
 
 /-- `h ≠ 0` almost everywhere on the bidisc. -/
@@ -101,19 +97,19 @@ theorem ae_ne_zero {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc)
   have hopen : IsOpen {z ∈ (bidisc : Set (ℂ × ℂ)) | h z ≠ 0} :=
     hh.continuousOn.isOpen_inter_preimage bidisc.isOpen isOpen_compl_singleton
   have hS : MeasurableSet ((bidisc : Set (ℂ × ℂ)) \ {z ∈ (bidisc : Set (ℂ × ℂ)) | h z ≠ 0}) :=
-    measurable_bidisc.diff hopen.measurableSet
-  rw [ae_restrict_iff' measurable_bidisc]
+    measurableSet_bidisc.diff hopen.measurableSet
+  rw [ae_restrict_iff' measurableSet_bidisc]
   suffices hnull : volume ((bidisc : Set (ℂ × ℂ)) \ {z ∈ (bidisc : Set (ℂ × ℂ)) | h z ≠ 0}) = 0 by
     refine measure_mono_null (fun z hz ↦ ?_) hnull
     simp only [mem_compl_iff, mem_ofPred_eq, not_forall] at hz
     exact ⟨hz.1, fun h' ↦ hz.2 h'.2⟩
   rw [Measure.volume_eq_prod, Measure.measure_prod_null hS]
   have h1 : ∀ᵐ x : ℂ, x ∈ disc → h (x, q.2) ≠ 0 :=
-    (ae_restrict_iff' isOpen_unitDisc.measurableSet).1
+    (ae_restrict_iff' isOpen_disc.measurableSet).1
       (ae_disc_ne_zero (analyticOnNhd_fst hh hq.2) hq.1 hq0)
   filter_upwards [h1] with x hx
   by_cases hxd : x ∈ disc
-  · have h2 := (ae_restrict_iff' isOpen_unitDisc.measurableSet).1
+  · have h2 := (ae_restrict_iff' isOpen_disc.measurableSet).1
       (ae_disc_ne_zero (analyticOnNhd_snd hh hxd) hq.2 (hx hxd))
     refine measure_mono_null (fun y hy ↦ ?_) h2
     simp only [mem_compl_iff, mem_ofPred_eq, not_forall]
@@ -125,7 +121,8 @@ theorem ae_ne_zero {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc)
 theorem aestronglyMeasurable_log_norm {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) :
     AEStronglyMeasurable (fun z ↦ Real.log ‖h z‖) (volume.restrict (bidisc : Set (ℂ × ℂ))) :=
   (Real.measurable_log.comp_aemeasurable
-    (hh.continuousOn.aestronglyMeasurable measurable_bidisc).norm.aemeasurable).aestronglyMeasurable
+    (hh.continuousOn.aestronglyMeasurable measurableSet_bidisc).norm.aemeasurable
+    ).aestronglyMeasurable
 
 /-- The key estimate: `log |h|` is integrable on a polydisc whose centre is not a zero of `h`. -/
 theorem integrableOn_log_norm_closedBall {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc)
@@ -145,7 +142,7 @@ theorem integrableOn_log_norm_closedBall {h : ℂ × ℂ → ℂ} (hh : Differen
     (hcb (by rw [hprod]; exact ⟨mem_closedBall_self hr.le, hy⟩ : (p.1, y) ∈ closedBall p r)).2
   have hne := order_ne_top (analyticOnNhd_snd hh hpb.1) hpb.2 hp
   have hint2 : IntegrableOn (fun y ↦ Real.log ‖h (p.1, y)‖) (closedBall p.2 r) :=
-    (locallyIntegrableOn_log_norm isOpen_unitDisc (analyticOnNhd_snd hh hpb.1)
+    (locallyIntegrableOn_log_norm isOpen_disc (analyticOnNhd_snd hh hpb.1)
       hne).integrableOn_compact_subset h2sub (isCompact_closedBall _ _)
   have hcst : IntegrableOn (fun _ : ℂ ↦ 2 * Real.log M) (closedBall p.2 r) :=
     integrableOn_const measure_closedBall_lt_top.ne

@@ -50,9 +50,6 @@ theorem continuous_ddbar {f : ℂ → ℂ} (hf : ContDiff ℝ ∞ f) : Continuou
 /-- The automorphism `φ_z(ζ) = (ζ - z) / (1 - z̄ζ)`. -/
 @[expose] def moebius (z ζ : ℂ) : ℂ := (ζ - z) / (1 - conj z * ζ)
 
-theorem one_sub_conj_mul_ne_zero {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
-    1 - conj z * ζ ≠ 0 := norm_pos_iff.1 (norm_one_sub_pos hz hζ)
-
 theorem hasDerivAt_moebius {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
     HasDerivAt (moebius z) ((rho z : ℂ) / (1 - conj z * ζ) ^ 2) ζ := by
   have h := one_sub_conj_mul_ne_zero hz hζ

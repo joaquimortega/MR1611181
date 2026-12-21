@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
+public import ZeroSetsBidisk.Calculus
 public import ZeroSetsBidisk.KernelDefs
 
 /-!
@@ -26,8 +27,6 @@ namespace ZB
 /-! ## The weight and the denominator -/
 
 theorem mem_disc {z : ℂ} : z ∈ disc ↔ ‖z‖ < 1 := by simp [disc]
-
-theorem isOpen_disc : IsOpen disc := isOpen_ball
 
 theorem measurableSet_disc : MeasurableSet disc := isOpen_disc.measurableSet
 
@@ -59,6 +58,9 @@ theorem rho_le_two_mul {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
 
 theorem norm_one_sub_pos {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) : 0 < ‖1 - conj ζ * z‖ := by
   linarith [rho_pos hζ, rho_le_two_mul hζ hz]
+
+theorem one_sub_conj_mul_ne_zero {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
+    1 - conj ζ * z ≠ 0 := norm_pos_iff.1 (norm_one_sub_pos hζ hz)
 
 /-- `|1 - ζ̄z|² - |ζ - z|² = (1 - |ζ|²)(1 - |z|²)`. -/
 theorem sq_norm_sub_sq_norm (ζ z : ℂ) :

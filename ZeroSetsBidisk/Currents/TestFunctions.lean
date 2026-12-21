@@ -5,6 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
+public import ZeroSetsBidisk.Calculus
 public import ZeroSetsBidisk.Disc
 public import ZeroSetsBidisk.Currents.PositiveFunctional
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
@@ -14,8 +15,6 @@ public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
 * The derivatives `ZB.dz`, `ZB.dzbar` in terms of `TauCeti.wirtingerDeriv` and
   `TauCeti.conjWirtingerDeriv`, their product rule and their values on products `f(z₁) g(z₂)`.
-* `ZB.tensorTest χ ψ`: the test function `χ(z₁) ψ(z₂)`.
-* `ZB.swapTest φ`: the test function `φ(z₂, z₁)`.
 * `ZB.exists_cutoff`: cutoffs `η_n` of the disc with `|∇η_n| ≤ C / (1 - |ζ|²)`.
 -/
 
@@ -27,23 +26,18 @@ open TauCeti (wirtingerDeriv conjWirtingerDeriv)
 
 namespace ZB
 
-/-- The unit disc as an open set. -/
-@[expose] def discOpens : Opens ℂ := ⟨disc, isOpen_ball⟩
-
 theorem mem_disc_of_rho_pos {ζ : ℂ} (h : 0 < rho ζ) : ζ ∈ disc := by
   unfold rho at h
   rw [mem_disc]
   nlinarith [norm_nonneg ζ]
-
-theorem mem_bidisc_iff {z : ℂ × ℂ} : z ∈ bidisc ↔ z.1 ∈ disc ∧ z.2 ∈ disc := Iff.rfl
 
 /-- The coordinate `z_l`. -/
 @[expose] def coord (l : Fin 2) (z : ℂ × ℂ) : ℂ := if l = 0 then z.1 else z.2
 
 theorem coord_mem_disc {z : ℂ × ℂ} (hz : z ∈ bidisc) (l : Fin 2) : coord l z ∈ disc := by
   fin_cases l
-  · exact (mem_bidisc_iff.1 hz).1
-  · exact (mem_bidisc_iff.1 hz).2
+  · exact (mem_bidisc.1 hz).1
+  · exact (mem_bidisc.1 hz).2
 
 /-! ### Wirtinger derivatives -/
 
@@ -109,65 +103,6 @@ theorem dzbar_one_fst_mul_snd (hf : DifferentiableAt ℝ f z.1) (hg : Differenti
   ring
 
 end Product
-
-/-! ### Products of test functions -/
-
-/-- The test function `χ(z₁) ψ(z₂)`. -/
-@[expose] def prodTest (χ ψ : 𝓓(discOpens, ℂ)) : 𝓓(bidisc, ℂ) where
-  toFun z := χ z.1 * ψ z.2
-  contDiff' := (χ.contDiff.comp contDiff_fst).mul (ψ.contDiff.comp contDiff_snd)
-  hasCompactSupport' := HasCompactSupport.intro
-    (χ.hasCompactSupport.isCompact.prod ψ.hasCompactSupport.isCompact) fun z hz ↦ by
-      by_cases h : z.1 ∈ tsupport χ
-      · rw [image_eq_zero_of_notMem_tsupport fun h' ↦ hz ⟨h, h'⟩, mul_zero]
-      · rw [image_eq_zero_of_notMem_tsupport h, zero_mul]
-  tsupport_subset' := by
-    refine (closure_minimal (fun z hz ↦ ?_)
-      ((isClosed_tsupport χ).prod (isClosed_tsupport ψ))).trans
-      (prod_mono χ.tsupport_subset ψ.tsupport_subset)
-    exact ⟨subset_tsupport _ (left_ne_zero_of_mul hz), subset_tsupport _ (right_ne_zero_of_mul hz)⟩
-
-@[simp]
-theorem prodTest_apply (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
-    prodTest χ ψ z = χ z.1 * ψ z.2 := (rfl)
-
-/-! ### The exchange of the variables -/
-
-/-- The test function `φ(z₂, z₁)`. -/
-@[expose] def swapTest : 𝓓(bidisc, ℂ) →ₗ[ℂ] 𝓓(bidisc, ℂ) where
-  toFun φ :=
-    { toFun := fun z ↦ φ z.swap
-      contDiff' := φ.contDiff.comp (contDiff_snd.prodMk contDiff_fst)
-      hasCompactSupport' := φ.hasCompactSupport.comp_homeomorph (Homeomorph.prodComm ℂ ℂ)
-      tsupport_subset' := by
-        refine (closure_minimal (fun z hz ↦ ?_)
-          ((isClosed_tsupport φ).preimage continuous_swap)).trans
-          (fun z hz ↦ ?_ : Prod.swap ⁻¹' tsupport φ ⊆ (bidisc : Set (ℂ × ℂ)))
-        · exact subset_tsupport φ hz
-        · exact (φ.tsupport_subset hz).symm }
-  map_add' φ ψ := by ext z; rfl
-  map_smul' c φ := by ext z; rfl
-
-@[simp]
-theorem swapTest_apply (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : swapTest φ z = φ z.swap := (rfl)
-
-theorem fderiv_comp_swap_apply (φ : ℂ × ℂ → ℂ) (z v : ℂ × ℂ) :
-    fderiv ℝ (fun w ↦ φ w.swap) z v = fderiv ℝ φ z.swap v.swap := by
-  have h := (ContinuousLinearEquiv.prodComm ℝ ℂ ℂ).comp_right_fderiv (f := φ) (x := z)
-  exact DFunLike.congr_fun h v
-
-theorem swap_smul' (c : ℂ) (v : ℂ × ℂ) : (c • v).swap = c • v.swap := rfl
-
-theorem dir_swap (j : Fin 2) : (dir j).swap = dir (1 - j) := by
-  fin_cases j <;> simp [dir]
-
-theorem dz_comp_swap (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
-    dz j (fun w ↦ φ w.swap) z = dz (1 - j) φ z.swap := by
-  rw [dz, dz, fderiv_comp_swap_apply, fderiv_comp_swap_apply, swap_smul', dir_swap]
-
-theorem dzbar_comp_swap (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
-    dzbar j (fun w ↦ φ w.swap) z = dzbar (1 - j) φ z.swap := by
-  rw [dzbar, dzbar, fderiv_comp_swap_apply, fderiv_comp_swap_apply, swap_smul', dir_swap]
 
 /-! ### Cutoffs -/
 
