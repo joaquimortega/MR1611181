@@ -32,7 +32,9 @@ namespace ZB
 
 /-! ## Lemma 2.6 -/
 
-/-- **Lemma 2.6** (Schur). -/
+/-- **Lemma 2.6** (Schur), for nonnegative `f`; that `T` is bounded on `Lᵖ` with norm at most `C`
+follows from `|T f| ≤ T |f|`. The second hypothesis integrates `dμ(x)`, correcting a misprint of the
+paper. -/
 theorem lemma26 {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ] {K : X → X → ℝ≥0∞}
     (hK : Measurable (Function.uncurry K)) {p q : ℝ} (hpq : p.HolderConjugate q) {C : ℝ≥0∞}
     {h : X → ℝ≥0∞} (hh : Measurable h) (hh0 : ∀ x, h x ≠ 0) (hh1 : ∀ x, h x ≠ ∞)

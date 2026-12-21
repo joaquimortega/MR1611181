@@ -83,7 +83,9 @@ theorem lintegral_sliceMass_logCurrent_lt_top_iff {h : ℂ × ℂ → ℂ} (hh :
   rw [not_lt_top_iff.1 htop, ENNReal.mul_top hc0] at h
   exact lt_irrefl _ h
 
-/-- **Corollary 2.3.** -/
+/-- **Corollary 2.3.** The zero variety `V` is given by a holomorphic `h ≢ 0` on `D²` and counted
+with multiplicities (`SameZeros`, `crossCount`); that every variety in `D²` has such a defining
+function (Cousin II) is not formalized. -/
 theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) (h0 : ∃ z ∈ bidisc, h z ≠ 0)
     {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     (∃ f : ℂ × ℂ → ℂ, SameZeros f h ∧

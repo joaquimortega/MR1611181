@@ -546,7 +546,8 @@ theorem sigmaFinite_restrict_of_lintegral_lt_top {μ : Measure (ℂ × ℂ)} {p 
     · exact Or.inr (htU hx)
     · exact Or.inl hx
 
-/-- **Lemma 2.8**, for `1 < p`. -/
+/-- **Lemma 2.8**, for `1 < p` (it is false for `p = 1`). In Lean the logarithm is `0`, not `+∞`,
+at `ζ₂ = z₂`; this changes the inner integral only for a null set of `z`. -/
 theorem lemma28 {μ : Measure (ℂ × ℂ)} {p : ℝ} (hp : 1 < p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hμ : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (μ (pdisc ε z.1 ×ˢ pdisc ε z.2) /
       volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞) :

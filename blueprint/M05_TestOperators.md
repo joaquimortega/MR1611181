@@ -88,7 +88,4 @@ Apply `IsDensity.integral_dz_eq`/`_dzbar_eq` to the following G; the weights ava
   regularity of Θ up to the boundary is needed.
 
 ## Requests
-* README §2: (O4) needs no maximum principle, and (O2) no C¹/C² norm; the text there can be updated.
-* D: the statements of M05 in `Stub/D.lean` agree with the ones here, except `exists_norm_dz_opFst_kerM_le`, which follows from
-  `exists_opFst_kerM_bounds` (second component, with ρ² ≤ ρ).
-* `Stub/D.lean` also has a copy of `mem_bidisc`; the one here is in `TestOperators/Basic.lean`.
+None.

@@ -248,7 +248,8 @@ theorem lintegral_kernel_rpow_le_snd {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
   rw [← lintegral_prod_swap, ← lintegral_prod_swap fun z : ℂ × ℂ ↦ κ z.1 (pdisc ε z.2) ^ p]
   exact h1
 
-/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. -/
+/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. The statement
+for `θ₂₂` is the same after exchanging the two variables. -/
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
     (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc δ z.1) ^ p < ∞ ↔

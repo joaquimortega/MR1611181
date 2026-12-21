@@ -15,7 +15,7 @@ MAIN = [
      ["theorem21", "necessity", "sufficiency"]),
     ("Proposition 2.2", ["proposition22"]),
     ("Corollary 2.3", ["corollary23"]),
-    ("Theorem 2.4", ["theorem24"]),
+    ("Theorem 2.4", ["theorem24", "blaschke_iff_condition_one"]),
     ("Lemmas 2.6, 2.7, 2.8 and the inequality of p. 109",
      ["lemma26", "ClosedPositiveCurrent.exists_density", "lemma27", "lemma28", "p109_inequality"]),
 ]

@@ -1,7 +1,6 @@
 # M03 Potentials
-File `ZeroSetsBidisk/Potentials.lean`. Depends on: M01, M02, and `abs_mKer_le` of M04 (stub `Stub/A.lean`, copied from author B's
-`Kernels.lean`). Provides: `lintegral_cubePotential_rpow_le`, `lintegral_potential_rpow_le`, `proposition22` (pinned).
-**Status: completely proved; the only `sorry` used is the stub, and only by `enorm_mKer_le`, `lintegral_potential_rpow_le`.**
+File `ZeroSetsBidisk/Potentials.lean`. Depends on: M01, M02, and `abs_mKer_le` of M04.
+**Status: completely proved, no `sorry`.**
 
 ## Overview, differences from the paper
 * Prop. 2.2 is a corollary of the cube potential estimate, instead of a covering argument ([L1] in the paper).
@@ -33,7 +32,7 @@ Write N = |1-ζ̄z|.
 
 ## Requests
 B: keep `abs_mKer_le` with the constant 5 and `Real.log (‖1 - conj ζ * z‖ ^ 2 / ‖ζ - z‖ ^ 2)`; numerically the supremum of the quotient
-is below 0.7, so the statement is safe, including ζ = z. At integration replace `import ZeroSetsBidisk.Stub.A` by `ZeroSetsBidisk.Kernels`.
+is below 0.7, so the statement is safe, including ζ = z.
 
 ## Lean statements
 

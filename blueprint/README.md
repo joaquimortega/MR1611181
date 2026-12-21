@@ -35,17 +35,18 @@ One-variable facts (all checked numerically by the coordinator):
 Operators on functions F(w,ζ₂) (kernel integrated in its second variable): M=opFst m, H, T, T̄. For
 F smooth on D², supported in K×D, K compact:
  (O1) M,H,T,T̄ F smooth on D²; derivatives in the other variable commute with them;
- (O2) |MF(ζ)| ≤ Cρ(ζ₁)³ sup_w|F(w,ζ₂)| for ζ₁ near ∂D, |∂₀MF| ≤ Cρ², |∂₀∂̄₀MF| ≤ Cρ, |HF| ≤ Cρ, |TF| ≤ Cρ²,
-      |∂₀TF| ≤ Cρ, with constants uniform over ζ₁ ∈ D when the sup is replaced by a C¹/C² norm in w;
+ (O2) decay in ρ = ρ(ζ₁) with sup norms only, |·| ≤ C sup_w|F(w,ζ₂)| uniformly on D²: |MF|, |∂₀MF| ≤ Cρ²
+      (resp. ρ), |HF| ≤ Cρ, |TF| ≤ Cρ², |∂₀TF| ≤ Cρ. No derivative of F is used.
  (O3) ∂₀∂̄₀ MF = F - HF;  M∂₀∂̄₀F = F;  H∂₀∂̄₀F = 0;
  (O4) H∂₀F = ∂₀T∂₀F;  T∂̄₀F = 0;  T̄∂₀F = 0;  ∂̄₀M∂₀F = F - T∂₀F;  ∂₀M∂̄₀F = F - T̄∂̄₀F.
-      (proof of the fourth: E = ∂̄₀M∂₀F - F + T∂₀F has ∂₀E = 0 by (O3) and the first, and vanishes on
-      ∂D in ζ₁, so E = 0 by the maximum principle for conj E.)
+      (the fourth: integration by parts in w and the kernel identity ∂̄_ζ∂_w S = -∂_w t, where m = L + S
+      with L a convolution; no maximum principle and no decay estimate is used.)
 
 Density representation: Θ_jk(φ) = ∫ φ H_jk dσ, σ locally finite on D², H PSD, |H_jk| ≤ 1. Extended closedness
 (cutoffs χ_n(ζ₁)χ_n(ζ₂), |∂χ_n| ≤ C/ρ, dominated convergence): for G smooth on D²,
 ∫ ∂_lG H_jk dσ = ∫ ∂_jG H_lk dσ as soon as ∂_lG, G/ρ_l ∈ L¹(|H_jk|σ), ∂_jG, G/ρ_j ∈ L¹(|H_lk|σ);
-likewise for ∂̄. If f ∈ Lᵖ then W = ∫ ρ₀²H₀₀ + ρ₁²H₁₁ dσ < ∞, hence ρ₀ρ₁H₀₁ ∈ L¹(σ).
+likewise for ∂̄.
+In the verification one growth condition gives both boundary conditions: |G| ≤ Cρ_jρ_kρ_l. If f ∈ Lᵖ then W = ∫ ρ₀²H₀₀ + ρ₁²H₁₁ dσ < ∞, hence ρ₀ρ₁H₀₁ ∈ L¹(σ).
 
 Verification of i∂∂̄u = Θ (φ test function; pair u with ∂_j∂̄_kφ and use Fubini):
  * (0,0): Θ₀₀(M₀∂₀∂̄₀φ) = Θ₀₀(φ); the other terms vanish (h harmonic, t holomorphic).
@@ -60,14 +61,16 @@ Lᵖ bounds: one-variable potential estimate ∫_D(∫|m(ζ,z)|dμ(ζ))ᵖ dm(z)
 at ζ ≲ average over η∈D_ζ, so ≤ C B[μ(D_·)]; near part, log: Hölder + Fubini as on p. 116 with Prop 2.2); mixed
 term by 2ρ₀²ρ₁²|H₀₁| ≤ ρ₀ρ₁(ρ₀²H₀₀+ρ₁²H₁₁), giving B₁∘(potential in z₁) and symmetric.
 
-**Slices**: the second marginal of φ₀(ζ₁)Θ₀₀ is absolutely continuous: with N the Newtonian potential
-(∂∂̄N[ψ]=ψ) and cutoffs, Θ₀₀(φ₀⊗ψ) is bounded by C(sup|Nψ|+sup|∇Nψ|) ≤ C‖ψ‖_{L³}, using
-Θ₀₀(∂₁∂̄₁·) = Θ₁₁(∂₀∂̄₀·). Then disintegrate (`Measure.condKernel`).
+**Slices**: the second marginal of Θ₀₀ (in the first variable, on compacts) is absolutely continuous. Test
+∂̄₁θ₀₀ = ∂̄₀θ₀₁ with χ₁(z₁)χ₂(z₂)Pg(z₂), where Pg is the Cauchy transform of g (∂̄Pg = g); the bound
+|Pg| ≤ C m(supp g)^{1/3} shows Θ₀₀(D × N) = 0 if m(N) = 0. Then disintegrate (`condKernel`).
 
-**Zeros** (Cor 2.3): Θ = i∂∂̄log|h|; log|h| ∈ L¹_loc by sub-mean values over polydiscs centred at points with
-h ≠ 0; positivity from ½log(|h|²+δ), δ→0; slices are (π/2)Σδ_a for a.e. slice; a solution u differs from
-log|h| by a pluriharmonic distribution = Re G a.e., G holomorphic (Weyl's lemma + `exists_forall_hasFDerivAt_
-of_fderiv_symmetric`), f = h e^G.
+**Zeros** (Cor 2.3): Θ = i∂∂̄log|h|. One Lelong–Poincaré formula on the parallel complex lines
+λ ↦ (λ, w+cλ) gives ∫ log|h| Σξ_jξ̄_k ∂_j∂̄_kφ, ξ = (1,c), as an integral over w of (π/2)Σ ord_a φ(a,w+ca);
+this yields positivity, the slices (π/2)Σ ord_a δ_a and the invariance under h ↦ gh. log|h| ∈ L¹_loc by
+sub-mean values over polydiscs centred at points with h ≠ 0. A solution u differs from log|h| by a
+pluriharmonic distribution = Re G a.e., G holomorphic (Weyl's lemma +
+`exists_forall_hasFDerivAt_of_fderiv_symmetric`), f = h e^G.
 
 ## 3. Modules
 | Module | File | Content | Depends | Author |
@@ -82,8 +85,8 @@ of_fderiv_symmetric`), f = h e^G.
 | M08 | Necessity | `necessity` | M01, M02, M07 | C |
 | M09 | Sufficiency | definition of u, Lᵖ bound, i∂∂̄u = Θ, `sufficiency` | M02–M07 | D |
 | M10 | MainTheorem | `theorem21`, `theorem24` | M03, M08, M09 | D |
-| M11 | LogModulus | the current i∂∂̄log|h|, its slices | M07 | E |
-| M12 | ZeroVarieties | pluriharmonic Weyl lemma, `corollary23` | M10, M11 | E |
+| M11 | LogModulus | the current i∂∂̄log|h|, its slices | Defs only | E |
+| M12 | ZeroVarieties | pluriharmonic Weyl lemma, `corollary23` | M07, M10, M11 | E |
 | M13 | PaperLemmas | Lemma 2.7 (measure form), `lemma28`, inequality of p. 109 | M01, M02, M06 | A |
 
 ### Interface contract (exact names; authors implement these, and may only change them by agreement in "Requests")

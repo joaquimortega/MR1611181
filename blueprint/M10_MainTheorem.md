@@ -11,7 +11,10 @@ File: `ZeroSetsBidisk/MainTheorem.lean`. Depends on M08 (`necessity`), M09 (`suf
 computation of p. 105, `∫θ₁₁(D_{z₁},z₂) = ∫|D_{ζ₁}|θ₁₁ ≃ ∫(1-|ζ₁|²)²θ₁₁`. The paper quotes this theorem from
 [C] and [A]; here it is proved.
 
+**`blaschke_iff_condition_one`** (p. 105, remark after Theorem 2.4): for `p = 1` condition (1) and the weighted
+Blaschke condition are equivalent; it is `lintegral_sliceMass_lt_top_iff`.
+
 NOTEBOOK candidates: none new. The paper excludes `p = 1` from its proof; the weighted kernels cover it (N-07, D-03).
 
-`ZeroVarieties.lean` (Corollary 2.3) imports this file. `Statements.lean` is deleted, since all pinned statements have moved.
+`ZeroVarieties.lean` (Corollary 2.3) imports this file.
 No open requests.
