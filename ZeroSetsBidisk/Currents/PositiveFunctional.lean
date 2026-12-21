@@ -64,6 +64,17 @@ theorem exists_testFunction_eq_one {K : Set E} (hK : IsCompact K) (hKΩ : K ⊆ 
   rw [← hχ] at hf0 hf
   exact ⟨χ, fun z ↦ (hf0 ⟨z, rfl⟩).1, fun z ↦ (hf0 ⟨z, rfl⟩).2, fun z hz ↦ (hf.2 z).1 hz⟩
 
+/-- Smooth cutoffs with prescribed support: `χ = 1` on the compact set `K` and `χ = 0` off the open
+set `U ⊇ K`. -/
+theorem exists_testFunction_eq_one_eq_zero {K U : Set E} (hK : IsCompact K) (hU : IsOpen U)
+    (hKU : K ⊆ U) (hUΩ : U ⊆ Ω) : ∃ χ : 𝓓(Ω, ℝ),
+      (∀ z, 0 ≤ χ z) ∧ (∀ z, χ z ≤ 1) ∧ (∀ z ∈ K, χ z = 1) ∧ ∀ z ∉ U, χ z = 0 := by
+  obtain ⟨χ', hχ0, hχ1, hχK⟩ := exists_testFunction_eq_one (Ω := ⟨U, hU⟩) hK hKU
+  obtain ⟨χ, hχ⟩ := exists_testFunction_coe_eq (Ω := Ω) (f := χ') χ'.contDiff.contDiffOn
+    χ'.hasCompactSupport (χ'.tsupport_subset.trans hUΩ) fun z hz ↦
+      image_eq_zero_of_notMem_tsupport hz
+  exact ⟨χ, by rwa [hχ], by rwa [hχ], by rwa [hχ], fun z hz ↦ hχ ▸ χ'.zero_on_compl hz⟩
+
 /-- Test functions are integrable with respect to measures that are locally finite on `Ω`. -/
 theorem integrable_testFunction [MeasurableSpace E] [BorelSpace E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     {μ : Measure E} (hμ : ∀ K ⊆ (Ω : Set E), IsCompact K → μ K < ⊤) (φ : 𝓓(Ω, F)) :
