@@ -66,7 +66,7 @@ theorem integral_dz_eq_of_decay (h : IsDensity Θ σ H) (hm : HasMass σ H) {G :
     simp only [div_eq_mul_inv]
     exact (h.aestronglyMeasurable_of_contDiffOn hG).mul
       (Complex.measurable_ofReal.comp (measurable_rho.comp this)).inv.aestronglyMeasurable
-  refine h.integral_dz_eq hG
+  refine h.integral_dz_eq (j := j) (k := k) (l := l) hG
     (integrable_mul_of_decay h hm h1 (h.aestronglyMeasurable_of_contDiffOn (contDiffOn_dz hG l)))
     (integrable_mul_of_decay h hm h2.div_rho (hr l))
     (integrable_mul_of_decay h hm h3 (h.aestronglyMeasurable_of_contDiffOn (contDiffOn_dz hG j)))
@@ -88,7 +88,7 @@ theorem integral_dzbar_eq_of_decay (h : IsDensity Θ σ H) (hm : HasMass σ H) {
     simp only [div_eq_mul_inv]
     exact (h.aestronglyMeasurable_of_contDiffOn hG).mul
       (Complex.measurable_ofReal.comp (measurable_rho.comp this)).inv.aestronglyMeasurable
-  refine h.integral_dzbar_eq hG
+  refine h.integral_dzbar_eq (j := j) (k := k) (l := l) hG
     (integrable_mul_of_decay h hm h1 (h.aestronglyMeasurable_of_contDiffOn (contDiffOn_dzbar hG l)))
     (integrable_mul_of_decay h hm h2.div_rho (hr l))
     (integrable_mul_of_decay h hm h3 (h.aestronglyMeasurable_of_contDiffOn (contDiffOn_dzbar hG k)))
