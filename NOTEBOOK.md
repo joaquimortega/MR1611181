@@ -4,10 +4,11 @@
 The print is authoritative; PDF page N is journal page 102 + N. The TeX preprint has the same formulas, so every entry about a
 formula applies to both.
 
-**Verdict.** Theorems 2.1 and 2.4, Proposition 2.2, Corollary 2.3 and Lemmas 2.6 (after correcting a misprint) and 2.7 are right as intended.
+**Verdict.** Theorems 2.1 and 2.4, Proposition 2.2, Corollary 2.3 and Lemmas 2.6 (after correcting a misprint; the measure space must be σ-finite, N-36) and 2.7 are right as intended.
 Lemma 2.8 needs `1 < p`, which is the standing assumption of its section. Formula (4) = (8) has two wrong signs and `m` in (3) lacks a factor `i`;
 this does not affect the proof, which uses only absolute values of the kernels and the value of `L` at the origin. The remaining
-entries are misprints, or steps that the paper leaves to the reader and that can be filled in.
+entries are misprints, or steps that the paper leaves to the reader and that can be filled in. The formalization is complete (§2); the
+corrected version of the paper is `fixed/zero_sets_bidisk_fixed.pdf`. The entries were audited independently (`reviews/rv2_analysis_notebook.md`).
 
 **Classes.** E: false as printed. T: misprint or lost constant, harmless. G: step or hypothesis missing. C: clarification.
 S: simplification. D (second section): divergence of the formalization.
@@ -41,10 +42,12 @@ and the same in (8) (`+ t̄₁∧t₂`, `- t₁∧k̄₂`; equivalently `+ k̄�
 `dζ̄₁∧dζ₂∧dζ₁∧dζ̄₂ = -4 dm` and `dζ₁∧dζ̄₂∧dζ₂∧dζ̄₁ = +4 dm`, so as wedge products `T̄₁K₂` and `K̄₁T₂` equal the scalar products, and
 `T̄₁T₂`, `T₁K̄₂` equal *minus* the scalar products.
 *Check*: on the 81 monomials `z₁^a z̄₁^b z₂^c z̄₂^d`, `0 ≤ a,b,c,d ≤ 2`, at a point of `D²`, `u = Πu + L[∂∂̄u]` holds with error `< 10⁻¹⁴`
-for the corrected form (with N-01, N-02); the printed form has error 0.61. For the real function `u = 2Re z₁z̄₂`, `u - Πu = 0.02`
-and the printed `L[∂∂̄u] = 0.02 - 1.22i` is not even real. Of the 256 choices of signs only two are right, the one above and
+for the corrected form (with N-01, N-02); the printed form has error of order 0.6. For the real function `u = 2Re z₁z̄₂` at
+`z = (0.4+0.3i, -0.25+0.55i)`, `u - Πu = 0.13` and the printed `L[∂∂̄u] = 0.13 - 1.18i` is not even real. Of the 256 choices of signs only two are right, the one above and
 `(+,-,+,-,-,+,+,-)`; without the factor `i` of N-02 none is. *Consequences*: none. In (6) all the terms with `T` vanish, and §2.3 uses
 only absolute values. High.
+*Probable origin of the slip*: (4) is correct if `A₁B₂` is read as the product of the scalar operators acting on the coefficients, and wrong with
+the definition by wedge products printed on p. 106.
 
 **N-04 (S) p. 107, (4).** Since `(1-Q-P+0) = M`, one has `M₁Π⁰₂ + K̄₁T₂ + T̄₁T₂ - M₁P̄₂ = 0` on closed currents, and (4) reduces to four terms,
 symmetric under conjugation: `L = Π⁰₁M₂ + M₁I₂ + T̄₁K₂ - T₁K̄₂`. Same check, error `10⁻¹⁵`. High.
@@ -54,7 +57,8 @@ With the kernels of N-02 and N-03 the solution is `L[-iΘ]`. High.
 
 **N-06 (C) pp. 106–107, meaning of (2) in `Lᵖ`.** For general `u ∈ Lᵖ` the integral defining `L[∂∂̄u]` need not converge absolutely, so
 "we can extend the decomposition to all `Lᵖ`" defines `L[∂∂̄u]` as `u - Πu`. Likewise "`L[Θ] ∈ Lᵖ` is necessary and sufficient" presupposes a
-meaning for `L[Θ]`. Harmless: the paper uses (2) only for `u` smooth up to the boundary. High.
+meaning for `L[Θ]`. Harmless: the paper uses (2) only for `u` smooth up to the boundary. High. For `u` plurisubharmonic in `Lᵖ`, `1 < p`, which is the case stated before (2), §§2.2–2.3 give
+(11)–(13) `∈ Lᵖ`, so the integral converges absolutely a.e.; the objection concerns a general `u ∈ Lᵖ`, where `∂∂̄u` is only a distribution.
 
 ### Statements (pp. 103–105)
 
@@ -62,6 +66,8 @@ meaning for `L[Θ]`. Harmless: the paper uses (2) only for `u` smooth up to the 
 is Theorem 2.4, quoted from [C], [A], through the Fubini remark on p. 105 (correct, because `|ζ-z|/|1-ζ̄z|` is symmetric and
 `|D_z| = πε²(1-|z|²)²/(1-ε²|z|²)²`). The paper's own argument does not cover `p = 1`: the projection `Π` and the kernel
 `1/|1-ζ̄z|²` are not bounded on `L¹` (N-22). Corollary 2.3 and Proposition 2.2 do not state a range; both hold for `1 ≤ p < ∞`. High.
+At `p = 1` the obstacle is only the unweighted kernels: the limit step of p. 116 does not need weak compactness (N-31), and weighted kernels give
+`p = 1` as well (D-03, D-05).
 
 **N-08 (T) p. 104.** Printed: `θ₁₁ = Δ_{z₁}u`. With `Θ = i∑θ_ij dz_i∧dz̄_j = i∂∂̄u` one has `θ₁₁ = ∂₁∂̄₁u = ¼Δ_{z₁}u`. Harmless constant. High.
 
@@ -74,8 +80,12 @@ the cross lies in `V`, which happens for a null set of `z`. (c) If `V` is the di
 `(π/2)∑δ_a`, so (1) is `(π/2)n_V` a.e. (d) The proof also needs that `V` is the divisor of some
 `h ∈ H(D²)` (Cousin II on `D²`), and that a solution `u` of `i∂∂̄u = i∂∂̄log|h|` equals `log|h| + Re g`, `g` holomorphic, so that `f = he^g`. High.
 
-**N-11 (G) p. 105, Remark on `Dⁿ`, `n > 2`.** "The same proof can be carried out" is not justified: formula (4) and the Stokes step on
-p. 111 are specific to two variables. Not checked here, no error claimed.
+**N-11 (G) p. 105, Remark on `Dⁿ`, `n > 2`.** "The same proof can be carried out" is not justified as written: formula (4) and the Stokes step on
+p. 111 are specific to two variables, and the paper gives no argument for `n > 2`. The condition of the Remark is nevertheless right according to a
+**sketch** by the weighted method (rv2, "N-11"), **not formalized**: necessity is the local argument of D-04, one variable at a time; for sufficiency,
+`v - H₁⋯H_n v = Σ H₁⋯H_{i-1}M_i∂_i∂̄_i v`, and `H₁⋯H_n v` is a pluriharmonic function plus terms `T_jT̄_k(…)θ_jk`, `j ≠ k`, bounded as for `n = 2`;
+a general `Θ` is treated by dilation, regularization and an `L¹_loc` limit. Only the identity was checked numerically (`n = 3`); the rest is a hand
+sketch. It is *not* established that the paper's own formula and Stokes step extend. The corrected paper keeps the claim and drops "the same proof".
 
 ### Necessity (pp. 107–110)
 
@@ -84,7 +94,7 @@ p. 111 are specific to two variables. Not checked here, no error claimed.
 **N-13 (T) p. 108, change of variables.** Printed: `∫ π(ζ,0)u_z(ζ) = ∫ u_z(τ_z(ζ)) dm(ζ)`. Correct: `∫ π(ζ,0)u_z(ζ) dm(ζ) = ∫ u(τ_z(ζ)) dm(ζ)`.
 The Jacobian in the next line is right. High.
 
-**N-14 (T) p. 108, Lemma 2.6.** Second hypothesis, printed: `∫ K(x,y)h(x)^p dμ(y) ≤ Ch(y)^p`. Correct: `dμ(x)`. With `dμ(y)` the left side would depend on `x`. High.
+**N-14 (T) p. 108, Lemma 2.6.** Second hypothesis, printed: `∫ K(x,y)h(x)^p dμ(y) ≤ Ch(y)^p`. Correct: `dμ(x)`. With `dμ(y)` the left side would depend on `x`. High. For the measure space see N-36.
 
 **N-15 (C) p. 108, choice of `β`.** For `R` the two conditions are `βq > -1` and `βp > -3`, with `β < 0`; for the kernels `1/|1-ζ̄z|²` used later,
 `-min(1/p,1/q) < β < 0`. Such `β` exist for `1 < p < ∞`; not every `β ∈ (-1,0)` works. High.
@@ -137,6 +147,9 @@ on `ε` (`D_ζ` contains a disc centred at `ζ` of radius `≃ 1-|ζ|²`; or `|1
 **N-27 (G) pp. 114–115, radii.** For `z ∈ D_ζ` neither `D_z ⊂ D_ζ` nor `μ(D_z) ≳ μ(D_ζ)` holds with the same `ε`, so "we may assume `D_{z₂} ⊂ D_{ζ₂}`" and the `≳` in (15) are not literally
 correct. One needs two radii `ε < δ < 1` with `z ∈ D_ζ(ε) ⇒ D_ζ(ε) ⊂ D_z(δ)`, and the independence of `ε` for measures on `D²`: `‖μ(D_z(δ))/|D_z(δ)|‖_p ≲ ‖μ(D_z(ε))/|D_z(ε)|‖_p`. This is the
 two-variable version of Proposition 2.2 (same covering proof), used but not stated. The same applies to p. 116, "argue as in (15)", where Proposition 2.2 suffices. High.
+The formalization of Lemma 2.8 (M13) avoids the two-variable version: the local part is treated with a radius `δ` small with respect to `ε`, so that the
+larger radii which appear stay `≤ ε` and the hypothesis applies directly. The corrected paper does this, with `δ₁ = 2δ/(1+δ²)`,
+`δ₂ = 2δ₁/(1+δ₁²) ≤ ε`, on pp. 113–116.
 
 **N-28 (T) p. 115.** "`dμ = (1-|ζ₁|²)(1-|ζ₂|²)|θ₁₂|dm` and `dμ = (1-|ζ₂|²)²θ₂₂dm` respectively … (11) and (12)": the order is reversed; the first gives (12), the second (11). High.
 
@@ -146,16 +159,26 @@ two-variable version of Proposition 2.2 (same covering proof), used but not stat
 `θʳ₁₁(D_{z₁},z₂) ≤ θ₁₁(D_{rz₁},rz₂)`, whose `Lᵖ` norm is at most `r^{-4/p}‖θ₁₁(D_{z₁},z₂)‖_p`. A convolution at a scale small with respect to `1-r` is an average of small translates and costs a slightly larger `ε`
 (Proposition 2.2). High (hand proof, sketch).
 
-**N-31 (C) p. 116, last limit.** "There is a subsequence such that `u_n → u`" means weak convergence in `Lᵖ`, by reflexivity (`1 < p < ∞`); it fails for `p = 1`. High.
+**N-31 (C) p. 116, last limit.** "There is a subsequence such that `u_n → u`" means weak convergence in `Lᵖ`, by reflexivity (`1 < p < ∞`); it fails for `p = 1`. High. The limit step itself does not need it: the `u_n` are plurisubharmonic and bounded in `L¹`, so a subsequence
+converges in `L¹_loc`.
 
 **N-32 (C) checked and correct.** The bounds (9) (numerical suprema 1.7 and 3); the two derivative estimates of p. 111 (`∂₁t̄ ∝ 1-(1-a)⁻²`, constant 3 in both); `log ≃ x` for pseudohyperbolic distance `≥ 1/2` (constants 1 and 1.85); (10) from the previous display;
 the claim (11)–(13); (16) and the bound that follows; (7) and its consequence; the inequality from [R]; the Jensen steps.
 
+### Added by the independent audit
+
+**N-36 (C) p. 108, Lemma 2.6, "measure space".** The measure must be σ-finite (or s-finite), for Tonelli's theorem. For an arbitrary measure space
+the lemma is false, even with N-14. *Example*: `M ⊂ ℝ/ℤ` a meagre Borel set of full measure; `X = A ⊔ B`, two copies of `ℝ/ℤ`, with the measure on
+`A` equal to 0 on meagre sets and `∞` on the other Borel sets, and Lebesgue measure on `B`; `K(x,y) = 1` if `x ∈ A`, `y ∈ B`, `x-y ∈ M`, else 0.
+With `h = 1`, `C = 1` both hypotheses hold, but `f = 1_B` has norm 1 and `Tf = 1` on `A`, so `‖Tf‖_p = ∞`. Harmless: the lemma is used for Lebesgue
+measure. High (hand proof). In Lean: `[SFinite μ]`.
+
 ### References and language
 
-**N-33 (E) p. 117, [A].** Printed: *Bull. Soc. Math. France* **109** (1985), 135–154. Correct: *Bull. Sci. Math.* (2) **109** (1985), no. 2, 135–154 (MR0802530). *Why*: so cited by C. Horowitz, *Factorization of functions in generalized
-Nevanlinna classes*, Proc. Amer. Math. Soc. 127 (1999), seen through a web search; and volume 104 of *Bull. Soc. Math. France* is 1976 (see [S]), so its volume 109 cannot be 1985. The volume, year and pages are right, the
-journal is wrong. High; the MathSciNet record itself was not consulted.
+**N-33 (E) p. 117, [A].** Printed: *Bull. Soc. Math. France* **109** (1985), 135–154. Proposed: *Bull. Sci. Math.* (2) **109** (1985), no. 2, 135–154
+(MR0802530). *The journal is wrong: certain*: on Numdam, the archive of *Bull. Soc. Math. France*, tome 109 is 1981 and 1985 is tome 113, and neither has an
+article by Andersson on pp. 135–154. *That it is Bull. Sci. Math.: high, not certain*: it rests on the reference list of C. Horowitz, Proc. Amer. Math.
+Soc. **127** (1999), seen through a web search only; the MathSciNet record was not consulted. To be confirmed by the author.
 
 **N-34 (T) p. 117, other references.** [BO] appeared: Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) **24** (1997), no. 3, 571–591 (Numdam). [C]: "fonctions *de* certaines classes" (printed "des"). [Le]: "Fonctionnelles". [S]: "les solutions *de l'opérateur*" (printed "del l'operateur"). [AČ]: "Toeplitz"
 (printed "Toepliz"), editor "Marcantognini" (printed "Marcantogini"). [BO], [C], [Le] and [S] were checked on line (Numdam, CiNii): high. [AČ] was not found on line; its two spellings are
@@ -165,19 +188,42 @@ corrected from general knowledge: medium.
 
 ## 2. Simplifications and divergences of the formalization
 
-Planned design (`blueprint/README.md`, `Defs.lean`, `KernelDefs.lean`, `Statements.lean`); to be updated when the proofs are finished.
+All statements listed in `blueprint/README.md` §1 are proved, without `sorry`, using only the axioms `propext`, `Classical.choice`, `Quot.sound`
+(statements in `ZBChallenge.lean`; reviews `reviews/rv1_statements.md`, `reviews/rv2_analysis_notebook.md`).
 
-- **D-01 Currents.** A closed positive (1,1)-current is given by four linear functionals `θ_jk` on complex test functions, with positivity and `∂Θ = ∂̄Θ = 0`. Continuity is not assumed, since it follows from positivity. `i∂∂̄u = Θ` means
+- **D-01 Currents (S).** A closed positive (1,1)-current is given by four linear functionals `θ_jk` on complex test functions, with positivity and
+  `∂Θ = ∂̄Θ = 0`. Continuity is not assumed. Positivity alone makes the coefficients measures (M. Riesz extension and Riesz–Markov): there are `σ` and a
+  bounded positive semidefinite matrix `H` with `θ_jk = H_jk σ` (M06). No plurisubharmonic potential is used, unlike p. 104. `i∂∂̄u = Θ` means
   `θ_jk = ∂_j∂̄_k u` as distributions (`IsSolution`).
-- **D-02 Slices (N-09).** `θ₁₁(·,z₂)`, `θ₂₂(z₁,·)` are kernels that disintegrate `θ₁₁`, `θ₂₂` with respect to Lebesgue measure (`IsSlicing`). Existence and a.e. uniqueness are proved from the closedness of `Θ`, without writing `Θ = i∂∂̄u`.
-- **D-03 Range (N-07).** Theorem 2.1 is proved for all `1 ≤ p < ∞` by one argument, with norm estimates in both directions. Theorem 2.4 (quoted in the paper) is then the case `p = 1`.
-- **D-04 Necessity.** Local argument: test the equation with cut-off functions at the scale of `D_z`, and use the boundedness of averages. It replaces the decomposition (2), the automorphisms, `R`, (5)–(7) and the regularization of p. 110 (N-01, N-06, N-12, N-13, N-16, N-17, N-20).
-- **D-05 Weighted kernels.** Theorem 2.5 (Andersson) is not formalized. `mKer`, `tKer`, `qKer`, `hKer` are the analogues of (3) for the weight `1-|ζ|²`; the extra decay makes them bounded on `Lᵖ` also for `p = 1`.
-- **D-06 Solution formula.** `u = M₁[θ₁₁(·,z₂)] + H₁M₂[θ₂₂] + 2Re Θ₀₁(t(ζ₁,z₁)·conj t(ζ₂,z₂))`: three terms instead of eight. There is no kernel `k`, hence no Stokes argument (N-21). *Check by this audit*: on the 81 monomials `u` minus this expression is
+- **D-02 Slices (N-09) (S).** `θ₁₁(·,z₂)`, `θ₂₂(z₁,·)` are kernels that disintegrate `θ₁₁`, `θ₂₂` with respect to Lebesgue measure (`IsSlicing`).
+  Existence and a.e. uniqueness are proved without writing `Θ = i∂∂̄u`: apart from the fact that the coefficients are measures (D-01), only closedness,
+  `∂̄₂θ₁₁ = ∂̄₁θ₁₂`, and the bound `|Pg| ≤ C m(S)^{1/3}` for the Cauchy transform `P` of `g`, `|g| ≤ 1_S`, are used; they show that
+  `θ₁₁(D × N) = 0` if `m(N) = 0` (M07).
+- **D-03 Range (N-07).** Theorem 2.1 is proved for all `1 ≤ p < ∞`, with norm estimates in both directions. Theorem 2.4 (quoted in the paper) is
+  also proved; it is the case `p = 1`.
+- **D-04 Necessity (S), replaces §2.2.** Testing the equation with a Möbius invariant cut-off in `z₁` gives, for every `z₁ ∈ D` and a.e. `w`,
+  `θ₁₁(D_{z₁}(ε),w) ≤ C(1-|z₁|²)⁻² ∫_{D_{z₁}(r)} |u(ζ,w)| dm(ζ)`, `ε < r < 1`; averages over hyperbolic discs are bounded on `Lᵖ`, `p ≥ 1` (M08).
+  So there is no decomposition (2), no automorphisms, operator `R`, (5)–(7) or regularization of p. 110; `u` need not be plurisubharmonic, and
+  `p = 1` is included (N-01, N-06, N-12, N-13, N-16, N-17, N-20).
+- **D-05 Weighted kernels.** Theorem 2.5 (Andersson) is not formalized. `mKer`, `tKer`, `qKer`, `hKer` are the analogues of (3) for the weight
+  `1-|ζ|²`; the extra decay makes them bounded on `Lᵖ` also for `p = 1`.
+- **D-06 Solution formula (S).** `u = M₁[θ₁₁(·,z₂)] + H₁M₂[θ₂₂] + 2Re Θ₀₁(t(ζ₁,z₁)·conj t(ζ₂,z₂))`: three terms instead of eight. There is no kernel
+  `k`, so the rewriting of `T̄₁K₂` on p. 111 (N-21) is not needed. *Check by the paper audit*: on the 81 monomials `u` minus this expression is
   `(H₁H₂ - q₁q̄₂ - q̄₁q₂)u`, which is pluriharmonic, with error `4·10⁻¹⁶`. The unweighted counterpart is N-04.
-- **D-07 No regularization in the sufficiency part.** The formula is verified directly for an arbitrary current, by duality with test functions, a density representation `θ_jk = H_jk σ` and cut-offs. It replaces the limits of p. 116 (N-30, N-31).
-- **D-08 One-variable potential estimate.** The `Lᵖ` bound uses one-variable estimates and operators in the other variable. Lemmas 2.7 and 2.8 are not needed for it; they are proved separately as statements of the paper, Lemma 2.8 for `1 < p` (N-22).
-- **D-09 Extended values.** (1), `μ(D_z)/|D_z|` and `n_V` take values in `[0,∞]`; "belongs to `Lᵖ`" is finiteness of the integral of the `p`-th power. Lemma 2.6 is stated for non-negative functions, with `dμ(x)` in the second hypothesis (N-14).
-- **D-10 Corollary 2.3 (N-10).** `V` is given by a function `h ∈ H(D²)`, `h ≢ 0`; "`V` is the zero set of `f`" means `f = gh`, `g` holomorphic without zeros. Cousin II on `D²` is thus not formalized. `n_V` counts zeros of the slices with multiplicity.
+- **D-07 No regularization and no Stokes theorem up to the boundary in the sufficiency part (S).** The formula is verified directly for an arbitrary
+  current, by duality with test functions and the representation of D-01. The boundary condition "`t(ζ,z) = 0` when `|ζ| = 1`" of p. 111 is replaced by
+  the decay `|t| ≤ Cρ²/|1-ζ̄z|³` and by closedness tested with functions that are not compactly supported but decay at the boundary (cut-offs and
+  dominated convergence, M06), so no smoothness of `Θ` up to the boundary is needed. The limits of p. 116 disappear (N-30, N-31).
+- **D-08 One-variable potential estimate.** The `Lᵖ` bound uses one-variable estimates and operators in the other variable. Lemmas 2.7 and 2.8 are
+  not needed for it; they are proved separately as statements of the paper, Lemma 2.8 for `1 < p` (N-22, N-27).
+- **D-09 Extended values.** (1), `μ(D_z)/|D_z|` and `n_V` take values in `[0,∞]`; "belongs to `Lᵖ`" is finiteness of the integral of the `p`-th
+  power. Lemma 2.6 is stated for non-negative functions, for `[SFinite μ]` (N-36), with `dμ(x)` in the second hypothesis (N-14).
+- **D-10 Corollary 2.3 (N-10).** `V` is given by a function `h ∈ H(D²)`, `h ≢ 0`; "`V` is the zero set of `f`" means `f = gh`, `g` holomorphic
+  without zeros. Cousin II on `D²` is thus not formalized. `n_V` counts zeros of the slices with multiplicity. The step the paper omits is proved
+  (M12): if `u ∈ Lᵖ` solves `i∂∂̄u = i∂∂̄log|h|`, then `u - log|h|` is pluriharmonic (Weyl's lemma), hence `Re G` with `G` holomorphic, and
+  `f = he^G`.
 - **D-11 Proposition 2.2** is stated for any family of slices, not only for those of a closed current, and for `1 ≤ p < ∞`.
 - **D-12 Not formalized.** Theorem 2.5 and the Remark on `Dⁿ`, `n > 2` (N-11).
+- **D-13 Lelong–Poincaré on parallel lines (S).** Instead of quoting the theorem (p. 105), M11 proves, for `ξ = (1,c)`,
+  `∫log|h| Σξ_jξ̄_k∂_j∂̄_kφ = ∫ (π/2) Σ_a ord_a h(·, w+c·) φ(a, w+ca) dm(w)`. This one formula gives positivity, the slices of `i∂∂̄log|h|` and
+  their invariance under multiplication of `h` by units, from one-variable facts only.

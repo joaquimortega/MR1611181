@@ -1,0 +1,203 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Zero sets of holomorphic functions in the bidisk (Ortega-Cerdà 1998)"
+  description: >-
+    A Lean 4 / Mathlib formalization of J. Ortega-Cerdà, "Zero sets of holomorphic functions in the bidisk", Ark. Mat. 36
+    (1998), 103–117. Theorem 2.1: for a closed positive (1,1)-current Θ on the bidisc and 1 ≤ p < ∞, i∂∂̄u = Θ has a
+    solution in Lᵖ(D²) if and only if θ₁₁(D_{z₁}, z₂) + θ₂₂(z₁, D_{z₂}) is in Lᵖ(D²). Corollary 2.3: V is the zero set of a
+    holomorphic f with log|f| ∈ Lᵖ if and only if the number of points of V on the cross centred at z is in Lᵖ.
+
+
+    Techniques. Currents are linear functionals on test functions with positivity and closedness; the Riesz–Markov theorem
+    gives a density representation θ_jk = H_jk σ with H positive semidefinite, and a Cauchy-transform bound that uses only
+    closedness gives the slices θ₁₁(·, z₂) by disintegration. Necessity is a local estimate: Θ is tested with
+    Möbius-invariant cut-offs. Sufficiency is an explicit solution, with kernels of the type used by Andersson but for the
+    weight 1-|ζ|²: u is the sum of a potential of θ₁₁ in z₁, the harmonic projection in z₁ of a potential of θ₂₂ in z₂, and a
+    mixed term in θ₁₂. The equation is verified by duality, from one-variable identities for the kernels and the closedness
+    of Θ against functions that vanish at the boundary without compact support. The Lᵖ bounds follow from Schur's test, the
+    Forelli–Rudin estimate and a one-variable estimate for logarithmic potentials, and hold for all 1 ≤ p < ∞. This replaces
+    Andersson's formula, Stokes' theorem, regularization and weak limits, and includes the case p = 1, quoted in the
+    paper. For Corollary 2.3, the current i∂∂̄log|h| and its slices come from a Lelong–Poincaré formula on parallel complex
+    lines, and a Weyl lemma shows that pluriharmonic distributions are real parts of holomorphic functions.
+  authors:
+    - "Claude Opus 5.6 (Anthropic), multi-agent run in Claude Code"
+    - "Joaquim Ortega-Cerdà (direction)"
+  responsible_maintainers:
+    - "Joaquim Ortega-Cerdà"
+  license: "Apache-2.0"
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Zero sets of holomorphic functions in the bidisk"
+    authors: ["Joaquim Ortega-Cerdà"]
+    id: "Ark. Mat. 36 (1998), no. 1, 103–117; doi:10.1007/BF02385670; MR1611181"
+    type: "article"
+    location: "Theorem 2.1, Proposition 2.2, Corollary 2.3, Theorem 2.4 and the remark after it, Lemmas 2.6–2.8, the inequality of p. 109"
+    relationship: "formalizes"
+    note: "The printed version is authoritative. Errata, gaps and simplifications are recorded in NOTEBOOK.md."
+    author_endorsement: "participated"
+  - title: "Solution formulas for the ∂∂̄-equation and weighted Nevanlinna classes in the polydisc"
+    authors: ["Mats Andersson"]
+    id: "Bull. Sci. Math. (2) 109 (1985), 135–154"
+    type: "article"
+    location: "Theorem 2.5 of the paper; the case p = 1"
+    relationship: "background"
+    note: "Not used: the solution formula is replaced by a weighted one, proved here."
+    author_endorsement: "n/a"
+  - title: "Caractérisations des zéros des fonctions de certaines classes de type Nevanlinna dans le bidisque"
+    authors: ["Philippe Charpentier"]
+    id: "Ann. Inst. Fourier (Grenoble) 34:1 (1984), 57–98"
+    type: "article"
+    location: "Theorem 2.4 of the paper"
+    relationship: "background"
+    note: "Theorem 2.4 is proved here as the case p = 1 of Theorem 2.1."
+    author_endorsement: "n/a"
+
+related_formalizations:
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+    note: "Tau Ceti is a Lake dependency, pinned at b1f62893."
+  - id: "https://github.com/joaquimortega/MR1405591"
+    relationship: "other"
+    note: "Charpentier–Ortega-Cerdà, zero sets of bounded holomorphic functions in the bidisc."
+
+classification:
+  arxiv: ["math.CV"]
+  msc2020: ["32A35", "32A60", "32U40"]
+
+status:
+  scope: >-
+    All numbered results of the paper except Theorem 2.5 (Andersson's formula, replaced by a weighted analogue). The Remark
+    on Dⁿ, n > 2, is not formalized. LINES lines in FILES files; no sorry, no added axiom, no native_decide; warning-free
+    build with the Mathlib standard linter set.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  main_results:
+    - declaration: "ZB.theorem21"
+      file: "ZeroSetsBidisk/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.necessity"
+      file: "ZeroSetsBidisk/Necessity.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.sufficiency"
+      file: "ZeroSetsBidisk/Sufficiency.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.corollary23"
+      file: "ZeroSetsBidisk/ZeroVarieties.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.theorem24"
+      file: "ZeroSetsBidisk/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.blaschke_iff_condition_one"
+      file: "ZeroSetsBidisk/MainTheorem.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.proposition22"
+      file: "ZeroSetsBidisk/Potentials.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.exists_isSlicing"
+      file: "ZeroSetsBidisk/Slices.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.IsSlicing.ae_eq"
+      file: "ZeroSetsBidisk/Slices.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.ClosedPositiveCurrent.exists_density"
+      file: "ZeroSetsBidisk/Currents/Density.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.lemma26"
+      file: "ZeroSetsBidisk/Operators.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.lemma27"
+      file: "ZeroSetsBidisk/PaperLemmas.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.lemma28"
+      file: "ZeroSetsBidisk/PaperLemmas/Lemma28.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+    - declaration: "ZB.p109_inequality"
+      file: "ZeroSetsBidisk/PaperLemmas.lean"
+      sorry_count: 0
+      axioms: ["propext", "Classical.choice", "Quot.sound"]
+      comparator_config: "comparator/config.json"
+      literature_dependencies: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6", "claude-sonnet-5-6"]
+      framework: "Claude Code"
+      tool_setup: >-
+        A coordinating session (Opus) wrote the definitions, the main statements, the kernels and the mathematical route,
+        after checking the kernel identities numerically. Five blueprint authors (Opus) wrote the module documents and also
+        proved their modules; one agent (Opus) audited the printed paper; two independent referees (Opus) reviewed the
+        statements, the analysis and the notebook; Sonnet agents did the quality pass and the corrected TeX. Every agent
+        worked in its own git worktree with memory-capped builds. Main statements were frozen by script.
+      cost:
+        wall_time: "WALL"
+        hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
+      prompting_notes: >-
+        The user asked for a blueprint by modules with detailed proofs, independent reviews, cheap implementers, a notebook
+        of errata, a corrected paper, no suppressed linter warnings, a comparator check, this file, and a final pass with the
+        Tau Ceti quality filters.
+  spend_usd: "not tracked (subscription usage)"
+  notes: "The blueprint authors proved their modules while writing them, so there was no separate implementation phase."
+
+fidelity:
+  divergences: >-
+    1. The proof of Theorem 2.1 is not the printed one (NOTEBOOK, D-entries); the statement is the printed one, for all
+       1 ≤ p < ∞.
+    2. The slices θ₁₁(·, z₂) exist only for almost every z₂; they are given by kernels that disintegrate the coefficients
+       (`IsSlicing`), and the theorems hold for every such choice. Existence and uniqueness are proved.
+    3. In Corollary 2.3 the variety is the zero divisor of a given holomorphic h ≢ 0; that every divisor of D² is principal
+       (Cousin II) is not formalized. The centre of the cross is counted on both arms.
+    4. Lemma 2.8 is stated for 1 < p (it is false for p = 1), Lemma 2.6 for s-finite measures and nonnegative functions,
+       Proposition 2.2 for every slice kernel in the first variable. Lemma 2.7 is stated for any density representation of Θ.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Independent Claude agent: definitions, main statements, currents, slices, zeros (reviews/rv1_statements.md)"
+    - "Independent Claude agent: analytic modules and audit of the notebook (reviews/rv2_analysis_notebook.md)"
+  notes: "No blocker or major finding. The author has not yet reviewed the Lean statements line by line."
