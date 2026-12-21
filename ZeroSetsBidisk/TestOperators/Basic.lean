@@ -97,24 +97,9 @@ theorem fderiv_fderiv_symm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F b
     fderiv ℝ (fderiv ℝ F) ζ u v = fderiv ℝ (fderiv ℝ F) ζ v u :=
   ((hF.contDiffAt (isOpen_bidisc.mem_nhds hζ)).isSymmSndFDerivAt (by simp)) u v
 
-theorem dz_dz_comm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j k : Fin 2) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dz j (dz k F) ζ = dz k (dz j F) ζ := by
-  rw [dz, dz, fderiv_dz hF k hζ, fderiv_dz hF k hζ, fderiv_dz hF j hζ, fderiv_dz hF j hζ,
-    fderiv_fderiv_symm hF hζ (dir k) (dir j), fderiv_fderiv_symm hF hζ (dir k) (I • dir j),
-    fderiv_fderiv_symm hF hζ (I • dir k) (dir j), fderiv_fderiv_symm hF hζ (I • dir k) (I • dir j)]
-  ring
-
 theorem dz_dzbar_comm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j k : Fin 2) {ζ : ℂ × ℂ}
     (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dz j (dzbar k F) ζ = dzbar k (dz j F) ζ := by
   rw [dz, dzbar, fderiv_dzbar hF k hζ, fderiv_dzbar hF k hζ, fderiv_dz hF j hζ, fderiv_dz hF j hζ,
-    fderiv_fderiv_symm hF hζ (dir k) (dir j), fderiv_fderiv_symm hF hζ (dir k) (I • dir j),
-    fderiv_fderiv_symm hF hζ (I • dir k) (dir j), fderiv_fderiv_symm hF hζ (I • dir k) (I • dir j)]
-  ring
-
-theorem dzbar_dzbar_comm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ ∞ F bidisc) (j k : Fin 2) {ζ : ℂ × ℂ}
-    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dzbar j (dzbar k F) ζ = dzbar k (dzbar j F) ζ := by
-  rw [dzbar, dzbar, fderiv_dzbar hF k hζ, fderiv_dzbar hF k hζ, fderiv_dzbar hF j hζ,
-    fderiv_dzbar hF j hζ,
     fderiv_fderiv_symm hF hζ (dir k) (dir j), fderiv_fderiv_symm hF hζ (dir k) (I • dir j),
     fderiv_fderiv_symm hF hζ (I • dir k) (dir j), fderiv_fderiv_symm hF hζ (I • dir k) (I • dir j)]
   ring
@@ -288,29 +273,6 @@ namespace SndCompact
 
 variable {F : ℂ × ℂ → ℂ}
 
-theorem contDiffOn (hF : SndCompact F) : ContDiffOn ℝ ∞ F bidisc := by
-  simpa [Function.comp_assoc] using contDiffOn_comp_swap (FstCompact.contDiffOn hF)
-
-theorem dz (hF : SndCompact F) (j : Fin 2) : SndCompact (ZB.dz j F) := by
-  have h : ZB.dz j F ∘ Prod.swap = ZB.dz (1 - j) (F ∘ Prod.swap) := by
-    funext ζ
-    fin_cases j
-    · exact dz_zero_eq F ζ.swap
-    · exact dz_one_eq F ζ.swap
-  rw [SndCompact, h]
-  exact FstCompact.dz hF _
-
-theorem dzbar (hF : SndCompact F) (j : Fin 2) : SndCompact (ZB.dzbar j F) := by
-  have h : ZB.dzbar j F ∘ Prod.swap = ZB.dzbar (1 - j) (F ∘ Prod.swap) := by
-    funext ζ
-    fin_cases j
-    · exact dzbar_zero_eq F ζ.swap
-    · exact dzbar_one_eq F ζ.swap
-  rw [SndCompact, h]
-  exact FstCompact.dzbar hF _
-
-theorem star (hF : SndCompact F) : SndCompact (fun ζ ↦ conj (F ζ)) := FstCompact.star hF
-
 end SndCompact
 
 /-! ## The operators: algebra -/
@@ -318,9 +280,6 @@ end SndCompact
 /-- `opSnd` is `opFst` with the coordinates exchanged. -/
 theorem opSnd_eq (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     opSnd k F ζ = opFst k (F ∘ Prod.swap) ζ.swap := rfl
-
-theorem opSnd_comp_swap (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) :
-    opSnd k F ∘ Prod.swap = opFst k (F ∘ Prod.swap) := rfl
 
 theorem conj_opFst (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     conj (opFst k F ζ) = opFst (fun ζ w ↦ conj (k ζ w)) (fun ζ ↦ conj (F ζ)) ζ := by
@@ -334,11 +293,6 @@ theorem opFst_congr {k : ℂ → ℂ → ℂ} {F G : ℂ × ℂ → ℂ} (h : Eq
     EqOn (opFst k F) (opFst k G) bidisc := fun ζ hζ ↦
   setIntegral_congr_fun isOpen_disc.measurableSet fun w hw ↦ by
     simp only [h (show (w, ζ.2) ∈ (bidisc : Set (ℂ × ℂ)) from ⟨hw, hζ.2⟩)]
-
-theorem opSnd_congr {k : ℂ → ℂ → ℂ} {F G : ℂ × ℂ → ℂ} (h : EqOn F G bidisc) :
-    EqOn (opSnd k F) (opSnd k G) bidisc := fun ζ hζ ↦
-  setIntegral_congr_fun isOpen_disc.measurableSet fun w hw ↦ by
-    simp only [h (show (ζ.1, w) ∈ (bidisc : Set (ℂ × ℂ)) from ⟨hζ.1, hw⟩)]
 
 /-- The integral over the disc is an integral over `ℂ`. -/
 theorem setIntegral_disc_eq {K : Set ℂ} {F : ℂ × ℂ → ℂ} (hF : SuppFst K F) (hKd : K ⊆ disc)

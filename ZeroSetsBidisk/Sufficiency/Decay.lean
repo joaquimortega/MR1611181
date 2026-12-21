@@ -210,9 +210,6 @@ theorem Decay.opFst {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : KernelDecay k a)
   rw [← ofReal_norm] at h3
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h3
 
-theorem opSnd_eq_opFst (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
-    opSnd k F ζ = opFst k (F ∘ Prod.swap) ζ.swap := rfl
-
 theorem Decay.swap {a b : ℕ} {F : ℂ × ℂ → ℂ} (h : Decay a b F) : Decay b a (F ∘ Prod.swap) := by
   obtain ⟨C, hC⟩ := h
   refine ⟨C, fun ζ hζ ↦ (hC ζ.swap ⟨hζ.2, hζ.1⟩).trans (le_of_eq ?_)⟩
@@ -249,16 +246,6 @@ theorem decay_opFst_testFunction {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : Kerne
 theorem decay_opSnd_testFunction {k : ℂ → ℂ → ℂ} {b : ℕ} (hk : KernelDecay k b) (a : ℕ)
     (φ : 𝓓(bidisc, ℂ)) : Decay a b (opSnd k φ) :=
   Decay.opSnd hk (SndCompact.of_testFunction φ) (decay_testFunction a 0 φ)
-
-/-- `∂₀ M₀ φ = O(ρ₀)`. -/
-theorem exists_norm_dz_opFst_kerM_le (φ : 𝓓(bidisc, ℂ)) :
-    ∃ C : ℝ≥0, ∀ ζ ∈ bidisc, ‖dz 0 (opFst kerM φ) ζ‖ ≤ C * rho ζ.1 := by
-  obtain ⟨C, hC⟩ := exists_opFst_kerM_bounds φ
-  refine ⟨C, fun ζ hζ ↦ (hC ζ hζ).2.1.trans ?_⟩
-  have h1 := rho_pos hζ.1
-  have h2 := rho_le_one ζ.1
-  gcongr
-  nlinarith
 
 /-- `∂₀ M₀ φ = O(ρ₀ ρ₁^b)` for every `b`. -/
 theorem decay_dz_opFst_kerM (b : ℕ) (φ : 𝓓(bidisc, ℂ)) : Decay 1 b (dz 0 (opFst kerM φ)) := by

@@ -29,9 +29,6 @@ namespace ZB
 
 theorem isOpen_unitDisc : IsOpen disc := isOpen_ball
 
-theorem mem_bidisc_iff_disc {z : ℂ × ℂ} :
-    z ∈ (bidisc : Set (ℂ × ℂ)) ↔ z.1 ∈ disc ∧ z.2 ∈ disc := Iff.rfl
-
 /-- The part of the line `λ ↦ (λ, w + c λ)` in the bidisc. -/
 def lineSet (c w : ℂ) : Set ℂ := {s | (s, w + c * s) ∈ (bidisc : Set (ℂ × ℂ))}
 

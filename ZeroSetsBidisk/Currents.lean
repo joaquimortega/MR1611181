@@ -78,14 +78,6 @@ namespace IsDensity
 
 variable {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)} {H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ}
 
-theorem aestronglyMeasurable_mul (h : IsDensity Θ σ H) {F : ℂ × ℂ → ℂ}
-    (hF : ContinuousOn F bidisc) (j k : Fin 2) :
-    AEStronglyMeasurable (fun z ↦ F z * H j k z) σ := by
-  have h1 : AEStronglyMeasurable F σ := by
-    rw [← Measure.restrict_eq_self_of_ae_mem h.ae_mem]
-    exact hF.aestronglyMeasurable bidisc.isOpen.measurableSet
-  exact h1.mul (h.measurable j k).aestronglyMeasurable
-
 theorem tendsto_coeff_testDz (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} {j k l : Fin 2}
     {φ : ℕ → 𝓓(bidisc, ℂ)} {C : ℝ}
     (h1 : Integrable (fun z ↦ dz l G z * H j k z) σ)

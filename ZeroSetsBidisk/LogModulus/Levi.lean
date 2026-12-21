@@ -77,8 +77,6 @@ def shear (c : ℂ) : ℂ × ℂ ≃ᵐ ℂ × ℂ := (Homeomorph.mk
     left_inv := fun x ↦ by simp
     right_inv := fun x ↦ by simp } (by fun_prop) (by fun_prop)).toMeasurableEquiv
 
-theorem shear_apply (c : ℂ) (x : ℂ × ℂ) : shear c x = (x.1, x.2 + c * x.1) := rfl
-
 theorem measurePreserving_shear (c : ℂ) : MeasurePreserving (shear c) := by
   have h : MeasurePreserving (fun x : ℂ × ℂ ↦ (x.1, x.2 + c * x.1))
       ((volume : Measure ℂ).prod volume) ((volume : Measure ℂ).prod volume) :=

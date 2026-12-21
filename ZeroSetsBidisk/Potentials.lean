@@ -236,18 +236,6 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
         congr 1
         exact setLIntegral_congr_fun hS fun z hz ↦ by simp only [hGe z hz]
 
-/-- The same, the parameter being the first variable. -/
-theorem lintegral_kernel_rpow_le_snd {Φ : Measure ℂ → ℂ → ℝ≥0∞} {p ε : ℝ} {C : ℝ≥0}
-    (h : ∀ μ : Measure ℂ, SFinite μ → μ discᶜ = 0 →
-      ∫⁻ z in disc, Φ μ z ^ p ≤ C * ∫⁻ z in disc, μ (pdisc ε z) ^ p)
-    {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.1) z.2 ^ p ≤
-      C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.1 (pdisc ε z.2) ^ p := by
-  have h1 := lintegral_kernel_rpow_le_fst h hκ
-  rw [restrict_bidisc] at h1 ⊢
-  rw [← lintegral_prod_swap, ← lintegral_prod_swap fun z : ℂ × ℂ ↦ κ z.1 (pdisc ε z.2) ^ p]
-  exact h1
-
 /-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. The statement
 for `θ₂₂` is the same after exchanging the two variables. -/
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}

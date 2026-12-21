@@ -93,9 +93,6 @@ theorem pdisc_subset_disc (ε : ℝ) (z : ℂ) : pdisc ε z ⊆ disc := fun _ h 
 theorem pdisc_mono {δ ε : ℝ} (h : δ ≤ ε) (z : ℂ) : pdisc δ z ⊆ pdisc ε z :=
   fun _ hζ ↦ ⟨hζ.1, hζ.2.trans_le h⟩
 
-theorem self_mem_pdisc {ε : ℝ} (hε : 0 < ε) {z : ℂ} (hz : z ∈ disc) : z ∈ pdisc ε z :=
-  ⟨hz, by simpa using hε⟩
-
 /-- Symmetry: `ζ ∈ D_z ↔ z ∈ D_ζ`. -/
 theorem mem_pdisc_comm {ε : ℝ} {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     ζ ∈ pdisc ε z ↔ z ∈ pdisc ε ζ := by
@@ -208,49 +205,6 @@ theorem div_le_inv_of_notMem_pdisc {ε : ℝ} (hε : 0 < ε) {ζ z : ℂ} (hζ :
   exact inv_anti₀ hε h
 
 /-! ## Inclusions between discs -/
-
-/-- If `z ∈ D_ζ(ε)`, then `D_z(ε) ⊆ D_ζ(δ)` with `δ < 1` depending only on `ε`. -/
-theorem pdisc_subset_of_mem {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    ∃ δ, ε ≤ δ ∧ δ < 1 ∧ ∀ ζ ∈ disc, ∀ z ∈ pdisc ε ζ, pdisc ε z ⊆ pdisc δ ζ := by
-  have h5 : 0 < 1 - ε ^ 2 := by nlinarith
-  set A := 1 + 4 * ε / (1 - ε ^ 2)
-  set B := 2 / (1 - ε ^ 2) with hB
-  -- `|1 - w̄ζ| ≤ A |1 - z̄ζ| ≤ A B ρ(z) ≤ 2 A B² ρ(w)`, `|1 - w̄ζ| ≤ A B ρ(ζ)`
-  set c := (4 * A ^ 2 * B ^ 3)⁻¹ with hc
-  have hc0 : 0 < c := by positivity
-  refine ⟨max ε (√(1 - c)), le_max_left _ _, max_lt hε1 ?_, fun ζ hζ z hz w hw ↦ ⟨hw.1, ?_⟩⟩
-  · rw [Real.sqrt_lt' one_pos]; linarith
-  refine lt_of_lt_of_le ?_ (le_max_right _ _)
-  have hzD := hz.1
-  have hwD := hw.1
-  have k1 : ‖1 - conj w * ζ‖ ≤ A * ‖1 - conj z * ζ‖ :=
-    norm_one_sub_le_of_mem_pdisc hε0.le hε1 hzD hζ hw
-  have k2 : ‖1 - conj z * ζ‖ ≤ B * rho z := norm_one_sub_le_rho hε0.le hε1 hζ hz
-  have k3 : ‖1 - conj z * ζ‖ ≤ B * rho ζ := by
-    rw [norm_one_sub_comm]
-    exact norm_one_sub_le_rho hε0.le hε1 hzD ((mem_pdisc_comm hzD hζ).1 hz)
-  have k4 : rho z ≤ 2 * B * rho w := by
-    have := rho_le_of_mem_pdisc hε0.le hε1 hzD hw
-    calc _ ≤ _ := this
-      _ = _ := by rw [hB]; ring
-  have hN := norm_one_sub_pos hwD hζ
-  apply Real.lt_sqrt_of_sq_lt
-  have key : 2 * c * ‖1 - conj w * ζ‖ ^ 2 ≤ rho w * rho ζ := by
-    have e1 : ‖1 - conj w * ζ‖ ≤ A * B * (2 * B * rho w) := by
-      calc _ ≤ A * (B * rho z) := k1.trans (by gcongr)
-        _ ≤ A * (B * (2 * B * rho w)) := by gcongr
-        _ = _ := by ring
-    have e2 : ‖1 - conj w * ζ‖ ≤ A * B * rho ζ := by
-      calc _ ≤ A * (B * rho ζ) := k1.trans (by gcongr)
-        _ = _ := by ring
-    have e3 := mul_le_mul e1 e2 hN.le (by have := rho_pos hwD; positivity)
-    calc 2 * c * ‖1 - conj w * ζ‖ ^ 2 ≤ 2 * c * (A * B * (2 * B * rho w) * (A * B * rho ζ)) := by
-          rw [sq]; gcongr
-      _ = rho w * rho ζ * (c * (4 * A ^ 2 * B ^ 3)) := by ring
-      _ = rho w * rho ζ := by rw [hc, inv_mul_cancel₀ (by positivity), mul_one]
-  have := one_sub_sq_div hwD hζ
-  have h6 : 2 * c ≤ rho w * rho ζ / ‖1 - conj w * ζ‖ ^ 2 := by rwa [le_div_iff₀ (by positivity)]
-  linarith
 
 /-- For small `δ` two steps of size `δ` stay within `D_ζ(ε)`. -/
 theorem exists_pdisc_subset {ε : ℝ} (hε0 : 0 < ε) :

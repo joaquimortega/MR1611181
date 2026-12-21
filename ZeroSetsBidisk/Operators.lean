@@ -519,39 +519,11 @@ theorem lintegral_average_rpow_le' {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 <
         rw [ENNReal.coe_mul, ENNReal.coe_rpow_of_nonneg _ hp0, mul_assoc]
         rfl
 
-/-- Averages over the discs `D_z(r)` are bounded on `Lᵖ(D)`, `1 ≤ p < ∞` (p. 112). -/
-theorem lintegral_average_rpow_le {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, Measurable g →
-      ∫⁻ z in disc, (ENNReal.ofReal ((rho z ^ 2)⁻¹) * ∫⁻ w in pdisc r z, g w) ^ p ≤
-        C * ∫⁻ z in disc, g z ^ p := by
-  obtain ⟨C, h⟩ := lintegral_average_rpow_le' hp hr0 hr1
-  exact ⟨C, fun g hg ↦ h g hg.aemeasurable⟩
-
 /-! ## The same operators on the bidisc -/
 
 theorem restrict_bidisc : (volume.restrict (bidisc : Set (ℂ × ℂ)) : Measure (ℂ × ℂ)) =
     (volume.restrict disc).prod (volume.restrict disc) := by
   rw [coe_bidisc, Measure.prod_restrict]; rfl
-
-/-- `b` acting on the first variable of functions on the bidisc. -/
-theorem lintegral_bKer_rpow_le_fst {p : ℝ} (hp : 1 ≤ p) :
-    ∃ C : ℝ≥0, ∀ G : ℂ × ℂ → ℝ≥0∞, AEMeasurable G (volume.restrict bidisc) →
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (∫⁻ w in disc, bKer w z.1 * G (w, z.2)) ^ p ≤
-        C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p := by
-  obtain ⟨C, h⟩ := lintegral_bKer_rpow_le' hp
-  refine ⟨C, fun G hG ↦ ?_⟩
-  rw [restrict_bidisc] at hG ⊢
-  exact lintegral_rpow_prod_fst_le (T := fun g z ↦ ∫⁻ w in disc, bKer w z * g w) h hG
-
-/-- `b` acting on the second variable of functions on the bidisc. -/
-theorem lintegral_bKer_rpow_le_snd {p : ℝ} (hp : 1 ≤ p) :
-    ∃ C : ℝ≥0, ∀ G : ℂ × ℂ → ℝ≥0∞, AEMeasurable G (volume.restrict bidisc) →
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (∫⁻ w in disc, bKer w z.2 * G (z.1, w)) ^ p ≤
-        C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p := by
-  obtain ⟨C, h⟩ := lintegral_bKer_rpow_le' hp
-  refine ⟨C, fun G hG ↦ ?_⟩
-  rw [restrict_bidisc] at hG ⊢
-  exact lintegral_rpow_prod_snd_le (T := fun g z ↦ ∫⁻ w in disc, bKer w z * g w) h hG
 
 /-- Averages in the first variable of functions on the bidisc. -/
 theorem lintegral_average_rpow_le_fst {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :

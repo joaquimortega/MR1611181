@@ -61,14 +61,6 @@ theorem opFst_kerM_eq (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × �
   filter_upwards [ae_kerM_eq hζ.1] with w hw
   rw [hw, add_mul]
 
-theorem integrable_opFst_kerM (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    Integrable (fun w ↦ kerM ζ.1 w * F (w, ζ.2)) (volume.restrict disc) := by
-  refine ((integrable_opFst_kerL hF hζ).add
-    (integrable_opFst_of_smooth contDiffOn_kerS hF hζ)).congr ?_
-  filter_upwards [ae_kerM_eq hζ.1] with w hw
-  simp only [Pi.add_apply]
-  rw [hw, add_mul]
-
 theorem dz_add {G₁ G₂ : ℂ × ℂ → ℂ} (h₁ : DifferentiableAt ℝ G₁ ζ) (h₂ : DifferentiableAt ℝ G₂ ζ)
     (j : Fin 2) : dz j (fun ζ ↦ G₁ ζ + G₂ ζ) ζ = dz j G₁ ζ + dz j G₂ ζ ∧
       dzbar j (fun ζ ↦ G₁ ζ + G₂ ζ) ζ = dzbar j G₁ ζ + dzbar j G₂ ζ := by
@@ -83,9 +75,6 @@ theorem contDiffOn_opFst_kerM (hF : FstCompact F) : ContDiffOn ℝ ∞ (opFst ke
   ((contDiffOn_opFst_kerL hF).add (contDiffOn_opFst_of_smooth contDiffOn_kerS hF)).congr
     fun _ hζ ↦ opFst_kerM_eq hF hζ
 
-theorem contDiffOn_opFst_kerH (hF : FstCompact F) : ContDiffOn ℝ ∞ (opFst kerH F) bidisc :=
-  contDiffOn_opFst_of_smooth contDiffOn_kerH hF
-
 theorem contDiffOn_opFst_tKer (hF : FstCompact F) : ContDiffOn ℝ ∞ (opFst tKer F) bidisc :=
   contDiffOn_opFst_of_smooth contDiffOn_tKer hF
 
@@ -93,8 +82,6 @@ theorem contDiffOn_opFst_kerTbar (hF : FstCompact F) : ContDiffOn ℝ ∞ (opFst
   contDiffOn_opFst_of_smooth contDiffOn_kerTbar hF
 
 theorem conj_kerM (ζ w : ℂ) : conj (kerM ζ w) = kerM ζ w := conj_ofReal _
-
-theorem conj_kerH (ζ w : ℂ) : conj (kerH ζ w) = kerH ζ w := conj_ofReal _
 
 theorem conj_opFst_kerM (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
     conj (opFst kerM F ζ) = opFst kerM (fun ζ ↦ conj (F ζ)) ζ := by
@@ -140,12 +127,6 @@ theorem dz_one_opFst_kerTbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (�
     dz 1 (opFst kerTbar F) ζ = opFst kerTbar (dz 1 F) ζ ∧
       dzbar 1 (opFst kerTbar F) ζ = opFst kerTbar (dzbar 1 F) ζ :=
   dz_one_opFst_of_smooth contDiffOn_kerTbar hF hζ
-
-/-- (O1) The derivatives in the other variable commute with `H`. -/
-theorem dz_one_opFst_kerH (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    dz 1 (opFst kerH F) ζ = opFst kerH (dz 1 F) ζ ∧
-      dzbar 1 (opFst kerH F) ζ = opFst kerH (dzbar 1 F) ζ :=
-  dz_one_opFst_of_smooth contDiffOn_kerH hF hζ
 
 /-! ## Integration by parts in `w` -/
 
@@ -355,27 +336,6 @@ theorem opSnd_kerM_dz_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ
   simp only [opSnd_eq, comp_swap_dz_one]
   exact h
 
-/-- (O3) `∂₁∂̄₁ M₁F = F - H₁F`. -/
-theorem dz_dzbar_opSnd_kerM (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    dz 1 (dzbar 1 (opSnd kerM F)) ζ = F ζ - opSnd kerH F ζ := by
-  have h := dz_dzbar_opFst_kerM hF (swap_mem_bidisc.2 hζ)
-  rw [dz_one_eq, (comp_swap_dz_one _).2.1, opSnd_comp_swap]
-  exact h
-
-/-- (O3) `H₁ ∂₁∂̄₁F = 0`. -/
-theorem opSnd_kerH_dz_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    opSnd kerH (dz 1 (dzbar 1 F)) ζ = 0 := by
-  have h := opFst_kerH_dz_dzbar hF (swap_mem_bidisc.2 hζ)
-  simp only [opSnd_eq, comp_swap_dz_one]
-  exact h
-
-/-- (O4) `H₁ ∂₁F = ∂₁ T₁ ∂₁F`. -/
-theorem opSnd_kerH_dz_eq (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    opSnd kerH (dz 1 F) ζ = dz 1 (opSnd tKer (dz 1 F)) ζ := by
-  have h := opFst_kerH_dz_eq hF (swap_mem_bidisc.2 hζ)
-  simp only [dz_opSnd, opSnd_eq, comp_swap_dz_one]
-  exact h
-
 /-- (O4) `T₁ ∂̄₁F = 0`. -/
 theorem opSnd_tKer_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opSnd tKer (dzbar 1 F) ζ = 0 := by
@@ -388,13 +348,6 @@ theorem opSnd_kerTbar_dz (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ ×
     opSnd kerTbar (dz 1 F) ζ = 0 := by
   have h := opFst_kerTbar_dz hF (swap_mem_bidisc.2 hζ)
   simp only [opSnd_eq, comp_swap_dz_one]
-  exact h
-
-/-- (O4) `∂̄₁ M₁ ∂₁F = F - T₁ ∂₁F`. -/
-theorem dzbar_opSnd_kerM_dz (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
-    dzbar 1 (opSnd kerM (dz 1 F)) ζ = F ζ - opSnd tKer (dz 1 F) ζ := by
-  have h := dzbar_opFst_kerM_dz hF (swap_mem_bidisc.2 hζ)
-  simp only [dz_opSnd, opSnd_eq, comp_swap_dz_one]
   exact h
 
 /-- (O4) `∂₁ M₁ ∂̄₁F = F - T̄₁ ∂̄₁F`. -/

@@ -70,20 +70,10 @@ theorem dz_mul {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (hφ : Differentiab
   simp only [add_apply, smul_apply, smul_eq_mul]
   ring
 
-/-- `∂̄ φ̄` is the conjugate of `∂φ`. -/
-theorem dzbar_conj_comp (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
-    dzbar j (fun w ↦ conj (φ w)) z = conj (dz j φ z) := by
-  rw [dz_eq_wirtingerDeriv, dzbar_eq_conjWirtingerDeriv, TauCeti.conjWirtingerDeriv_conj_comp_apply]
-
 /-- `∂ φ̄` is the conjugate of `∂̄φ`. -/
 theorem dz_conj_comp (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
     dz j (fun w ↦ conj (φ w)) z = conj (dzbar j φ z) := by
   rw [dz_eq_wirtingerDeriv, dzbar_eq_conjWirtingerDeriv, TauCeti.wirtingerDeriv_conj_comp_apply]
-
-theorem norm_dz_le (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) : ‖dz j φ z‖ ≤ ‖fderiv ℝ φ z‖ := by
-  have h : ‖dir j‖ = 1 := by fin_cases j <;> simp [dir]
-  rw [dz_eq_wirtingerDeriv]
-  simpa [h] using TauCeti.norm_wirtingerDeriv_apply_le (g := φ) (x := z) (dir j)
 
 section Product
 
@@ -119,13 +109,6 @@ theorem dzbar_one_fst_mul_snd (hf : DifferentiableAt ℝ f z.1) (hg : Differenti
   ring
 
 end Product
-
-@[simp]
-theorem testDz_eval (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : testDz j φ z = dz j φ z := rfl
-
-@[simp]
-theorem testDzbar_eval (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
-    testDzbar j φ z = dzbar j φ z := rfl
 
 /-! ### Products of test functions -/
 

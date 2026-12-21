@@ -82,10 +82,6 @@ theorem self_left (h : HasWirtAt f a b z) : HasWirtAt f (dz₁ f z) b z := h.con
 theorem self_right (h : HasWirtAt f a b z) : HasWirtAt f a (dzbar₁ f z) z :=
   h.congr' rfl h.dzbar_eq.symm
 
-/-- Wirtinger derivatives are unique. -/
-theorem unique (h : HasWirtAt f a b z) (h' : HasWirtAt f a' b' z) : a = a' ∧ b = b' :=
-  ⟨h.dz_eq.symm.trans h'.dz_eq, h.dzbar_eq.symm.trans h'.dzbar_eq⟩
-
 theorem const (c z : ℂ) : HasWirtAt (fun _ ↦ c) 0 0 z :=
   (hasFDerivAt_const c z).congr_fderiv (by ext v; simp)
 
@@ -168,9 +164,6 @@ theorem one_sub_mul_conj_ne_zero {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ di
     1 - ζ * conj w ≠ 0 := by
   have h := (map_ne_zero (starRingEnd ℂ)).2 (one_sub_ne_zero hζ hw)
   simpa using h
-
-theorem uKer_ne_zero {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) : uKer ζ w ≠ 0 :=
-  inv_ne_zero (one_sub_ne_zero hζ hw)
 
 /-- `ζ̄ w u = u - 1`. -/
 theorem conj_mul_uKer {ζ w : ℂ} (hζ : ζ ∈ disc) (hw : w ∈ disc) :
@@ -653,27 +646,6 @@ theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
   have h9 := mul_nonneg (abs_nonneg (mKer ζ z)) (sub_nonneg.2 Real.pi_gt_three.le)
   have h10 : 0 ≤ R * (1 + l) := by positivity
   nlinarith
-
-/-- (K3) The bound of `q`. -/
-theorem norm_qKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
-    ‖qKer ζ z‖ ≤ 6 * (rho ζ / ‖1 - conj ζ * z‖ ^ 3) := by
-  have hr := rho_pos hζ
-  have hU := half_le_norm_uKer hζ hz
-  have hpi := Real.pi_gt_three
-  rw [qKer_eq, norm_mul, div_eq_mul_inv (rho ζ), ← inv_pow, ← norm_uKer]
-  have h1 : ‖(2 * rho ζ / Real.pi : ℂ)‖ = 2 * rho ζ / Real.pi := by
-    rw [norm_div, norm_mul, norm_real, norm_real, Real.norm_of_nonneg hr.le,
-      Real.norm_of_nonneg Real.pi_pos.le, Complex.norm_ofNat]
-  have h2 : ‖uKer ζ z ^ 3 - 1‖ ≤ 9 * ‖uKer ζ z‖ ^ 3 := by
-    have := norm_sub_le (uKer ζ z ^ 3) 1
-    rw [norm_pow, norm_one] at this
-    have h3 := pow_le_pow_left₀ (by norm_num) hU 3
-    linarith
-  have h4 : 2 * rho ζ / Real.pi ≤ 2 / 3 * rho ζ := by
-    rw [div_le_iff₀ Real.pi_pos]; nlinarith
-  rw [h1]
-  calc _ ≤ 2 / 3 * rho ζ * (9 * ‖uKer ζ z‖ ^ 3) := by gcongr
-    _ = _ := by ring
 
 /-- (K3) The bound of `h`. -/
 theorem abs_hKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
