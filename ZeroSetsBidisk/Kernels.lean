@@ -77,6 +77,11 @@ theorem dzbar_eq (h : HasWirtAt f a b z) : dzbar₁ f z = b := by
   simp only [dzbar₁, h.fderiv_apply, map_one, conj_I]
   linear_combination (a - b) / 2 * I_sq
 
+theorem self_left (h : HasWirtAt f a b z) : HasWirtAt f (dz₁ f z) b z := h.congr' h.dz_eq.symm rfl
+
+theorem self_right (h : HasWirtAt f a b z) : HasWirtAt f a (dzbar₁ f z) z :=
+  h.congr' rfl h.dzbar_eq.symm
+
 /-- Wirtinger derivatives are unique. -/
 theorem unique (h : HasWirtAt f a b z) (h' : HasWirtAt f a' b' z) : a = a' ∧ b = b' :=
   ⟨h.dz_eq.symm.trans h'.dz_eq, h.dzbar_eq.symm.trans h'.dzbar_eq⟩

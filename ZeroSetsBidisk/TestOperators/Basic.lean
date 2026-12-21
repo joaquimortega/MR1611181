@@ -12,7 +12,8 @@ public import ZeroSetsBidisk.Kernels
 
 The class `ZB.SuppFst K F` of the functions `F` that are smooth on the bidisc and vanish for
 `w ∉ K`, the symmetric class `ZB.SuppSnd`, and the operators `ZB.opFst k` for a
-kernel `k` that is smooth on `D × D`: the result is smooth on the bidisc, and the derivatives pass under the integral.
+kernel `k` that is smooth on `D × D`: the result is smooth on the bidisc, and the derivatives pass
+under the integral.
 -/
 
 @[expose] public noncomputable section
