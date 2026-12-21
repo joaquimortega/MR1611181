@@ -124,7 +124,8 @@ theorem ae_eq {κ₁' κ₂' : Kernel ℂ ℂ}
     (h : IsSlicing Θ κ₁ κ₂) (h' : IsSlicing Θ κ₁' κ₂') :
     (∀ᵐ w ∂volume.restrict disc, κ₁ w = κ₁' w) ∧ ∀ᵐ w ∂volume.restrict disc, κ₂ w = κ₂' w := by
   obtain ⟨σ, H, hd⟩ := Θ.exists_density
-  exact ⟨h.left.ae_eq_of_compProd_eq h'.left ((h.compProd_left hd).trans (h'.compProd_left hd).symm),
+  exact ⟨h.left.ae_eq_of_compProd_eq h'.left
+    ((h.compProd_left hd).trans (h'.compProd_left hd).symm),
     h.right.ae_eq_of_compProd_eq h'.right
       ((h.swap.compProd_left hd.swap).trans (h'.swap.compProd_left hd.swap).symm)⟩
 

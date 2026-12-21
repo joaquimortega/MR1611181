@@ -46,7 +46,7 @@ theorem exists_norm_cauchyTransform_le : ∃ C : ℝ, 0 ≤ C ∧ ∀ (g : ℂ �
     rw [ENNReal.div_lt_iff (by simp) (by simp)]
     norm_num
   refine ⟨Real.pi⁻¹ * (eLpNorm (TauCeti.truncatedCauchyKernel (1 + 1)) (3 / 2) volume).toReal,
-    by positivity, fun g S hg hg1 hS hSb hgS w hw ↦ ?_⟩
+    by positivity, fun g S hg hg1 _ hSb hgS w hw ↦ ?_⟩
   have hle : eLpNorm g 3 volume ≤ volume S ^ (1 / 3 : ℝ) := by
     rw [← eLpNorm_restrict_eq_of_support_subset (s := S) hg.aestronglyMeasurable
       (support_subset_iff'.2 hgS)]
@@ -176,11 +176,11 @@ theorem IsDensity.measure_prod_le (h : IsDensity Θ σ H) {K N : Set ℂ} (hK : 
 theorem IsDensity.measure_prod_eq_zero_of_isCompact (h : IsDensity Θ σ H) {K N : Set ℂ}
     (hK : IsCompact K) (hKd : K ⊆ disc) (hN : IsCompact N) (hNd : N ⊆ disc) (hN0 : volume N = 0) :
     h.diagMeasure 0 (K ×ˢ N) = 0 := by
-  obtain ⟨C, hC0, hC⟩ := exists_norm_cauchyTransform_le
+  obtain ⟨C, _, hC⟩ := exists_norm_cauchyTransform_le
   obtain ⟨R, hR, hRd⟩ := hN.exists_cthickening_subset_open (t := disc) isOpen_ball hNd
   obtain ⟨χ₁, hχ0, -, hχK⟩ := exists_testFunction_eq_one (Ω := discOpens) hK hKd
   obtain ⟨χ₂, -, -, hχ₂⟩ := exists_testFunction_eq_one (Ω := discOpens) hN.cthickening hRd
-  obtain ⟨A, hA0, hA⟩ := h.exists_integral_le (ofRealTest χ₁) (ofRealTest χ₂)
+  obtain ⟨A, _, hA⟩ := h.exists_integral_le (ofRealTest χ₁) (ofRealTest χ₂)
   have hlim : Tendsto (fun r ↦ volume (cthickening r N)) (𝓝[>] 0) (𝓝 0) := by
     have := tendsto_measure_cthickening (μ := volume) (s := N)
       ⟨R, hR, hN.cthickening.measure_lt_top.ne⟩

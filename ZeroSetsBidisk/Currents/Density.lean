@@ -196,7 +196,7 @@ theorem integral_polarization {σ : Measure (ℂ × ℂ)} {d : (Fin 2 → ℂ) �
   ring
 
 theorem coeff_eq_of_quadForm_density {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
-    {d : (Fin 2 → ℂ) → ℂ × ℂ → ℝ}  (hi : ∀ ξ (φ : 𝓓(bidisc, ℂ)), Integrable (fun z ↦ φ z * d ξ z) σ)
+    {d : (Fin 2 → ℂ) → ℂ × ℂ → ℝ} (hi : ∀ ξ (φ : 𝓓(bidisc, ℂ)), Integrable (fun z ↦ φ z * d ξ z) σ)
     (h : ∀ ξ φ, Θ.quadForm ξ φ = ∫ z, φ z * d ξ z ∂σ) (j k : Fin 2) (φ : 𝓓(bidisc, ℂ)) :
     Θ.coeff j k φ = ∫ z, φ z * hermMatrix (d ![1, 0] z) (d ![0, 1] z) (polar d z) j k ∂σ := by
   have h10 := h ![1, 0] φ

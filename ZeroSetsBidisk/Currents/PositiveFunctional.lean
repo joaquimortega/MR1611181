@@ -76,7 +76,8 @@ theorem exists_testFunction_eq_one_eq_zero {K U : Set E} (hK : IsCompact K) (hU 
   exact ⟨χ, by rwa [hχ], by rwa [hχ], by rwa [hχ], fun z hz ↦ hχ ▸ χ'.zero_on_compl hz⟩
 
 /-- Test functions are integrable with respect to measures that are locally finite on `Ω`. -/
-theorem integrable_testFunction [MeasurableSpace E] [BorelSpace E] {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+theorem integrable_testFunction [MeasurableSpace E] [BorelSpace E] {F : Type*}
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     {μ : Measure E} (hμ : ∀ K ⊆ (Ω : Set E), IsCompact K → μ K < ⊤) (φ : 𝓓(Ω, F)) :
     Integrable φ μ := by
   obtain ⟨M, hM⟩ := φ.continuous.bounded_above_of_compact_support φ.hasCompactSupport
@@ -142,7 +143,7 @@ theorem exists_positive_extension :
     { carrier := {f | ∀ x, 0 ≤ f x}
       add_mem' := fun {f g} hf hg x ↦ add_nonneg (hf x) (hg x)
       zero_mem' := fun _ ↦ le_rfl
-      smul_mem' := fun c f hf x ↦ mul_nonneg c.2 (hf x) }
+      smul_mem' := fun c f hf x ↦ mul_nonneg c.property (hf x) }
   have main := riesz_extension s f ?_ ?_
   · obtain ⟨Λ, hΛ, hΛ0⟩ := main
     exact ⟨Λ, fun f hf ↦ hΛ0 f hf, fun φ ↦ (hΛ (e φ)).trans (hf φ)⟩
@@ -157,7 +158,7 @@ theorem exists_positive_extension :
   · intro y
     obtain ⟨χ, hχ0, -, hχ1⟩ := exists_testFunction_eq_one (Ω := Ω)
       (y.hasCompactSupport.isCompact.image continuous_subtypeVal)
-      (by rintro _ ⟨z, -, rfl⟩; exact z.2)
+      (by rintro _ ⟨z, -, rfl⟩; exact z.property)
     obtain ⟨M', hM'⟩ := y.continuous.bounded_above_of_compact_support y.hasCompactSupport
     obtain ⟨M, hM0, hM⟩ : ∃ M, 0 ≤ M ∧ ∀ x, ‖y x‖ ≤ M :=
       ⟨max M' 0, le_max_right _ _, fun x ↦ (hM' x).trans (le_max_left _ _)⟩
@@ -267,7 +268,8 @@ theorem measure_eq_of_forall_testFunction {μ ν : Measure E} (hμ : μ (Ω : Se
   have hr : ∀ n, μ.restrict (L n) = ν.restrict (L n) := fun n ↦ by
     have hn : L n ⊆ Ω := hLΩ ▸ subset_iUnion L n
     have : IsFiniteMeasure (μ.restrict (L n)) := ⟨by simpa using hμ' _ hn (hL n)⟩
-    refine ext_of_generate_finite {s : Set E | IsClosed s} ?_ isPiSystem_isClosed (fun F hF ↦ ?_) (by simpa using hK _ (hL n) hn)
+    refine ext_of_generate_finite {s : Set E | IsClosed s} ?_ isPiSystem_isClosed (fun F hF ↦ ?_)
+      (by simpa using hK _ (hL n) hn)
     · rw [← borel_eq_generateFrom_isClosed]
       exact BorelSpace.measurable_eq
     rw [Measure.restrict_apply hF.measurableSet, Measure.restrict_apply hF.measurableSet]

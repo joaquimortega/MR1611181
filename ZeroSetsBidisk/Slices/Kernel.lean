@@ -85,7 +85,8 @@ theorem IsSliceKernel.ae_eq_of_compProd_eq (h : IsSliceKernel κ) (h' : IsSliceK
     exact (h1.comp measurable_fst).indicator (measurable_snd (measurableSet_discK n))
   have hfin : ∀ (η : Kernel ℂ ℂ) [IsSFiniteKernel η],
       (∀ n w, η w (discK n) ≤ 1 + κ w (discK n) + κ' w (discK n)) →
-      ∀ n, IsFiniteKernel (η.withDensity (f n)) := fun η _ hη n ↦ ⟨⟨1, ENNReal.one_lt_top, fun w ↦ by
+      ∀ n, IsFiniteKernel (η.withDensity (f n)) := fun η _ hη n ↦
+        ⟨⟨1, ENNReal.one_lt_top, fun w ↦ by
     rw [Kernel.withDensity_apply _ (hf n), withDensity_apply _ MeasurableSet.univ,
       Measure.restrict_univ, lintegral_indicator_const (measurableSet_discK n), mul_comm,
       ← div_eq_mul_inv]
@@ -126,7 +127,8 @@ theorem exists_weight {μ : Measure (ℂ × ℂ)}
       ∀ n, ∃ a : ℝ≥0∞, 0 < a ∧ ∀ z ∈ discK n ×ˢ discK n, a ≤ g z := by
   let a : ℕ → ℝ≥0∞ := fun n ↦ (2⁻¹) ^ n * (1 + μ (discK n ×ˢ discK n))⁻¹
   have hμ : ∀ n, μ (discK n ×ˢ discK n) < ∞ := fun n ↦
-    hK _ (prod_mono (discK_subset n) (discK_subset n)) ((isCompact_discK n).prod (isCompact_discK n))
+    hK _ (prod_mono (discK_subset n) (discK_subset n))
+      ((isCompact_discK n).prod (isCompact_discK n))
   have hm : ∀ n, MeasurableSet (discK n ×ˢ discK n) := fun n ↦
     (measurableSet_discK n).prod (measurableSet_discK n)
   have hsum : ∑' n : ℕ, (2⁻¹ : ℝ≥0∞) ^ n < ∞ := by
@@ -193,7 +195,7 @@ theorem exists_isSliceKernel {μ : Measure (ℂ × ℂ)} (h0 : μ (bidisc : Set 
   let κ : Kernel ℂ ℂ := ν.condKernel.withDensity f
   have hκs : IsSFiniteKernel κ := Kernel.IsSFiniteKernel.withDensity _ hft
   have hcomp : volume.restrict disc ⊗ₘ κ = μ.map Prod.swap := by
-    have hm : IsFiniteMeasure (volume.restrict disc) := ⟨by simp [disc]⟩
+    have : IsFiniteMeasure (volume.restrict disc) := ⟨by simp [disc]⟩
     let k : ℂ × ℂ → ℝ≥0∞ := fun x ↦ {x : ℂ × ℂ | x.swap ∈ bidisc}.indicator
       (fun x ↦ (g x.swap)⁻¹) x
     have hk : Measurable k := (hg.comp measurable_swap).inv.indicator (measurable_swap hbm)
@@ -241,7 +243,7 @@ theorem exists_isSliceKernel {μ : Measure (ℂ × ℂ)} (h0 : μ (bidisc : Set 
       refine (setLIntegral_mono' hKc.measurableSet hle).trans_lt ?_
       rw [setLIntegral_const]
       exact ENNReal.mul_lt_top (ENNReal.div_lt_top hw.1 ha.ne') (measure_lt_top _ _)
-    · refine ((setLIntegral_congr_fun hKc.measurableSet fun ζ hζ ↦ ?_).trans
+    · refine ((setLIntegral_congr_fun hKc.measurableSet fun ζ _ ↦ ?_).trans
         lintegral_zero).trans_lt ENNReal.zero_lt_top
       exact indicator_of_notMem (fun h : (w, ζ) ∈ S ↦ hw ⟨h.1, h.2.2⟩) _
   · have h1 : ∫⁻ w in K, κ w K = (volume.restrict disc ⊗ₘ κ) (K ×ˢ K) := by

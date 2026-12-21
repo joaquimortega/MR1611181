@@ -190,7 +190,8 @@ theorem dzbar_comp_swap (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
 
 /-- The derivative of `Real.smoothTransition` is bounded and vanishes on `(1, ∞)`. -/
 theorem exists_deriv_smoothTransition_le : ∃ M : ℝ, 0 ≤ M ∧
-    (∀ t, |deriv Real.smoothTransition t| ≤ M) ∧ ∀ t, 1 < t → deriv Real.smoothTransition t = 0 := by
+    (∀ t, |deriv Real.smoothTransition t| ≤ M) ∧
+      ∀ t, 1 < t → deriv Real.smoothTransition t = 0 := by
   have h1 : ∀ t, 1 < t → deriv Real.smoothTransition t = 0 := fun t ht ↦ by
     have : Real.smoothTransition =ᶠ[𝓝 t] fun _ ↦ 1 := by
       filter_upwards [lt_mem_nhds ht] with s hs using Real.smoothTransition.one_of_one_le hs.le
@@ -225,7 +226,8 @@ theorem exists_cutoff : ∃ (η : ℕ → ℂ → ℂ) (C : ℝ), (∀ n, ContDi
     ∀ n, ∀ ζ ∈ disc, ‖fderiv ℝ (η n) ζ‖ ≤ C / rho ζ := by
   obtain ⟨M, hM0, hM, hM1⟩ := exists_deriv_smoothTransition_le
   let a : ℕ → ℂ → ℝ := fun n ζ ↦ n * rho ζ - 1
-  have ha : ∀ n, ContDiff ℝ ∞ (a n) := fun n ↦ (contDiff_const.mul contDiff_rho_real).sub contDiff_const
+  have ha : ∀ n, ContDiff ℝ ∞ (a n) := fun n ↦
+    (contDiff_const.mul contDiff_rho_real).sub contDiff_const
   refine ⟨fun n ζ ↦ (Real.smoothTransition (a n ζ) : ℂ), 4 * M, fun n ↦ ?_, fun n ↦ ?_,
     fun n ζ ↦ ?_, fun ζ hζ ↦ ?_, fun n ζ hζ ↦ ?_⟩
   · exact Complex.ofRealCLM.contDiff.comp (Real.smoothTransition.contDiff.comp (ha n))
@@ -265,7 +267,8 @@ theorem exists_cutoff : ∃ (η : ℕ → ℂ → ℂ) (C : ℝ), (∀ n, ContDi
       rw [innerSL_apply_norm]
       exact (mem_disc.1 hζ).le
     have h5 : ‖Complex.ofRealCLM.comp (deriv Real.smoothTransition (a n ζ) •
-        (n : ℝ) • (-((2 : ℝ) • innerSL ℝ ζ)))‖ ≤ |deriv Real.smoothTransition (a n ζ)| * (n * 2) := by
+        (n : ℝ) • (-((2 : ℝ) • innerSL ℝ ζ)))‖ ≤
+          |deriv Real.smoothTransition (a n ζ)| * (n * 2) := by
       refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
       rw [Complex.ofRealCLM_norm, one_mul, norm_smul, norm_smul, norm_neg, norm_smul]
       simp only [Real.norm_eq_abs, Nat.abs_cast, abs_two]

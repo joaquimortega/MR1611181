@@ -26,7 +26,8 @@ namespace ZB
 /-! ### Extended closedness -/
 
 /-- Cutoffs `φ_n = η_n(z₁) η_n(z₂) G` of a function smooth on the bidisc. -/
-theorem exists_cutoffTest {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc) :
+theorem exists_cutoffTest {G : ℂ × ℂ → ℂ}
+    (hG : ContDiffOn ℝ ∞ G bidisc) :
     ∃ (φ : ℕ → 𝓓(bidisc, ℂ)) (C : ℝ),
       (∀ l, ∀ z ∈ bidisc, ∀ᶠ n in atTop, dz l (φ n) z = dz l G z) ∧
       ∀ n l, ∀ z ∈ bidisc,
@@ -108,7 +109,8 @@ theorem tendsto_coeff_testDz (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} {j
 /-- **Extended closedness**, `∂Θ = 0`: for `G` smooth on the bidisc,
 `∫ ∂_l G H_jk dσ = ∫ ∂_j G H_lk dσ` whenever the integrals converge, together with those of
 `G / ρ(z_l)` and `G / ρ(z_j)`. -/
-theorem integral_dz_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
+theorem integral_dz_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ}
+    (hG : ContDiffOn ℝ ∞ G bidisc)
     (h1 : Integrable (fun z ↦ dz l G z * H j k z) σ)
     (h2 : Integrable (fun z ↦ G z / rho (coord l z) * H j k z) σ)
     (h3 : Integrable (fun z ↦ dz j G z * H l k z) σ)
@@ -122,7 +124,8 @@ theorem integral_dz_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ �
 /-- **Extended closedness**, `∂̄Θ = 0`: for `G` smooth on the bidisc,
 `∫ ∂̄_l G H_jk dσ = ∫ ∂̄_k G H_jl dσ` whenever the integrals converge, together with those of
 `G / ρ(z_l)` and `G / ρ(z_k)`. -/
-theorem integral_dzbar_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
+theorem integral_dzbar_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ}
+    (hG : ContDiffOn ℝ ∞ G bidisc)
     (h1 : Integrable (fun z ↦ dzbar l G z * H j k z) σ)
     (h2 : Integrable (fun z ↦ G z / rho (coord l z) * H j k z) σ)
     (h3 : Integrable (fun z ↦ dzbar k G z * H j l z) σ)
