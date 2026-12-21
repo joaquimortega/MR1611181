@@ -70,10 +70,9 @@ bad = 0
 for path, old in files_at_ref():
     new_path = target / path
     if not new_path.exists():
-        print(f"REMOVED FILE {path}")
-        bad += 1
-        continue
-    olds, news = statements(old), statements(new_path.read_text())
+        print(f"note: file {path} is gone; its declarations are looked up in the whole tree")
+    olds = statements(old)
+    news = statements(new_path.read_text()) if new_path.exists() else {}
     for name, st in olds.items():
         if name in APPROVED:
             if name not in news or news[name] != st:

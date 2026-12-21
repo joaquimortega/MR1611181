@@ -48,6 +48,9 @@ def bidisc : Opens (ℂ × ℂ) := ⟨disc ×ˢ disc, isOpen_ball.prod isOpen_ba
 /-- The small disc `D_z = {ζ ∈ D : |ζ - z| / |1 - ζ̄ z| < ε}` of the paper (p. 104). -/
 def pdisc (ε : ℝ) (z : ℂ) : Set ℂ := {ζ ∈ disc | ‖ζ - z‖ / ‖1 - conj ζ * z‖ < ε}
 
+/-- `ρ(ζ) = 1 - |ζ|²`. -/
+def rho (ζ : ℂ) : ℝ := 1 - ‖ζ‖ ^ 2
+
 /-! ## Wirtinger derivatives -/
 
 /-- The direction of the coordinate `z_j` in `ℂ²`. -/
@@ -103,6 +106,27 @@ structure ClosedPositiveCurrent where
   closed_dzbar : ∀ (j k l : Fin 2) (φ : 𝓓(bidisc, ℂ)),
     coeff j k (testDzbar l φ) = coeff j l (testDzbar k φ)
 
+/-- `Θ = i ∑ H_jk dz_j ∧ dz̄_k σ`, with `H` positive semidefinite and bounded by `1`, and `σ` a
+locally finite measure on the bidisc. -/
+structure IsDensity (Θ : ClosedPositiveCurrent) (σ : Measure (ℂ × ℂ))
+    (H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ) : Prop where
+  /-- `σ` lives on the bidisc. -/
+  measure_compl : σ (bidisc : Set (ℂ × ℂ))ᶜ = 0
+  /-- `σ` is locally finite on the bidisc. -/
+  lt_top : ∀ K ⊆ (bidisc : Set (ℂ × ℂ)), IsCompact K → σ K < ⊤
+  /-- The entries are measurable. -/
+  measurable : ∀ j k, Measurable (H j k)
+  /-- `H` is Hermitian. -/
+  conj_symm : ∀ j k z, conj (H j k z) = H k j z
+  /-- The diagonal entries are nonnegative. -/
+  diag_nonneg : ∀ j z, 0 ≤ H j j z
+  /-- The entries are bounded by `1`. -/
+  norm_le_one : ∀ j k z, ‖H j k z‖ ≤ 1
+  /-- `|H₀₁|² ≤ H₀₀ H₁₁`. -/
+  norm_sq_le : ∀ z, ‖H 0 1 z‖ ^ 2 ≤ ‖H 0 0 z‖ * ‖H 1 1 z‖
+  /-- `θ_jk = H_jk σ`. -/
+  coeff_eq : ∀ j k (φ : 𝓓(bidisc, ℂ)), Θ.coeff j k φ = ∫ z, φ z * H j k z ∂σ
+
 /-- `u` is a solution of the equation `i ∂∂̄u = Θ` on the bidisc, in the sense of distributions. -/
 structure IsSolution (Θ : ClosedPositiveCurrent) (u : ℂ × ℂ → ℝ) : Prop where
   /-- `u` is locally integrable on the bidisc. -/
@@ -145,7 +169,9 @@ def sliceMass (κ₁ κ₂ : Kernel ℂ ℂ) (ε : ℝ) (z : ℂ × ℂ) : ℝ�
 def zeroCount (g : ℂ → ℂ) (S : Set ℂ) : ℝ≥0∞ := ∑' a : S, (analyticOrderAt g a : ℝ≥0∞)
 
 /-- The number `n_V(z)` of points in which the zero variety `V` of `h` meets the cross
-`C_z = {ζ₁ = z₁, ζ₂ ∈ D_{z₂}} ∪ {ζ₂ = z₂, ζ₁ ∈ D_{z₁}}`, counted with multiplicity (p. 105). -/
+`C_z = {ζ₁ = z₁, ζ₂ ∈ D_{z₂}} ∪ {ζ₂ = z₂, ζ₁ ∈ D_{z₁}}`, counted with multiplicity (p. 105). The
+centre `z` is counted on both arms, as in the function (1); this matters only for `z ∈ V`, a null
+set. -/
 def crossCount (h : ℂ × ℂ → ℂ) (ε : ℝ) (z : ℂ × ℂ) : ℝ≥0∞ :=
   zeroCount (fun ζ ↦ h (z.1, ζ)) (pdisc ε z.2) + zeroCount (fun ζ ↦ h (ζ, z.2)) (pdisc ε z.1)
 

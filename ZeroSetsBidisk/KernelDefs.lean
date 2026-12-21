@@ -21,9 +21,6 @@ open scoped ENNReal ComplexConjugate
 
 namespace ZB
 
-/-- `ρ(ζ) = 1 - |ζ|²`. -/
-def rho (ζ : ℂ) : ℝ := 1 - ‖ζ‖ ^ 2
-
 /-- The fundamental kernel `m(ζ, z)`: `∂∂̄_ζ m = δ_z - h(·, z)`, `∂∂̄_z m = δ_ζ`. -/
 def mKer (ζ z : ℂ) : ℝ :=
   (Real.log (‖ζ - z‖ ^ 2 / ‖1 - conj ζ * z‖ ^ 2) +

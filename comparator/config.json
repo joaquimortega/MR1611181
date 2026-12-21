@@ -1,0 +1,24 @@
+{
+  "challenge_module": "ZBChallenge",
+  "solution_module": "ZBSolution",
+  "theorem_names": [
+    "ZB.exists_isSlicing",
+    "ZB.IsSlicing.ae_eq",
+    "ZB.theorem21",
+    "ZB.necessity",
+    "ZB.sufficiency",
+    "ZB.proposition22",
+    "ZB.corollary23",
+    "ZB.theorem24",
+    "ZB.lemma26",
+    "ZB.ClosedPositiveCurrent.exists_density",
+    "ZB.lemma27",
+    "ZB.lemma28",
+    "ZB.p109_inequality"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

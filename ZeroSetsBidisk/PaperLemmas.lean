@@ -247,8 +247,9 @@ theorem IsDensity.mixed_le (hH : IsDensity Θ σ H) {ζ : ℂ × ℂ} (h1 : ζ.1
 /-- **Lemma 2.7.** Let `θ_jk = H_jk σ` be a density representation of the current. If the function
 `f` of condition (1) is in `Lᵖ(D²)`, then so are the averages over `D_z = D_{z₁} × D_{z₂}` of
 `(1 - |ζ₁|²)² θ₁₁ + (1 - |ζ₂|²)² θ₂₂` and of `(1 - |ζ₁|²)(1 - |ζ₂|²) |θ₁₂|`. -/
-theorem lemma27 (hκ : IsSlicing Θ κ₁ κ₂) (hH : IsDensity Θ σ H) {p : ℝ} (hp : 1 ≤ p) {ε : ℝ}
-    (hε0 : 0 < ε) (hε1 : ε < 1)
+theorem lemma27 {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
+    {H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ} {κ₁ κ₂ : Kernel ℂ ℂ} (hκ : IsSlicing Θ κ₁ κ₂)
+    (hH : IsDensity Θ σ H) {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
     (hf : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z ^ p < ∞) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ((∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2,
         (ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ + ENNReal.ofReal (rho ζ.2 ^ 2) * ‖H 1 1 ζ‖ₑ)
