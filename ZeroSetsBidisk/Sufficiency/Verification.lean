@@ -160,7 +160,7 @@ theorem testDz_testDzbar_comm (φ : 𝓓(bidisc, ℂ)) (j k : Fin 2) :
   · exact dz_dzbar_comm φ.contDiff.contDiffOn j k hz
   · rw [TestFunction.zero_on_compl _ hz, TestFunction.zero_on_compl _ hz]
 
-theorem integrable_opFst_integrand {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : HasDecay k a) {F : ℂ × ℂ → ℂ}
+theorem integrable_opFst_integrand {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : KernelDecay k a) {F : ℂ × ℂ → ℂ}
     (hF : FstCompact F) (h : Decay 0 0 F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
     IntegrableOn (fun w ↦ k ζ.1 w * F (w, ζ.2)) disc := by
   obtain ⟨B, hB⟩ := h
@@ -187,7 +187,7 @@ theorem integrable_opFst_integrand {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : Has
         rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top]
         exact ENNReal.mul_lt_top ENNReal.coe_lt_top ((hC ζ.1 hζ.1).trans_lt (by finiteness))
 
-theorem opFst_sub {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : HasDecay k a) {F G : ℂ × ℂ → ℂ}
+theorem opFst_sub {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : KernelDecay k a) {F G : ℂ × ℂ → ℂ}
     (hF : FstCompact F) (h : Decay 0 0 F) (hG : FstCompact G) (h' : Decay 0 0 G) {ζ : ℂ × ℂ}
     (hζ : ζ ∈ bidisc) : opFst k (fun ζ ↦ F ζ - G ζ) ζ = opFst k F ζ - opFst k G ζ := by
   simp only [opFst, mul_sub]
@@ -222,31 +222,31 @@ theorem fourSum_zero_zero (h : IsDensity Θ σ H) (φ : 𝓓(bidisc, ℂ)) :
   have hS := SndCompact.of_testFunction φ
   have h1 : ∫ ζ, opFst kerM (testDz 0 (testDzbar 0 φ)) ζ * H 0 0 ζ ∂σ = Θ.coeff 0 0 φ := by
     rw [h.coeff_eq]
-    exact h.integral_congr 0 0 fun ζ hζ ↦ hF.opFst_kerM_dz_dzbar hζ
+    exact h.integral_congr 0 0 fun ζ hζ ↦ opFst_kerM_dz_dzbar hF hζ
   have h2 : ∫ ζ, opFst kerH (opSnd kerM (testDz 0 (testDzbar 0 φ))) ζ * H 1 1 ζ ∂σ = 0 := by
     refine h.integral_eq_zero 1 1 fun ζ hζ ↦ ?_
     have e : EqOn (opSnd kerM (testDz 0 (testDzbar 0 φ))) (dz 0 (dzbar 0 (opSnd kerM φ)))
         bidisc := fun x hx ↦ by
       rw [dz_congr (G := opSnd kerM (testDzbar 0 φ))
-        (fun y hy ↦ hS.dzbar_zero_opSnd_kerM hy) 0 hx]
-      exact ((SndCompact.of_testFunction (testDzbar 0 φ)).dz_zero_opSnd_kerM hx).symm
+        (fun y hy ↦ (dz_zero_opSnd_kerM hS hy).2) 0 hx]
+      exact ((dz_zero_opSnd_kerM (SndCompact.of_testFunction (testDzbar 0 φ)) hx).1).symm
     rw [opFst_congr e hζ]
-    exact (fstCompact_opSnd_kerM φ).opFst_kerH_dz_dzbar hζ
+    exact opFst_kerH_dz_dzbar (fstCompact_opSnd_kerM φ) hζ
   have h3 : ∫ ζ, opFst tKer (opSnd kerTbar (testDz 0 (testDzbar 0 φ))) ζ * H 0 1 ζ ∂σ = 0 := by
     refine h.integral_eq_zero 0 1 fun ζ hζ ↦ ?_
     rw [testDz_testDzbar_comm]
     have e : EqOn (opSnd kerTbar (testDzbar 0 (testDz 0 φ)))
         (dzbar 0 (opSnd kerTbar (testDz 0 φ))) bidisc := fun x hx ↦
-      ((SndCompact.of_testFunction (testDz 0 φ)).dzbar_zero_opSnd_kerTbar hx).symm
+      ((dz_zero_opSnd_kerTbar (SndCompact.of_testFunction (testDz 0 φ)) hx).2).symm
     rw [opFst_congr e hζ]
-    exact (fstCompact_opSnd_kerTbar (testDz 0 φ)).opFst_tKer_dzbar hζ
+    exact opFst_tKer_dzbar (fstCompact_opSnd_kerTbar (testDz 0 φ)) hζ
   have h4 : ∫ ζ, opFst kerTbar (opSnd tKer (testDz 0 (testDzbar 0 φ))) ζ * H 1 0 ζ ∂σ = 0 := by
     refine h.integral_eq_zero 1 0 fun ζ hζ ↦ ?_
     have e : EqOn (opSnd tKer (testDz 0 (testDzbar 0 φ)))
         (dz 0 (opSnd tKer (testDzbar 0 φ))) bidisc := fun x hx ↦
-      ((SndCompact.of_testFunction (testDzbar 0 φ)).dz_zero_opSnd_tKer hx).symm
+      ((dz_zero_opSnd_tKer (SndCompact.of_testFunction (testDzbar 0 φ)) hx).1).symm
     rw [opFst_congr e hζ]
-    exact (fstCompact_opSnd_tKer (testDzbar 0 φ)).opFst_kerTbar_dz hζ
+    exact opFst_kerTbar_dz (fstCompact_opSnd_tKer (testDzbar 0 φ)) hζ
   rw [fourSum, h1, h2, h3, h4]; ring
 
 /-! ## The coefficient `(1, 1)` -/
@@ -259,15 +259,15 @@ theorem integral_opFst_kerM_one_one_aux (h : IsDensity Θ σ H) (hm : HasMass σ
   have hF := FstCompact.of_testFunction φ
   have hF' := FstCompact.of_testFunction (testDzbar 1 φ)
   have e1 : ∀ ζ ∈ bidisc, dz 1 (opFst kerM (testDzbar 1 φ)) ζ =
-      opFst kerM (testDz 1 (testDzbar 1 φ)) ζ := fun ζ hζ ↦ hF'.dz_one_opFst_kerM hζ
+      opFst kerM (testDz 1 (testDzbar 1 φ)) ζ := fun ζ hζ ↦ (dz_one_opFst_kerM hF' hζ).1
   have e2 : ∀ ζ ∈ bidisc, dz 0 (opFst kerM (testDzbar 1 φ)) ζ =
       dzbar 1 (dz 0 (opFst kerM φ)) ζ := fun ζ hζ ↦ by
-    rw [← dz_dzbar_comm hF.contDiffOn_opFst_kerM 0 1 hζ]
-    exact dz_congr (fun y hy ↦ (hF.dzbar_one_opFst_kerM hy).symm) 0 hζ
+    rw [← dz_dzbar_comm (contDiffOn_opFst_kerM hF) 0 1 hζ]
+    exact dz_congr (fun y hy ↦ ((dz_one_opFst_kerM hF hy).2).symm) 0 hζ
   rw [← h.integral_congr 0 0 e1, ← h.integral_congr 1 0 e2]
-  refine integral_dz_eq_of_decay h hm hF'.contDiffOn_opFst_kerM 0 0 1 ?_ ?_ ?_
-  · exact ((decay_opFst_testFunction hasDecay_kerM 0 _).congr e1).mono (by decide) (by decide)
-  · exact (decay_opFst_testFunction hasDecay_kerM 1 _).mono (by decide) (by decide)
+  refine integral_dz_eq_of_decay h hm (contDiffOn_opFst_kerM hF') 0 0 1 ?_ ?_ ?_
+  · exact ((decay_opFst_testFunction kernelDecay_kerM 0 _).congr e1).mono (by decide) (by decide)
+  · exact (decay_opFst_testFunction kernelDecay_kerM 1 _).mono (by decide) (by decide)
   · exact (decay_dz_opFst_kerM 1 _).mono (by decide) (by decide)
 
 /-- `θ₀₀(M₀∂₁∂̄₁φ) = θ₁₁(φ - H₀φ)`. -/
@@ -276,20 +276,20 @@ theorem integral_opFst_kerM_one_one (h : IsDensity Θ σ H) (hm : HasMass σ H)
     ∫ ζ, opFst kerM (testDz 1 (testDzbar 1 φ)) ζ * H 0 0 ζ ∂σ =
       ∫ ζ, (φ ζ - opFst kerH φ ζ) * H 1 1 ζ ∂σ := by
   have hF := FstCompact.of_testFunction φ
-  have hG := hF.contDiffOn_opFst_kerM
+  have hG := contDiffOn_opFst_kerM hF
   have e1 : ∀ ζ ∈ bidisc, dzbar 1 (dz 0 (opFst kerM φ)) ζ =
       dz 0 (opFst kerM (testDzbar 1 φ)) ζ := fun ζ hζ ↦ by
     rw [← dz_dzbar_comm hG 0 1 hζ]
-    exact dz_congr (fun y hy ↦ hF.dzbar_one_opFst_kerM hy) 0 hζ
+    exact dz_congr (fun y hy ↦ (dz_one_opFst_kerM hF hy).2) 0 hζ
   have e2 : ∀ ζ ∈ bidisc, dzbar 0 (dz 0 (opFst kerM φ)) ζ = φ ζ - opFst kerH φ ζ := fun ζ hζ ↦ by
     rw [← dz_dzbar_comm hG 0 0 hζ]
-    exact hF.dz_dzbar_opFst_kerM hζ
+    exact dz_dzbar_opFst_kerM hF hζ
   rw [integral_opFst_kerM_one_one_aux h hm, ← h.integral_congr 1 1 e2]
   refine integral_dzbar_eq_of_decay h hm (contDiffOn_dz hG 0) 1 0 1 ?_ ?_ ?_
   · exact ((decay_dz_opFst_kerM 1 _).congr e1).mono (by decide) (by decide)
   · exact (decay_dz_opFst_kerM 2 _).mono (by decide) (by decide)
   · exact (((decay_testFunction 0 2 φ).sub
-      ((decay_opFst_testFunction hasDecay_kerH 2 φ).mono (by decide) le_rfl)).congr e2).mono
+      ((decay_opFst_testFunction kernelDecay_kerH 2 φ).mono (by decide) le_rfl)).congr e2).mono
       (by decide) (by decide)
 
 theorem fourSum_one_one (h : IsDensity Θ σ H) (hm : HasMass σ H) (φ : 𝓓(bidisc, ℂ)) :
@@ -297,19 +297,19 @@ theorem fourSum_one_one (h : IsDensity Θ σ H) (hm : HasMass σ H) (φ : 𝓓(b
   have hS := SndCompact.of_testFunction φ
   have h2 : ∫ ζ, opFst kerH (opSnd kerM (testDz 1 (testDzbar 1 φ))) ζ * H 1 1 ζ ∂σ =
       ∫ ζ, opFst kerH φ ζ * H 1 1 ζ ∂σ :=
-    h.integral_congr 1 1 fun ζ hζ ↦ opFst_congr (fun x hx ↦ hS.opSnd_kerM_dz_dzbar hx) hζ
+    h.integral_congr 1 1 fun ζ hζ ↦ opFst_congr (fun x hx ↦ opSnd_kerM_dz_dzbar hS hx) hζ
   have h3 : ∫ ζ, opFst tKer (opSnd kerTbar (testDz 1 (testDzbar 1 φ))) ζ * H 0 1 ζ ∂σ = 0 :=
     h.integral_eq_zero 0 1 fun ζ hζ ↦ opFst_eq_zero_of_eq_zero (fun x hx ↦
-      (SndCompact.of_testFunction (testDzbar 1 φ)).opSnd_kerTbar_dz hx) hζ
+      opSnd_kerTbar_dz (SndCompact.of_testFunction (testDzbar 1 φ)) hx) hζ
   have h4 : ∫ ζ, opFst kerTbar (opSnd tKer (testDz 1 (testDzbar 1 φ))) ζ * H 1 0 ζ ∂σ = 0 := by
     rw [testDz_testDzbar_comm]
     exact h.integral_eq_zero 1 0 fun ζ hζ ↦ opFst_eq_zero_of_eq_zero (fun x hx ↦
-      (SndCompact.of_testFunction (testDz 1 φ)).opSnd_tKer_dzbar hx) hζ
+      opSnd_tKer_dzbar (SndCompact.of_testFunction (testDz 1 φ)) hx) hζ
   have i1 := integrable_testFunction_mul h hm 1 1 φ
   have i2 : Integrable (fun ζ ↦ opFst kerH φ ζ * H 1 1 ζ) σ :=
     integrable_mul_of_decay h hm
-      ((decay_opFst_testFunction hasDecay_kerH 2 φ).mono (by decide) (by decide))
-      (measurable_opFst hasDecay_kerH.measurable φ.continuous.measurable).aestronglyMeasurable
+      ((decay_opFst_testFunction kernelDecay_kerH 2 φ).mono (by decide) (by decide))
+      (measurable_opFst kernelDecay_kerH.measurable φ.continuous.measurable).aestronglyMeasurable
   rw [fourSum, integral_opFst_kerM_one_one h hm, h2, h3, h4, h.coeff_eq]
   simp only [sub_mul]
   rw [integral_sub i1 i2]; ring
@@ -325,26 +325,26 @@ theorem integral_opFst_kerM_zero_one (h : IsDensity Θ σ H) (hm : HasMass σ H)
   have hF' := FstCompact.of_testFunction (testDz 0 φ)
   have e1 : ∀ ζ ∈ bidisc, dzbar 1 (opFst kerM (testDz 0 φ)) ζ =
       opFst kerM (testDz 0 (testDzbar 1 φ)) ζ := fun ζ hζ ↦ by
-    rw [testDz_testDzbar_comm]; exact hF'.dzbar_one_opFst_kerM hζ
+    rw [testDz_testDzbar_comm]; exact (dz_one_opFst_kerM hF' hζ).2
   have e2 : ∀ ζ ∈ bidisc, dzbar 0 (opFst kerM (testDz 0 φ)) ζ =
-      φ ζ - opFst tKer (testDz 0 φ) ζ := fun ζ hζ ↦ hF.dzbar_opFst_kerM_dz hζ
+      φ ζ - opFst tKer (testDz 0 φ) ζ := fun ζ hζ ↦ dzbar_opFst_kerM_dz hF hζ
   rw [← h.integral_congr 0 0 e1, ← h.integral_congr 0 1 e2]
-  refine integral_dzbar_eq_of_decay h hm hF'.contDiffOn_opFst_kerM 0 0 1 ?_ ?_ ?_
-  · exact ((decay_opFst_testFunction hasDecay_kerM 0 _).congr e1).mono (by decide) (by decide)
-  · exact (decay_opFst_testFunction hasDecay_kerM 1 _).mono (by decide) (by decide)
-  · exact (((decay_testFunction 2 1 φ).sub (decay_opFst_testFunction hasDecay_tKer 1 _)).congr
+  refine integral_dzbar_eq_of_decay h hm (contDiffOn_opFst_kerM hF') 0 0 1 ?_ ?_ ?_
+  · exact ((decay_opFst_testFunction kernelDecay_kerM 0 _).congr e1).mono (by decide) (by decide)
+  · exact (decay_opFst_testFunction kernelDecay_kerM 1 _).mono (by decide) (by decide)
+  · exact (((decay_testFunction 2 1 φ).sub (decay_opFst_testFunction kernelDecay_tKer 1 _)).congr
       e2).mono (by decide) (by decide)
 
 /-- `∂₁(T₀M₁ψ) = T₀∂₀φ - T₀T̄₁ψ` for `ψ = ∂₀∂̄₁φ`. -/
 theorem dz_one_opFst_tKer_opSnd_kerM (φ : 𝓓(bidisc, ℂ)) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
     dz 1 (opFst tKer (opSnd kerM (testDz 0 (testDzbar 1 φ)))) ζ =
       opFst tKer (testDz 0 φ) ζ - opFst tKer (opSnd kerTbar (testDz 0 (testDzbar 1 φ))) ζ := by
-  rw [(fstCompact_opSnd_kerM _).dz_one_opFst_tKer hζ, testDz_testDzbar_comm,
-    ← opFst_sub hasDecay_tKer (FstCompact.of_testFunction _) (decay_testFunction 0 0 _)
+  rw [(dz_one_opFst_tKer (fstCompact_opSnd_kerM _) hζ).1, testDz_testDzbar_comm,
+    ← opFst_sub kernelDecay_tKer (FstCompact.of_testFunction _) (decay_testFunction 0 0 _)
       (fstCompact_opSnd_kerTbar _)
-      ((decay_opSnd_testFunction hasDecay_kerTbar 0 _).mono le_rfl (by decide)) hζ]
+      ((decay_opSnd_testFunction kernelDecay_kerTbar 0 _).mono le_rfl (by decide)) hζ]
   exact opFst_congr (fun x hx ↦
-    (SndCompact.of_testFunction (testDz 0 φ)).dz_opSnd_kerM_dzbar hx) hζ
+    dz_opSnd_kerM_dzbar (SndCompact.of_testFunction (testDz 0 φ)) hx) hζ
 
 /-- `θ₁₁(H₀M₁ψ) = θ₀₁(T₀∂₀φ - T₀T̄₁ψ)` for `ψ = ∂₀∂̄₁φ`. -/
 theorem integral_opFst_kerH_zero_one (h : IsDensity Θ σ H) (hm : HasMass σ H)
@@ -355,20 +355,20 @@ theorem integral_opFst_kerH_zero_one (h : IsDensity Θ σ H) (hm : HasMass σ H)
   set ψ := testDz 0 (testDzbar 1 φ)
   have hMψ := fstCompact_opSnd_kerM ψ
   have e : EqOn (opSnd kerM ψ) (dz 0 (opSnd kerM (testDzbar 1 φ))) bidisc := fun x hx ↦
-    ((SndCompact.of_testFunction (testDzbar 1 φ)).dz_zero_opSnd_kerM hx).symm
+    ((dz_zero_opSnd_kerM (SndCompact.of_testFunction (testDzbar 1 φ)) hx).1).symm
   have e1 : ∀ ζ ∈ bidisc, dz 0 (opFst tKer (opSnd kerM ψ)) ζ = opFst kerH (opSnd kerM ψ) ζ :=
     fun ζ hζ ↦ by
-      rw [opFst_congr e hζ, (fstCompact_opSnd_kerM (testDzbar 1 φ)).opFst_kerH_dz hζ]
+      rw [opFst_congr e hζ, opFst_kerH_dz_eq (fstCompact_opSnd_kerM (testDzbar 1 φ)) hζ]
       exact dz_congr (opFst_congr e) 0 hζ
   have e2 := fun ζ hζ ↦ dz_one_opFst_tKer_opSnd_kerM φ (ζ := ζ) hζ
   rw [← h.integral_congr 1 1 e1, ← h.integral_congr 0 1 e2]
-  have d0 : Decay 0 2 (opSnd kerM ψ) := decay_opSnd_testFunction hasDecay_kerM 0 ψ
-  have d1 : Decay 0 2 (opSnd kerTbar ψ) := decay_opSnd_testFunction hasDecay_kerTbar 0 ψ
-  refine integral_dz_eq_of_decay h hm hMψ.contDiffOn_opFst_tKer 1 1 0 ?_ ?_ ?_
-  · exact ((Decay.opFst hasDecay_kerH hMψ d0).congr e1).mono (by decide) (by decide)
-  · exact (Decay.opFst hasDecay_tKer hMψ d0).mono (by decide) (by decide)
-  · exact (((decay_opFst_testFunction hasDecay_tKer 2 _).sub
-      (Decay.opFst hasDecay_tKer (fstCompact_opSnd_kerTbar ψ) d1)).congr e2).mono
+  have d0 : Decay 0 2 (opSnd kerM ψ) := decay_opSnd_testFunction kernelDecay_kerM 0 ψ
+  have d1 : Decay 0 2 (opSnd kerTbar ψ) := decay_opSnd_testFunction kernelDecay_kerTbar 0 ψ
+  refine integral_dz_eq_of_decay h hm (contDiffOn_opFst_tKer hMψ) 1 1 0 ?_ ?_ ?_
+  · exact ((Decay.opFst kernelDecay_kerH hMψ d0).congr e1).mono (by decide) (by decide)
+  · exact (Decay.opFst kernelDecay_tKer hMψ d0).mono (by decide) (by decide)
+  · exact (((decay_opFst_testFunction kernelDecay_tKer 2 _).sub
+      (Decay.opFst kernelDecay_tKer (fstCompact_opSnd_kerTbar ψ) d1)).congr e2).mono
       (by decide) (by decide)
 
 theorem fourSum_zero_one (h : IsDensity Θ σ H) (hm : HasMass σ H) (φ : 𝓓(bidisc, ℂ)) :
@@ -377,20 +377,20 @@ theorem fourSum_zero_one (h : IsDensity Θ σ H) (hm : HasMass σ H) (φ : 𝓓(
   have h4 : ∫ ζ, opFst kerTbar (opSnd tKer ψ) ζ * H 1 0 ζ ∂σ = 0 := by
     refine h.integral_eq_zero 1 0 fun ζ hζ ↦ ?_
     have e : EqOn (opSnd tKer ψ) (dz 0 (opSnd tKer (testDzbar 1 φ))) bidisc := fun x hx ↦
-      ((SndCompact.of_testFunction (testDzbar 1 φ)).dz_zero_opSnd_tKer hx).symm
+      ((dz_zero_opSnd_tKer (SndCompact.of_testFunction (testDzbar 1 φ)) hx).1).symm
     rw [opFst_congr e hζ]
-    exact (fstCompact_opSnd_tKer (testDzbar 1 φ)).opFst_kerTbar_dz hζ
+    exact opFst_kerTbar_dz (fstCompact_opSnd_tKer (testDzbar 1 φ)) hζ
   have i0 := integrable_testFunction_mul h hm 0 1 φ
   have i1 : Integrable (fun ζ ↦ opFst tKer (testDz 0 φ) ζ * H 0 1 ζ) σ :=
     integrable_mul_of_decay h hm
-      ((decay_opFst_testFunction hasDecay_tKer 1 _).mono (by decide) (by decide))
-      (measurable_opFst hasDecay_tKer.measurable
+      ((decay_opFst_testFunction kernelDecay_tKer 1 _).mono (by decide) (by decide))
+      (measurable_opFst kernelDecay_tKer.measurable
         (testDz 0 φ).continuous.measurable).aestronglyMeasurable
   have i2 : Integrable (fun ζ ↦ opFst tKer (opSnd kerTbar ψ) ζ * H 0 1 ζ) σ :=
     integrable_mul_of_decay h hm
-      ((Decay.opFst hasDecay_tKer (fstCompact_opSnd_kerTbar ψ)
-        (decay_opSnd_testFunction hasDecay_kerTbar 0 ψ)).mono (by decide) (by decide))
-      (measurable_opFst hasDecay_tKer.measurable (measurable_opSnd hasDecay_kerTbar.measurable
+      ((Decay.opFst kernelDecay_tKer (fstCompact_opSnd_kerTbar ψ)
+        (decay_opSnd_testFunction kernelDecay_kerTbar 0 ψ)).mono (by decide) (by decide))
+      (measurable_opFst kernelDecay_tKer.measurable (measurable_opSnd kernelDecay_kerTbar.measurable
         ψ.continuous.measurable)).aestronglyMeasurable
   rw [fourSum, integral_opFst_kerM_zero_one h hm, integral_opFst_kerH_zero_one h hm, h4,
     h.coeff_eq]

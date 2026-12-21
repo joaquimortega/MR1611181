@@ -34,6 +34,15 @@ theorem rho_pos {z : ℂ} (hz : z ∈ disc) : 0 < rho z := by
 
 theorem rho_le_one (z : ℂ) : rho z ≤ 1 := by unfold rho; nlinarith [norm_nonneg z]
 
+theorem measurable_rho : Measurable rho := by unfold rho; fun_prop
+
+theorem measurable_bKer : Measurable (Function.uncurry bKer) := by
+  sorry
+
+theorem measurable_bKer_comp {α : Type*} [MeasurableSpace α] {f g : α → ℂ} (hf : Measurable f)
+    (hg : Measurable g) : Measurable fun x ↦ bKer (f x) (g x) := by
+  sorry
+
 theorem norm_one_sub_pos {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) : 0 < ‖1 - conj ζ * z‖ := by
   sorry
 
@@ -76,12 +85,12 @@ theorem lintegral_cubePotential_rpow_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε
 
 /-! ## M04 -/
 
-theorem norm_tKer_le : ∃ C : ℝ≥0, ∀ ζ ∈ disc, ∀ z ∈ disc,
-    ‖tKer ζ z‖ ≤ C * (rho ζ ^ 2 / ‖1 - conj ζ * z‖ ^ 3) := by
+theorem norm_tKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
+    ‖tKer ζ z‖ ≤ 3 * (rho ζ ^ 2 / ‖1 - conj ζ * z‖ ^ 3) := by
   sorry
 
-theorem abs_hKer_le : ∃ C : ℝ≥0, ∀ ζ ∈ disc, ∀ z ∈ disc,
-    |hKer ζ z| ≤ C * (rho ζ / ‖1 - conj ζ * z‖ ^ 3) := by
+theorem abs_hKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
+    |hKer ζ z| ≤ 7 * (rho ζ / ‖1 - conj ζ * z‖ ^ 3) := by
   sorry
 
 /-! ## M05 -/
@@ -164,123 +173,135 @@ theorem opSnd_congr {k : ℂ → ℂ → ℂ} {F G : ℂ × ℂ → ℂ} (h : Eq
 
 section opFst
 
-variable {F : ℂ × ℂ → ℂ}
+variable {F : ℂ × ℂ → ℂ} {ζ : ℂ × ℂ}
 
-theorem FstCompact.contDiffOn_opFst_kerM (hF : FstCompact F) :
+theorem contDiffOn_opFst_kerM (hF : FstCompact F) :
     ContDiffOn ℝ (⊤ : ℕ∞) (opFst kerM F) bidisc := by
   sorry
 
-theorem FstCompact.contDiffOn_opFst_tKer (hF : FstCompact F) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (opFst tKer F) bidisc := by
-  sorry
-
-theorem FstCompact.contDiffOn_opFst_kerH (hF : FstCompact F) :
+theorem contDiffOn_opFst_kerH (hF : FstCompact F) :
     ContDiffOn ℝ (⊤ : ℕ∞) (opFst kerH F) bidisc := by
   sorry
 
-theorem FstCompact.dz_one_opFst_kerM (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dz 1 (opFst kerM F) ζ = opFst kerM (dz 1 F) ζ := by
+theorem contDiffOn_opFst_tKer (hF : FstCompact F) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (opFst tKer F) bidisc := by
   sorry
 
-theorem FstCompact.dzbar_one_opFst_kerM (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dzbar 1 (opFst kerM F) ζ = opFst kerM (dzbar 1 F) ζ := by
+theorem contDiffOn_opFst_kerTbar (hF : FstCompact F) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (opFst kerTbar F) bidisc := by
   sorry
 
-theorem FstCompact.dz_one_opFst_tKer (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dz 1 (opFst tKer F) ζ = opFst tKer (dz 1 F) ζ := by
+theorem dz_one_opFst_kerM (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 1 (opFst kerM F) ζ = opFst kerM (dz 1 F) ζ ∧
+      dzbar 1 (opFst kerM F) ζ = opFst kerM (dzbar 1 F) ζ := by
   sorry
 
-/-- (O3), first part. -/
-theorem FstCompact.dz_dzbar_opFst_kerM (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dz 0 (dzbar 0 (opFst kerM F)) ζ = F ζ - opFst kerH F ζ := by
+theorem dz_one_opFst_tKer (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 1 (opFst tKer F) ζ = opFst tKer (dz 1 F) ζ ∧
+      dzbar 1 (opFst tKer F) ζ = opFst tKer (dzbar 1 F) ζ := by
   sorry
 
-/-- (O3), second part. -/
-theorem FstCompact.opFst_kerM_dz_dzbar (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    opFst kerM (dz 0 (dzbar 0 F)) ζ = F ζ := by
+theorem dz_one_opFst_kerTbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 1 (opFst kerTbar F) ζ = opFst kerTbar (dz 1 F) ζ ∧
+      dzbar 1 (opFst kerTbar F) ζ = opFst kerTbar (dzbar 1 F) ζ := by
   sorry
 
-/-- (O3), third part. -/
-theorem FstCompact.opFst_kerH_dz_dzbar (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    opFst kerH (dz 0 (dzbar 0 F)) ζ = 0 := by
-  sorry
-
-/-- (O4), first part. -/
-theorem FstCompact.opFst_kerH_dz (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem opFst_kerH_dz_eq (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opFst kerH (dz 0 F) ζ = dz 0 (opFst tKer (dz 0 F)) ζ := by
   sorry
 
-/-- (O4), second part. -/
-theorem FstCompact.opFst_tKer_dzbar (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem opFst_kerH_dz_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    opFst kerH (dz 0 (dzbar 0 F)) ζ = 0 := by
+  sorry
+
+theorem opFst_kerM_dz_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    opFst kerM (dz 0 (dzbar 0 F)) ζ = F ζ := by
+  sorry
+
+theorem dz_dzbar_opFst_kerM (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 0 (dzbar 0 (opFst kerM F)) ζ = F ζ - opFst kerH F ζ := by
+  sorry
+
+theorem opFst_tKer_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opFst tKer (dzbar 0 F) ζ = 0 := by
   sorry
 
-/-- (O4), third part. -/
-theorem FstCompact.opFst_kerTbar_dz (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem opFst_kerTbar_dz (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opFst kerTbar (dz 0 F) ζ = 0 := by
   sorry
 
-/-- (O4), fourth part. -/
-theorem FstCompact.dzbar_opFst_kerM_dz (hF : FstCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem dzbar_opFst_kerM_dz (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     dzbar 0 (opFst kerM (dz 0 F)) ζ = F ζ - opFst tKer (dz 0 F) ζ := by
   sorry
 
-/-- (O2) for `∂₀ M F`; the rate `ρ` is enough (`ρ²` is true). -/
-theorem exists_norm_dz_opFst_kerM_le (φ : 𝓓(bidisc, ℂ)) :
-    ∃ C : ℝ≥0, ∀ ζ ∈ bidisc, ‖dz 0 (opFst kerM φ) ζ‖ ≤ C * rho ζ.1 := by
+theorem dz_opFst_kerM_dzbar (hF : FstCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 0 (opFst kerM (dzbar 0 F)) ζ = F ζ - opFst kerTbar (dzbar 0 F) ζ := by
   sorry
 
 end opFst
 
 section opSnd
 
-variable {F : ℂ × ℂ → ℂ}
+variable {F : ℂ × ℂ → ℂ} {ζ : ℂ × ℂ}
 
-theorem SndCompact.contDiffOn_opSnd_kerM (hF : SndCompact F) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (opSnd kerM F) bidisc := by
+theorem contDiffOn_opSnd {k : ℂ → ℂ → ℂ}
+    (h : ∀ {G : ℂ × ℂ → ℂ}, FstCompact G → ContDiffOn ℝ (⊤ : ℕ∞) (opFst k G) bidisc)
+    (hF : SndCompact F) : ContDiffOn ℝ (⊤ : ℕ∞) (opSnd k F) bidisc := by
   sorry
 
-theorem SndCompact.contDiffOn_opSnd_tKer (hF : SndCompact F) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (opSnd tKer F) bidisc := by
+theorem dz_zero_opSnd_kerM (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 0 (opSnd kerM F) ζ = opSnd kerM (dz 0 F) ζ ∧
+      dzbar 0 (opSnd kerM F) ζ = opSnd kerM (dzbar 0 F) ζ := by
   sorry
 
-theorem SndCompact.contDiffOn_opSnd_kerTbar (hF : SndCompact F) :
-    ContDiffOn ℝ (⊤ : ℕ∞) (opSnd kerTbar F) bidisc := by
+theorem dz_zero_opSnd_tKer (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 0 (opSnd tKer F) ζ = opSnd tKer (dz 0 F) ζ ∧
+      dzbar 0 (opSnd tKer F) ζ = opSnd tKer (dzbar 0 F) ζ := by
   sorry
 
-theorem SndCompact.dz_zero_opSnd_kerM (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dz 0 (opSnd kerM F) ζ = opSnd kerM (dz 0 F) ζ := by
+theorem dz_zero_opSnd_kerTbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 0 (opSnd kerTbar F) ζ = opSnd kerTbar (dz 0 F) ζ ∧
+      dzbar 0 (opSnd kerTbar F) ζ = opSnd kerTbar (dzbar 0 F) ζ := by
   sorry
 
-theorem SndCompact.dzbar_zero_opSnd_kerM (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dzbar 0 (opSnd kerM F) ζ = opSnd kerM (dzbar 0 F) ζ := by
+theorem opSnd_kerH_dz_eq (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    opSnd kerH (dz 1 F) ζ = dz 1 (opSnd tKer (dz 1 F)) ζ := by
   sorry
 
-theorem SndCompact.dz_zero_opSnd_tKer (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dz 0 (opSnd tKer F) ζ = opSnd tKer (dz 0 F) ζ := by
+theorem opSnd_kerH_dz_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    opSnd kerH (dz 1 (dzbar 1 F)) ζ = 0 := by
   sorry
 
-theorem SndCompact.dzbar_zero_opSnd_kerTbar (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
-    dzbar 0 (opSnd kerTbar F) ζ = opSnd kerTbar (dzbar 0 F) ζ := by
-  sorry
-
-theorem SndCompact.opSnd_kerM_dz_dzbar (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem opSnd_kerM_dz_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opSnd kerM (dz 1 (dzbar 1 F)) ζ = F ζ := by
   sorry
 
-theorem SndCompact.opSnd_tKer_dzbar (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem dz_dzbar_opSnd_kerM (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz 1 (dzbar 1 (opSnd kerM F)) ζ = F ζ - opSnd kerH F ζ := by
+  sorry
+
+theorem opSnd_tKer_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opSnd tKer (dzbar 1 F) ζ = 0 := by
   sorry
 
-theorem SndCompact.opSnd_kerTbar_dz (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem opSnd_kerTbar_dz (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     opSnd kerTbar (dz 1 F) ζ = 0 := by
   sorry
 
-theorem SndCompact.dz_opSnd_kerM_dzbar (hF : SndCompact F) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem dzbar_opSnd_kerM_dz (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dzbar 1 (opSnd kerM (dz 1 F)) ζ = F ζ - opSnd tKer (dz 1 F) ζ := by
+  sorry
+
+theorem dz_opSnd_kerM_dzbar (hF : SndCompact F) (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
     dz 1 (opSnd kerM (dzbar 1 F)) ζ = F ζ - opSnd kerTbar (dzbar 1 F) ζ := by
   sorry
 
 end opSnd
+
+/-- (O2) for `∂₀ M F`; the rate `ρ` is enough (`ρ²` is true). -/
+theorem exists_norm_dz_opFst_kerM_le (φ : 𝓓(bidisc, ℂ)) :
+    ∃ C : ℝ≥0, ∀ ζ ∈ bidisc, ‖dz 0 (opFst kerM φ) ζ‖ ≤ C * rho ζ.1 := by
+  sorry
 
 /-! ## M06 -/
 

@@ -25,8 +25,6 @@ namespace ZB
 
 theorem measurableSet_bidisc : MeasurableSet (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen.measurableSet
 
-theorem measurable_rho : Measurable rho := by unfold rho; fun_prop
-
 theorem measurable_mKer : Measurable (Function.uncurry mKer) := by
   unfold mKer Function.uncurry rho; fun_prop
 
@@ -35,9 +33,6 @@ theorem measurable_hKer : Measurable (Function.uncurry hKer) := by
 
 theorem measurable_tKer : Measurable (Function.uncurry tKer) := by
   unfold tKer Function.uncurry rho; fun_prop
-
-theorem measurable_bKer : Measurable (Function.uncurry bKer) := by
-  unfold bKer Function.uncurry rho; fun_prop
 
 section comp
 
@@ -55,11 +50,15 @@ theorem measurable_tKer_comp (hf : Measurable f) (hg : Measurable g) :
     Measurable fun x ↦ tKer (f x) (g x) :=
   (measurable_tKer.comp (hf.prodMk hg) :)
 
-theorem measurable_bKer_comp (hf : Measurable f) (hg : Measurable g) :
-    Measurable fun x ↦ bKer (f x) (g x) :=
-  (measurable_bKer.comp (hf.prodMk hg) :)
-
 end comp
+
+theorem exists_abs_hKer_le : ∃ C : ℝ≥0, ∀ ζ ∈ disc, ∀ z ∈ disc,
+    |hKer ζ z| ≤ C * (rho ζ / ‖1 - conj ζ * z‖ ^ 3) :=
+  ⟨7, fun _ hζ _ hz ↦ abs_hKer_le hζ hz⟩
+
+theorem exists_norm_tKer_le : ∃ C : ℝ≥0, ∀ ζ ∈ disc, ∀ z ∈ disc,
+    ‖tKer ζ z‖ ≤ C * (rho ζ ^ 2 / ‖1 - conj ζ * z‖ ^ 3) :=
+  ⟨3, fun _ hζ _ hz ↦ norm_tKer_le hζ hz⟩
 
 theorem volume_disc_lt_top : volume disc < ∞ := measure_ball_lt_top
 

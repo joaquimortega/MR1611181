@@ -91,14 +91,14 @@ theorem decay_testFunction (a b : ℕ) (φ : 𝓓(bidisc, ℂ)) : Decay a b φ :
 /-! ## Decay of kernels -/
 
 /-- `∫_K |k(ζ, w)| dm(w) ≤ C_K ρ(ζ)^a` for every compact `K ⊆ D`. -/
-structure HasDecay (k : ℂ → ℂ → ℂ) (a : ℕ) : Prop where
+structure KernelDecay (k : ℂ → ℂ → ℂ) (a : ℕ) : Prop where
   measurable : Measurable (Function.uncurry k)
   lintegral_le : ∀ K ⊆ disc, IsCompact K → ∃ C : ℝ≥0, ∀ ζ ∈ disc,
     ∫⁻ w in K, ‖k ζ w‖ₑ ≤ C * ENNReal.ofReal (rho ζ ^ a)
 
-theorem HasDecay.of_norm_le {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : Measurable (Function.uncurry k))
+theorem KernelDecay.of_norm_le {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : Measurable (Function.uncurry k))
     {C : ℝ≥0} (h : ∀ ζ ∈ disc, ∀ z ∈ disc, ‖k ζ z‖ ≤ C * (rho ζ ^ a / ‖1 - conj ζ * z‖ ^ 3)) :
-    HasDecay k a := by
+    KernelDecay k a := by
   refine ⟨hk, fun K hK hKc ↦ ?_⟩
   obtain ⟨r, hr1, hr⟩ : ∃ r : ℝ, r < 1 ∧ ∀ w ∈ K, ‖w‖ ≤ r := by
     rcases K.eq_empty_or_nonempty with rfl | hne
@@ -133,7 +133,7 @@ theorem HasDecay.of_norm_le {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : Measurable
 
 /-- The rate `ρ²` for `m` (`ρ³` is true, `ρ²` is enough): one-variable potential estimate with
 `p = 1` for a point mass. -/
-theorem hasDecay_kerM : HasDecay kerM 2 := by
+theorem kernelDecay_kerM : KernelDecay kerM 2 := by
   refine ⟨Complex.measurable_ofReal.comp measurable_mKer, fun K hK _ ↦ ?_⟩
   have h0 : (0 : ℝ) < 1 / 2 := by norm_num
   have h1 : (1 / 2 : ℝ) < 1 := by norm_num
@@ -154,27 +154,28 @@ theorem hasDecay_kerM : HasDecay kerM 2 := by
     _ ≤ C * ENNReal.ofReal (V * rho ζ ^ 2) := by gcongr; exact hV ζ hζ
     _ = _ := by rw [ENNReal.ofReal_mul hV0.le, ENNReal.coe_mul, mul_assoc]; rfl
 
-theorem hasDecay_kerH : HasDecay kerH 1 := by
-  obtain ⟨C, hC⟩ := abs_hKer_le
-  refine HasDecay.of_norm_le (C := C) (Complex.measurable_ofReal.comp measurable_hKer) ?_
+theorem kernelDecay_kerH : KernelDecay kerH 1 := by
+  obtain ⟨C, hC⟩ := exists_abs_hKer_le
+  refine KernelDecay.of_norm_le (C := C) (Complex.measurable_ofReal.comp measurable_hKer) ?_
   intro ζ hζ z hz
   rw [kerH, Complex.norm_real, pow_one]
   exact hC ζ hζ z hz
 
-theorem hasDecay_tKer : HasDecay tKer 2 := by
-  obtain ⟨C, hC⟩ := norm_tKer_le
-  exact HasDecay.of_norm_le measurable_tKer hC
+theorem kernelDecay_tKer : KernelDecay tKer 2 := by
+  obtain ⟨C, hC⟩ := exists_norm_tKer_le
+  exact KernelDecay.of_norm_le measurable_tKer hC
 
-theorem hasDecay_kerTbar : HasDecay kerTbar 2 := by
-  obtain ⟨C, hC⟩ := norm_tKer_le
-  refine HasDecay.of_norm_le (C := C) (Complex.continuous_conj.measurable.comp measurable_tKer) ?_
+theorem kernelDecay_kerTbar : KernelDecay kerTbar 2 := by
+  obtain ⟨C, hC⟩ := exists_norm_tKer_le
+  refine KernelDecay.of_norm_le (C := C)
+    (Complex.continuous_conj.measurable.comp measurable_tKer) ?_
   intro ζ hζ z hz
   rw [kerTbar, RCLike.norm_conj]
   exact hC ζ hζ z hz
 
 /-! ## Decay of the operators -/
 
-theorem Decay.opFst {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : HasDecay k a) {F : ℂ × ℂ → ℂ}
+theorem Decay.opFst {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : KernelDecay k a) {F : ℂ × ℂ → ℂ}
     (hF : FstCompact F) (h : Decay 0 b F) : Decay a b (opFst k F) := by
   obtain ⟨B, hB⟩ := h
   obtain ⟨K, hK, hKc, hK0⟩ := hF
@@ -217,7 +218,7 @@ theorem Decay.swap {a b : ℕ} {F : ℂ × ℂ → ℂ} (h : Decay a b F) : Deca
   refine ⟨C, fun ζ hζ ↦ (hC ζ.swap ⟨hζ.2, hζ.1⟩).trans (le_of_eq ?_)⟩
   rw [Prod.fst_swap, Prod.snd_swap, mul_comm (rho ζ.2 ^ a)]
 
-theorem Decay.opSnd {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : HasDecay k b) {F : ℂ × ℂ → ℂ}
+theorem Decay.opSnd {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : KernelDecay k b) {F : ℂ × ℂ → ℂ}
     (hF : SndCompact F) (h : Decay a 0 F) : Decay a b (opSnd k F) :=
   (Decay.opFst hk hF h.swap).swap
 
@@ -231,21 +232,21 @@ theorem fstCompact_opSnd {k : ℂ → ℂ → ℂ} {F : ℂ × ℂ → ℂ} (hF 
 
 theorem fstCompact_opSnd_kerM (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerM φ) :=
   fstCompact_opSnd (FstCompact.of_testFunction φ)
-    (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerM
+    (contDiffOn_opSnd contDiffOn_opFst_kerM (SndCompact.of_testFunction φ))
 
 theorem fstCompact_opSnd_tKer (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd tKer φ) :=
   fstCompact_opSnd (FstCompact.of_testFunction φ)
-    (SndCompact.of_testFunction φ).contDiffOn_opSnd_tKer
+    (contDiffOn_opSnd contDiffOn_opFst_tKer (SndCompact.of_testFunction φ))
 
 theorem fstCompact_opSnd_kerTbar (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerTbar φ) :=
   fstCompact_opSnd (FstCompact.of_testFunction φ)
-    (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerTbar
+    (contDiffOn_opSnd contDiffOn_opFst_kerTbar (SndCompact.of_testFunction φ))
 
-theorem decay_opFst_testFunction {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : HasDecay k a) (b : ℕ)
+theorem decay_opFst_testFunction {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : KernelDecay k a) (b : ℕ)
     (φ : 𝓓(bidisc, ℂ)) : Decay a b (opFst k φ) :=
   Decay.opFst hk (FstCompact.of_testFunction φ) (decay_testFunction 0 b φ)
 
-theorem decay_opSnd_testFunction {k : ℂ → ℂ → ℂ} {b : ℕ} (hk : HasDecay k b) (a : ℕ)
+theorem decay_opSnd_testFunction {k : ℂ → ℂ → ℂ} {b : ℕ} (hk : KernelDecay k b) (a : ℕ)
     (φ : 𝓓(bidisc, ℂ)) : Decay a b (opSnd k φ) :=
   Decay.opSnd hk (SndCompact.of_testFunction φ) (decay_testFunction a 0 φ)
 

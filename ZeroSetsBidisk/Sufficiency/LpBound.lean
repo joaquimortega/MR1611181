@@ -169,7 +169,7 @@ theorem enorm_solA_le (z : ℂ × ℂ) : ‖solA κ₁ z‖ₑ ≤ majA κ₁ z 
 
 theorem exists_enorm_solB_le : ∃ C : ℝ≥0, ∀ (κ₂ : Kernel ℂ ℂ), ∀ z ∈ bidisc,
     ‖solB κ₂ z‖ₑ ≤ C * majB κ₂ z := by
-  obtain ⟨C, hC⟩ := abs_hKer_le
+  obtain ⟨C, hC⟩ := exists_abs_hKer_le
   refine ⟨C, fun κ₂ z hz ↦ ?_⟩
   rw [majB, ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
   refine (eNorm_integral_le_lintegral_eNorm _).trans ?_
@@ -196,7 +196,7 @@ theorem exists_enorm_tKer_mul_le : ∃ C : ℝ≥0, ∀ {Θ : ClosedPositiveCurr
     ‖tKer ζ.1 z.1 * conj (tKer ζ.2 z.2) * H 0 1 ζ‖ₑ ≤
       C * (bKer ζ.2 z.2 * cubeKer ζ.1 z.1 * ‖H 0 0 ζ‖ₑ +
         bKer ζ.1 z.1 * cubeKer ζ.2 z.2 * ‖H 1 1 ζ‖ₑ) := by
-  obtain ⟨C, hC⟩ := norm_tKer_le
+  obtain ⟨C, hC⟩ := exists_norm_tKer_le
   refine ⟨C * C, fun {Θ σ H} h z hz ζ hζ ↦ ?_⟩
   have r0 := (rho_pos hζ.1).le
   have r1 := (rho_pos hζ.2).le

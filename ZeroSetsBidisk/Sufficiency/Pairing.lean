@@ -208,8 +208,8 @@ theorem measurable_opSnd {k : ℂ → ℂ → ℂ} (hk : Measurable (Function.un
   (measurable_opFst hk (hF.comp measurable_swap)).comp measurable_swap
 
 /-- The absolute version of `k₁ ⊗ k₂` acting on a test function. -/
-theorem lintegral_tensor_le {k₁ k₂ : ℂ → ℂ → ℂ} {a b : ℕ} (hk₁ : HasDecay k₁ a)
-    (hk₂ : HasDecay k₂ b) (ψ : 𝓓(bidisc, ℂ)) : ∃ C : ℝ≥0, ∀ ζ ∈ bidisc,
+theorem lintegral_tensor_le {k₁ k₂ : ℂ → ℂ → ℂ} {a b : ℕ} (hk₁ : KernelDecay k₁ a)
+    (hk₂ : KernelDecay k₂ b) (ψ : 𝓓(bidisc, ℂ)) : ∃ C : ℝ≥0, ∀ ζ ∈ bidisc,
       ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ‖k₁ ζ.1 z.1 * k₂ ζ.2 z.2 * ψ z‖ₑ ≤
         C * ENNReal.ofReal (rho ζ.1 ^ a * rho ζ.2 ^ b) := by
   obtain ⟨M, hM⟩ := ψ.continuous.bounded_above_of_compact_support ψ.hasCompactSupport
@@ -246,8 +246,8 @@ theorem lintegral_tensor_le {k₁ k₂ : ℂ → ℂ → ℂ} {a b : ℕ} (hk₁
         rw [ENNReal.ofReal_mul (by positivity), ENNReal.coe_mul, ENNReal.coe_mul]; ring
 
 /-- `k₁ ⊗ k₂` acting on a test function is the composition of the two operators. -/
-theorem integral_tensor_eq {k₁ k₂ : ℂ → ℂ → ℂ} {a b : ℕ} (hk₁ : HasDecay k₁ a)
-    (hk₂ : HasDecay k₂ b) (ψ : 𝓓(bidisc, ℂ)) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
+theorem integral_tensor_eq {k₁ k₂ : ℂ → ℂ → ℂ} {a b : ℕ} (hk₁ : KernelDecay k₁ a)
+    (hk₂ : KernelDecay k₂ b) (ψ : 𝓓(bidisc, ℂ)) {ζ : ℂ × ℂ} (hζ : ζ ∈ bidisc) :
     ∫ z in (bidisc : Set (ℂ × ℂ)), k₁ ζ.1 z.1 * k₂ ζ.2 z.2 * ψ z =
       opFst k₁ (opSnd k₂ ψ) ζ := by
   obtain ⟨C, hC⟩ := lintegral_tensor_le hk₁ hk₂ ψ
@@ -273,7 +273,7 @@ theorem integral_solC_mul (h : IsDensity Θ σ H) (hm : HasMass σ H) (ψ : 𝓓
     ∫ z in (bidisc : Set (ℂ × ℂ)), solC σ H z * ψ z =
       ∫ ζ, opFst tKer (opSnd kerTbar ψ) ζ * H 0 1 ζ ∂σ := by
   have := h.sigmaFinite
-  obtain ⟨C, hC⟩ := lintegral_tensor_le hasDecay_tKer hasDecay_kerTbar ψ
+  obtain ⟨C, hC⟩ := lintegral_tensor_le kernelDecay_tKer kernelDecay_kerTbar ψ
   have hK : Measurable fun q : (ℂ × ℂ) × (ℂ × ℂ) ↦
       tKer q.2.1 q.1.1 * conj (tKer q.2.2 q.1.2) * H 0 1 q.2 :=
     ((measurable_tKer_comp (by fun_prop) (by fun_prop)).mul
@@ -305,7 +305,7 @@ theorem integral_solC_mul (h : IsDensity Θ σ H) (hm : HasMass σ H) (ψ : 𝓓
   obtain ⟨-, h1, h2⟩ := integral_mul_eq_of_lintegral_lt_top hK ψ.continuous.measurable hfin
   refine ⟨h1, h2.trans (integral_congr_ae ?_)⟩
   filter_upwards [h.ae_mem] with ζ hζ
-  rw [← integral_tensor_eq hasDecay_tKer hasDecay_kerTbar ψ hζ, ← integral_mul_const]
+  rw [← integral_tensor_eq kernelDecay_tKer kernelDecay_kerTbar ψ hζ, ← integral_mul_const]
   refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
   simp only [kerTbar]; ring
 
@@ -316,7 +316,7 @@ theorem integral_solB_mul (h : IsDensity Θ σ H) (hκ : IsSlicing Θ κ₁ κ�
     ∫ z in (bidisc : Set (ℂ × ℂ)), (solB κ₂ z : ℂ) * ψ z =
       ∫ ζ, opFst kerH (opSnd kerM ψ) ζ * H 1 1 ζ ∂σ := by
   have := hκ.right.isSFiniteKernel
-  obtain ⟨C, hC⟩ := lintegral_tensor_le hasDecay_kerH hasDecay_kerM ψ
+  obtain ⟨C, hC⟩ := lintegral_tensor_le kernelDecay_kerH kernelDecay_kerM ψ
   have hK : Measurable fun q : (ℂ × ℂ) × (ℂ × ℂ) ↦ kerH q.2.1 q.1.1 * kerM q.2.2 q.1.2 :=
     (Complex.measurable_ofReal.comp (measurable_hKer_comp (by fun_prop) (by fun_prop))).mul
       (Complex.measurable_ofReal.comp (measurable_mKer_comp (by fun_prop) (by fun_prop)))
@@ -349,10 +349,10 @@ theorem integral_solB_mul (h : IsDensity Θ σ H) (hκ : IsSlicing Θ κ₁ κ�
   rw [← integral_congr_ae heq, h2, hν, ← integral_withDensity_diag h 1]
   refine integral_congr_ae ?_
   filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le h.ae_mem] with ζ hζ
-  exact integral_tensor_eq hasDecay_kerH hasDecay_kerM ψ hζ
+  exact integral_tensor_eq kernelDecay_kerH kernelDecay_kerM ψ hζ
 
 /-- The absolute version of `k` acting on the first variable of a test function. -/
-theorem lintegral_opFst_le {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : HasDecay k a) (ψ : 𝓓(bidisc, ℂ)) :
+theorem lintegral_opFst_le {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : KernelDecay k a) (ψ : 𝓓(bidisc, ℂ)) :
     ∃ C : ℝ≥0, ∀ ζ ∈ bidisc,
       ∫⁻ w in disc, ‖k ζ.1 w * ψ (w, ζ.2)‖ₑ ≤ C * ENNReal.ofReal (rho ζ.1 ^ a) := by
   obtain ⟨M, hM⟩ := ψ.continuous.bounded_above_of_compact_support ψ.hasCompactSupport
@@ -381,7 +381,7 @@ theorem integrable_solA (h : IsDensity Θ σ H) (hκ : IsSlicing Θ κ₁ κ₂)
     (ψ : 𝓓(bidisc, ℂ)) : Integrable (fun q : ℂ × (ℂ × ℂ) ↦ kerM q.2.2 q.1 * ψ (q.1, q.2.1))
       ((volume.restrict disc).prod ((volume.restrict disc) ⊗ₘ κ₁)) := by
   have := hκ.left.isSFiniteKernel
-  obtain ⟨C, hC⟩ := lintegral_opFst_le hasDecay_kerM ψ
+  obtain ⟨C, hC⟩ := lintegral_opFst_le kernelDecay_kerM ψ
   have hK : Measurable fun q : ℂ × (ℂ × ℂ) ↦ kerM q.2.2 q.1 * ψ (q.1, q.2.1) :=
     (Complex.measurable_ofReal.comp (measurable_mKer_comp (by fun_prop) (by fun_prop))).mul
       (ψ.continuous.measurable.comp (by fun_prop))
@@ -436,7 +436,7 @@ theorem integral_solA_mul (h : IsDensity Θ σ H) (hκ : IsSlicing Θ κ₁ κ�
         integral_integral_swap hi
     _ = ∫ ζ, opFst kerM ψ ζ ∂(((volume.restrict disc) ⊗ₘ κ₁).map Prod.swap) := by
         rw [integral_map measurable_swap.aemeasurable
-          (measurable_opFst hasDecay_kerM.measurable hψ).aestronglyMeasurable]
+          (measurable_opFst kernelDecay_kerM.measurable hψ).aestronglyMeasurable]
         rfl
     _ = _ := by rw [map_swap_compProd_left h hκ, integral_withDensity_diag h 0]
 
