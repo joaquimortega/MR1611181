@@ -576,7 +576,8 @@ theorem abs_mKer_le {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
   have hd := norm_pos_iff.2 (one_sub_conj_mul_ne_zero hζ hz)
   have hl := log_div_nonneg hζ hz
   have h1 : rho ζ ≤ 2 * ‖1 - conj ζ * z‖ := rho_le_two_mul hζ hz
-  have h2 : rho z ≤ 2 * ‖1 - conj ζ * z‖ := norm_one_sub_comm ζ z ▸ rho_le_two_mul hz hζ
+  have h2 : rho z ≤ 2 * ‖1 - conj ζ * z‖ :=
+    Complex.norm_one_sub_conj_mul_comm z ζ ▸ rho_le_two_mul hz hζ
   have h3 := norm_one_sub_le_two hζ hz
   have ht : ‖z‖ ^ 2 ≤ 1 := by have := mem_disc.1 hz; nlinarith [norm_nonneg z]
   have hsq := sq_norm_sub_sq_norm ζ z

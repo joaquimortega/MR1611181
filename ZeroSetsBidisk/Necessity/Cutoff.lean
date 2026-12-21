@@ -64,7 +64,7 @@ theorem hasDerivAt_moebius {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
   ring
 
 theorem norm_moebius {z ζ : ℂ} : ‖moebius z ζ‖ = ‖ζ - z‖ / ‖1 - conj ζ * z‖ := by
-  rw [moebius, norm_div, norm_one_sub_comm]
+  rw [moebius, norm_div, Complex.norm_one_sub_conj_mul_comm]
 
 theorem norm_deriv_moebius_le {z ζ : ℂ} (hz : z ∈ disc) (hζ : ζ ∈ disc) :
     ‖(rho z : ℂ) / (1 - conj z * ζ) ^ 2‖ ≤ 4 * (rho z)⁻¹ := by

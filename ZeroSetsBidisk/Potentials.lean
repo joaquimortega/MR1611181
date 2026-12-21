@@ -18,7 +18,7 @@ For a measure `μ` on the disc and `1 ≤ p < ∞` the potentials `∫ ρ(ζ)³ 
 * `lintegral_cubePotential_rpow_le`, `lintegral_potential_rpow_le`: the two estimates (p. 115-116).
 * `lintegral_measure_pdisc_rpow_le`, `proposition22`: Proposition 2.2; the first one is an immediate
   consequence of `lintegral_cubePotential_rpow_le`.
-* `lintegral_kernel_rpow_le_fst`, `lintegral_kernel_rpow_le_snd`: passage from measures on the disc
+* `lintegral_kernel_rpow_le_fst`: passage from measures on the disc
   to families of measures (the slices of a current).
 -/
 

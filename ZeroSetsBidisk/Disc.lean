@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import ZeroSetsBidisk.Calculus
+public import TauCeti.Analysis.Complex.Basic
 public import ZeroSetsBidisk.KernelDefs
 
 /-!
@@ -41,11 +42,6 @@ theorem rho_pos {z : ℂ} (hz : z ∈ disc) : 0 < rho z := by
   nlinarith [norm_nonneg z]
 
 theorem rho_le_one (z : ℂ) : rho z ≤ 1 := by unfold rho; nlinarith [norm_nonneg z]
-
-/-- `|1 - ζ̄z| = |1 - z̄ζ|`. -/
-theorem norm_one_sub_comm (ζ z : ℂ) : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖ := by
-  rw [← Complex.norm_conj]
-  simp [mul_comm]
 
 /-- `1 - |ζ|² ≤ 2 |1 - ζ̄z|`. -/
 theorem rho_le_two_mul {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
@@ -98,7 +94,7 @@ theorem pdisc_mono {δ ε : ℝ} (h : δ ≤ ε) (z : ℂ) : pdisc δ z ⊆ pdis
 /-- Symmetry: `ζ ∈ D_z ↔ z ∈ D_ζ`. -/
 theorem mem_pdisc_comm {ε : ℝ} {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     ζ ∈ pdisc ε z ↔ z ∈ pdisc ε ζ := by
-  rw [mem_pdisc hz, mem_pdisc hζ, norm_sub_rev, norm_one_sub_comm]
+  rw [mem_pdisc hz, mem_pdisc hζ, norm_sub_rev, Complex.norm_one_sub_conj_mul_comm]
   simp [hζ, hz]
 
 /-- The set `{(ζ, z) : z ∈ D, ζ ∈ D_z(ε)}`. -/
@@ -144,7 +140,7 @@ theorem norm_one_sub_le_rho {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {ζ z :
   have h1 := sq_norm_sub_sq_norm ζ z
   have h2 := norm_one_sub_pos hζ hz
   have h3 : rho z ≤ 2 * ‖1 - conj ζ * z‖ := by
-    rw [norm_one_sub_comm]; exact rho_le_two_mul hz hζ
+    rw [Complex.norm_one_sub_conj_mul_comm]; exact rho_le_two_mul hz hζ
   have h4 : ‖ζ - z‖ ^ 2 ≤ ε ^ 2 * ‖1 - conj ζ * z‖ ^ 2 := by
     rw [← mul_pow]; exact pow_le_pow_left₀ (norm_nonneg _) h.le 2
   have h5 : 0 < 1 - ε ^ 2 := by nlinarith
@@ -158,7 +154,7 @@ theorem rho_le_of_mem_pdisc {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {ζ η 
     (h : η ∈ pdisc ε ζ) : rho ζ ≤ 4 / (1 - ε ^ 2) * rho η := by
   have h1 := norm_one_sub_le_rho hε0 hε1 hζ h
   have h2 := rho_le_two_mul hζ h.1
-  rw [norm_one_sub_comm] at h2
+  rw [Complex.norm_one_sub_conj_mul_comm] at h2
   calc rho ζ ≤ 2 * (2 / (1 - ε ^ 2) * rho η) := by linarith
     _ = _ := by ring
 
@@ -230,7 +226,7 @@ theorem exists_pdisc_subset {ε : ℝ} (hε0 : 0 < ε) :
   have k1 : ‖1 - conj z * ζ‖ ≤ 4 * ‖1 - conj w * ζ‖ :=
     (norm_one_sub_le_of_mem_pdisc' hδ0.le hδ3 hzD hζ hw).trans (by gcongr)
   have k2 : ‖1 - conj w * z‖ ≤ 4 * ‖1 - conj w * ζ‖ := by
-    rw [norm_one_sub_comm w z, norm_one_sub_comm w ζ]
+    rw [Complex.norm_one_sub_conj_mul_comm z w, Complex.norm_one_sub_conj_mul_comm ζ w]
     exact (norm_one_sub_le_of_mem_pdisc hδ0.le hδ3 hζ hwD hz).trans (by gcongr)
   have k3 := ((mem_pdisc hzD).1 hw).2
   have k4 := ((mem_pdisc hζ).1 hz).2

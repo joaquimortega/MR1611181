@@ -300,7 +300,8 @@ theorem measurable_bKer_comp {α : Type*} [MeasurableSpace α] {f g : α → ℂ
   simp only [bKer]
   exact ((measurable_rho.comp hf).div (h.pow_const 3)).ennreal_ofReal
 
-theorem pKer_comm (ζ z : ℂ) : pKer ζ z = pKer z ζ := by rw [pKer, norm_one_sub_comm, pKer]
+theorem pKer_comm (ζ z : ℂ) : pKer ζ z = pKer z ζ := by
+  rw [pKer, Complex.norm_one_sub_conj_mul_comm, pKer]
 
 /-- The estimate `lintegral_rho_rpow_div_le` for a natural exponent `n`, in the form used below. -/
 theorem exists_lintegral_rho_div_le {α : ℝ} {n : ℕ} (hα : -1 < α) (hn : α + 2 < n) :
@@ -338,7 +339,7 @@ theorem lintegral_bKer_col_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :
         refine setLIntegral_congr_fun measurableSet_disc fun z hz ↦ ?_
         have := rho_pos hz
         rw [bKer, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hρw.le,
-          norm_one_sub_comm w z]
+          Complex.norm_one_sub_conj_mul_comm z w]
         congr 1; ring
     _ ≤ ENNReal.ofReal (rho w) * (C * ENNReal.ofReal (rho w ^ (-s + 2 - (3 : ℕ)))) := by
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]

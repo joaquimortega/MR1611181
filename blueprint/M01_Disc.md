@@ -5,7 +5,7 @@ slice kernels. **Status: completely proved, no `sorry`.**
 ## Overview, differences from the paper
 The paper uses the facts of this module without proof ("note that for ζ₁ ∈ D_{z₁}, |1-ζ̄₁z₁| ≃ 1-|z₁|² ≃ 1-|ζ₁|²", p. 110;
 "D_{z₂} ⊂ D_{ζ₂}(δ)", p. 114). No automorphism of the disc is defined: everything follows from two inequalities,
-with N(ζ,z) = |1-ζ̄z| (symmetric, `norm_one_sub_comm`):
+with N(ζ,z) = |1-ζ̄z| (symmetric, Tau Ceti `Complex.norm_one_sub_conj_mul_comm`):
 * (a) N² - |ζ-z|² = ρ(ζ)ρ(z) (`sq_norm_sub_sq_norm`), hence 1-|φ|² = ρ(ζ)ρ(z)/N² (`one_sub_sq_div`);
 * (b) ρ(ζ) ≤ 2N(ζ,z) on D (`rho_le_two_mul`), because N ≥ 1-|ζ||z| ≥ 1-|ζ|.
 
@@ -47,7 +47,6 @@ theorem rho_pos {z : ℂ} (hz : z ∈ disc) : 0 < rho z
 
 theorem rho_le_one (z : ℂ) : rho z ≤ 1
 
-theorem norm_one_sub_comm (ζ z : ℂ) : ‖1 - conj ζ * z‖ = ‖1 - conj z * ζ‖
 
 theorem rho_le_two_mul {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     rho ζ ≤ 2 * ‖1 - conj ζ * z‖

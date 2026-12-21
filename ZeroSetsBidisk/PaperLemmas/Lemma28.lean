@@ -388,7 +388,7 @@ theorem lemma28_kernel_le {δ : ℝ} (hδ0 : 0 < δ) {ζ z : ℂ × ℂ} (hζ : 
       refine ENNReal.ofReal_le_ofReal ?_
       rw [← div_eq_mul_inv, div_le_div_iff₀ (by positivity) (by positivity), one_mul]
       have h2 : rho z.2 ≤ 2 * ‖1 - conj ζ.2 * z.2‖ := by
-        rw [norm_one_sub_comm]; exact rho_le_two_mul hz.2 hζ.2
+        rw [Complex.norm_one_sub_conj_mul_comm]; exact rho_le_two_mul hz.2 hζ.2
       calc rho z.2 ^ 2 ≤ (2 * ‖1 - conj ζ.2 * z.2‖) ^ 2 := by gcongr
         _ = _ := by ring
     calc _ = 1 * (pKer ζ.1 z.1 * pKer ζ.2 z.2) +
