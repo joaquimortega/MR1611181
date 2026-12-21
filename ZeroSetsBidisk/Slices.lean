@@ -117,10 +117,12 @@ theorem lintegral_right (h : IsSlicing Θ κ₁ κ₂) (hd : IsDensity Θ σ H) 
     ((hF.comp measurable_swap).mul (hd.swap.measurable 0 0).eNorm) measurable_swap]
   simp
 
+end IsSlicing
+
 /-! ### Uniqueness -/
 
 /-- The slices are unique up to null sets. -/
-theorem ae_eq {κ₁' κ₂' : Kernel ℂ ℂ}
+theorem IsSlicing.ae_eq {Θ : ClosedPositiveCurrent} {κ₁ κ₂ κ₁' κ₂' : Kernel ℂ ℂ}
     (h : IsSlicing Θ κ₁ κ₂) (h' : IsSlicing Θ κ₁' κ₂') :
     (∀ᵐ w ∂volume.restrict disc, κ₁ w = κ₁' w) ∧ ∀ᵐ w ∂volume.restrict disc, κ₂ w = κ₂' w := by
   obtain ⟨σ, H, hd⟩ := Θ.exists_density
@@ -128,8 +130,6 @@ theorem ae_eq {κ₁' κ₂' : Kernel ℂ ℂ}
     ((h.compProd_left hd).trans (h'.compProd_left hd).symm),
     h.right.ae_eq_of_compProd_eq h'.right
       ((h.swap.compProd_left hd.swap).trans (h'.swap.compProd_left hd.swap).symm)⟩
-
-end IsSlicing
 
 /-! ### Measurability -/
 

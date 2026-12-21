@@ -201,7 +201,6 @@ theorem exists_measure_pdisc_le {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
   obtain ⟨r, hr0, hr1, C, hC0, hC⟩ := exists_moebiusCutoff hε0 hε1
   refine ⟨r, hr0, hr1, C.toNNReal, fun Θ κ₁ κ₂ hκ u hu z₁ hz₁ ↦ ?_⟩
   obtain ⟨χ, hχ0, hχ1, hχr, hχC⟩ := hC z₁ hz₁
-  have hρ := rho_pos hz₁
   filter_upwards [hu.ae_integral_eq hκ (ofRealTest χ)] with w hw
   have hi : Integrable χ (κ₁ w) :=
     integrable_testFunction (Ω := discOpens) (fun K hK hKc ↦ hκ.left.lt_top w K hK hKc) χ
@@ -293,7 +292,6 @@ theorem exists_lintegral_sliceMass_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 
       ∀ u : ℂ × ℂ → ℝ, IsSolution Θ u →
         ∫⁻ z in (bidisc : Set (ℂ × ℂ)), sliceMass κ₁ κ₂ ε z ^ p ≤
           C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ‖u z‖ₑ ^ p := by
-  have hp0 : 0 ≤ p := by linarith
   obtain ⟨C, hC⟩ := exists_lintegral_left_le hp hε0 hε1
   refine ⟨2 ^ (p - 1) * (C + C), fun Θ κ₁ κ₂ hκ u hu ↦ ?_⟩
   have h1 := hC Θ κ₁ κ₂ hκ u hu
