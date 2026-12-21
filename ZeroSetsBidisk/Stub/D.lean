@@ -95,15 +95,72 @@ def kerH (ζ z : ℂ) : ℂ := (hKer ζ z : ℂ)
 /-- The conjugate of `t`. -/
 def kerTbar (ζ z : ℂ) : ℂ := conj (tKer ζ z)
 
-/-- `F` is smooth on the bidisc, with support in `K × D`, `K ⊆ D` compact. -/
-structure FstCompact (F : ℂ × ℂ → ℂ) : Prop where
+/-- `F` is smooth on the bidisc and vanishes on `(D ∖ K) × D` (and for `w ∉ D`). -/
+structure SuppFst (K : Set ℂ) (F : ℂ × ℂ → ℂ) : Prop where
+  /-- Smoothness on the bidisc. -/
   contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) F bidisc
-  exists_compact : ∃ K ⊆ disc, IsCompact K ∧ ∀ w ∉ K, ∀ ζ, F (w, ζ) = 0
+  /-- Support in the first variable. -/
+  eq_zero : ∀ w ∉ K, ∀ ζ₂ ∈ disc, F (w, ζ₂) = 0
 
-/-- `F` is smooth on the bidisc, with support in `D × K`, `K ⊆ D` compact. -/
-structure SndCompact (F : ℂ × ℂ → ℂ) : Prop where
-  contDiffOn : ContDiffOn ℝ (⊤ : ℕ∞) F bidisc
-  exists_compact : ∃ K ⊆ disc, IsCompact K ∧ ∀ w ∉ K, ∀ ζ, F (ζ, w) = 0
+/-- `F` is smooth on the bidisc and vanishes on `D × (D ∖ K)`. -/
+def SuppSnd (K : Set ℂ) (F : ℂ × ℂ → ℂ) : Prop := SuppFst K (F ∘ Prod.swap)
+
+/-- `F` is smooth on the bidisc, with compact support in the first variable. -/
+def FstCompact (F : ℂ × ℂ → ℂ) : Prop := ∃ K ⊆ disc, IsCompact K ∧ SuppFst K F
+
+/-- `F` is smooth on the bidisc, with compact support in the second variable. -/
+def SndCompact (F : ℂ × ℂ → ℂ) : Prop := FstCompact (F ∘ Prod.swap)
+
+theorem FstCompact.of_testFunction (φ : 𝓓(bidisc, ℂ)) : FstCompact φ := by
+  sorry
+
+theorem SndCompact.of_testFunction (φ : 𝓓(bidisc, ℂ)) : SndCompact φ := by
+  sorry
+
+theorem dz_congr {F G : ℂ × ℂ → ℂ} (h : EqOn F G bidisc) (j : Fin 2) {ζ : ℂ × ℂ}
+    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dz j F ζ = dz j G ζ := by
+  sorry
+
+theorem dzbar_congr {F G : ℂ × ℂ → ℂ} (h : EqOn F G bidisc) (j : Fin 2) {ζ : ℂ × ℂ}
+    (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) : dzbar j F ζ = dzbar j G ζ := by
+  sorry
+
+theorem contDiffOn_dz {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F bidisc) (j : Fin 2) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (dz j F) bidisc := by
+  sorry
+
+theorem contDiffOn_dzbar {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F bidisc) (j : Fin 2) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (dzbar j F) bidisc := by
+  sorry
+
+theorem dz_dzbar_comm {F : ℂ × ℂ → ℂ} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F bidisc) (j k : Fin 2)
+    {ζ : ℂ × ℂ} (hζ : ζ ∈ (bidisc : Set (ℂ × ℂ))) :
+    dz j (dzbar k F) ζ = dzbar k (dz j F) ζ := by
+  sorry
+
+theorem dz_conj (j : Fin 2) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
+    dz j (fun ζ ↦ conj (F ζ)) ζ = conj (dzbar j F ζ) := by
+  sorry
+
+theorem dzbar_conj (j : Fin 2) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
+    dzbar j (fun ζ ↦ conj (F ζ)) ζ = conj (dz j F ζ) := by
+  sorry
+
+theorem conj_opFst (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
+    conj (opFst k F ζ) = opFst (fun ζ w ↦ conj (k ζ w)) (fun ζ ↦ conj (F ζ)) ζ := by
+  sorry
+
+theorem conj_opSnd (k : ℂ → ℂ → ℂ) (F : ℂ × ℂ → ℂ) (ζ : ℂ × ℂ) :
+    conj (opSnd k F ζ) = opSnd (fun ζ w ↦ conj (k ζ w)) (fun ζ ↦ conj (F ζ)) ζ := by
+  sorry
+
+theorem opFst_congr {k : ℂ → ℂ → ℂ} {F G : ℂ × ℂ → ℂ} (h : EqOn F G bidisc) :
+    EqOn (opFst k F) (opFst k G) bidisc := by
+  sorry
+
+theorem opSnd_congr {k : ℂ → ℂ → ℂ} {F G : ℂ × ℂ → ℂ} (h : EqOn F G bidisc) :
+    EqOn (opSnd k F) (opSnd k G) bidisc := by
+  sorry
 
 section opFst
 
@@ -231,14 +288,6 @@ theorem mem_bidisc {z : ℂ × ℂ} : z ∈ bidisc ↔ z.1 ∈ disc ∧ z.2 ∈ 
 
 /-- The coordinates of `ℂ²`, indexed by `Fin 2`. -/
 def coord (l : Fin 2) (z : ℂ × ℂ) : ℂ := if l = 0 then z.1 else z.2
-
-theorem dzbar_conj (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
-    dzbar j (fun w ↦ conj (φ w)) z = conj (dz j φ z) := by
-  sorry
-
-theorem dz_conj (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
-    dz j (fun w ↦ conj (φ w)) z = conj (dzbar j φ z) := by
-  sorry
 
 /-- `Θ = i ∑ H_jk dz_j ∧ dz̄_k σ`, with `H` positive semidefinite and bounded by `1`, and `σ` a
 locally finite measure on the bidisc. -/

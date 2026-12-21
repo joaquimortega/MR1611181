@@ -64,14 +64,6 @@ theorem exists_compact_testFunction (φ : 𝓓(bidisc, ℂ)) :
     have hz : ζ ∈ tsupport φ := subset_tsupport _ h0
     exact h.elim (fun h ↦ h ⟨ζ, hz, rfl⟩) fun h ↦ h ⟨ζ, hz, rfl⟩
 
-theorem fstCompact_testFunction (φ : 𝓓(bidisc, ℂ)) : FstCompact φ := by
-  obtain ⟨K₀, h₀, _, _, hK₀, _, h⟩ := exists_compact_testFunction φ
-  exact ⟨φ.contDiff.contDiffOn, K₀, h₀, hK₀, fun w hw ζ ↦ h (w, ζ) (Or.inl hw)⟩
-
-theorem sndCompact_testFunction (φ : 𝓓(bidisc, ℂ)) : SndCompact φ := by
-  obtain ⟨_, _, K₁, h₁, _, hK₁, h⟩ := exists_compact_testFunction φ
-  exact ⟨φ.contDiff.contDiffOn, K₁, h₁, hK₁, fun w hw ζ ↦ h (ζ, w) (Or.inr hw)⟩
-
 /-- A test function decays at any rate. -/
 theorem decay_testFunction (a b : ℕ) (φ : 𝓓(bidisc, ℂ)) : Decay a b φ := by
   obtain ⟨M, hM⟩ := φ.continuous.bounded_above_of_compact_support φ.hasCompactSupport
@@ -185,7 +177,7 @@ theorem hasDecay_kerTbar : HasDecay kerTbar 2 := by
 theorem Decay.opFst {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : HasDecay k a) {F : ℂ × ℂ → ℂ}
     (hF : FstCompact F) (h : Decay 0 b F) : Decay a b (opFst k F) := by
   obtain ⟨B, hB⟩ := h
-  obtain ⟨K, hK, hKc, hK0⟩ := hF.exists_compact
+  obtain ⟨K, hK, hKc, hK0⟩ := hF
   obtain ⟨C, hC⟩ := hk.lintegral_le K hK hKc
   refine ⟨C * B, fun ζ hζ ↦ ?_⟩
   have h1 := (rho_pos hζ.1).le
@@ -202,7 +194,7 @@ theorem Decay.opFst {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : HasDecay k a) {F
             rw [← ofReal_norm]
             refine ENNReal.ofReal_le_ofReal ((hB (w, ζ.2) ⟨hw, hζ.2⟩).trans ?_)
             simp
-          · simp [hK0 w hwK]
+          · simp [hK0.eq_zero w hwK _ hζ.2]
       _ ≤ ∫⁻ w in K, ENNReal.ofReal (B * rho ζ.2 ^ b) * ‖k ζ.1 w‖ₑ := by
           rw [lintegral_indicator hKc.measurableSet]
           exact lintegral_mono' (Measure.restrict_mono_measure Measure.restrict_le_self _) le_rfl
@@ -225,39 +217,35 @@ theorem Decay.swap {a b : ℕ} {F : ℂ × ℂ → ℂ} (h : Decay a b F) : Deca
   refine ⟨C, fun ζ hζ ↦ (hC ζ.swap ⟨hζ.2, hζ.1⟩).trans (le_of_eq ?_)⟩
   rw [Prod.fst_swap, Prod.snd_swap, mul_comm (rho ζ.2 ^ a)]
 
-theorem SndCompact.swap {F : ℂ × ℂ → ℂ} (h : SndCompact F) : FstCompact (F ∘ Prod.swap) := by
-  refine ⟨h.contDiffOn.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
-    fun ζ hζ ↦ ⟨hζ.2, hζ.1⟩, ?_⟩
-  obtain ⟨K, hK, hKc, h0⟩ := h.exists_compact
-  exact ⟨K, hK, hKc, fun w hw ζ ↦ h0 w hw ζ⟩
-
 theorem Decay.opSnd {k : ℂ → ℂ → ℂ} {a b : ℕ} (hk : HasDecay k b) {F : ℂ × ℂ → ℂ}
     (hF : SndCompact F) (h : Decay a 0 F) : Decay a b (opSnd k F) :=
-  (Decay.opFst hk hF.swap h.swap).swap
+  (Decay.opFst hk hF h.swap).swap
 
 /-- The operators in the second variable preserve compactness of the support in the first one. -/
 theorem fstCompact_opSnd {k : ℂ → ℂ → ℂ} {F : ℂ × ℂ → ℂ} (hF : FstCompact F)
     (h : ContDiffOn ℝ (⊤ : ℕ∞) (opSnd k F) bidisc) : FstCompact (opSnd k F) := by
-  obtain ⟨K, hK, hKc, h0⟩ := hF.exists_compact
-  exact ⟨h, K, hK, hKc, fun w hw ζ ↦ by simp [opSnd, h0 w hw]⟩
+  obtain ⟨K, hK, hKc, h0⟩ := hF
+  refine ⟨K, hK, hKc, h, fun w hw ζ _ ↦ ?_⟩
+  refine setIntegral_eq_zero_of_forall_eq_zero fun x hx ↦ ?_
+  simp [h0.eq_zero w hw x hx]
 
 theorem fstCompact_opSnd_kerM (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerM φ) :=
-  fstCompact_opSnd (fstCompact_testFunction φ) (sndCompact_testFunction φ).contDiffOn_opSnd_kerM
+  fstCompact_opSnd (FstCompact.of_testFunction φ) (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerM
 
 theorem fstCompact_opSnd_tKer (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd tKer φ) :=
-  fstCompact_opSnd (fstCompact_testFunction φ) (sndCompact_testFunction φ).contDiffOn_opSnd_tKer
+  fstCompact_opSnd (FstCompact.of_testFunction φ) (SndCompact.of_testFunction φ).contDiffOn_opSnd_tKer
 
 theorem fstCompact_opSnd_kerTbar (φ : 𝓓(bidisc, ℂ)) : FstCompact (opSnd kerTbar φ) :=
-  fstCompact_opSnd (fstCompact_testFunction φ)
-    (sndCompact_testFunction φ).contDiffOn_opSnd_kerTbar
+  fstCompact_opSnd (FstCompact.of_testFunction φ)
+    (SndCompact.of_testFunction φ).contDiffOn_opSnd_kerTbar
 
 theorem decay_opFst_testFunction {k : ℂ → ℂ → ℂ} {a : ℕ} (hk : HasDecay k a) (b : ℕ)
     (φ : 𝓓(bidisc, ℂ)) : Decay a b (opFst k φ) :=
-  Decay.opFst hk (fstCompact_testFunction φ) (decay_testFunction 0 b φ)
+  Decay.opFst hk (FstCompact.of_testFunction φ) (decay_testFunction 0 b φ)
 
 theorem decay_opSnd_testFunction {k : ℂ → ℂ → ℂ} {b : ℕ} (hk : HasDecay k b) (a : ℕ)
     (φ : 𝓓(bidisc, ℂ)) : Decay a b (opSnd k φ) :=
-  Decay.opSnd hk (sndCompact_testFunction φ) (decay_testFunction a 0 φ)
+  Decay.opSnd hk (SndCompact.of_testFunction φ) (decay_testFunction a 0 φ)
 
 /-- `∂₀ M₀ φ = O(ρ₀ ρ₁^b)` for every `b`. -/
 theorem decay_dz_opFst_kerM (b : ℕ) (φ : 𝓓(bidisc, ℂ)) : Decay 1 b (dz 0 (opFst kerM φ)) := by
