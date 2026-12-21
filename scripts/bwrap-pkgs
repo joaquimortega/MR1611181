@@ -5,9 +5,13 @@
 # symlink target before bwrap's `--`.
 # Usage: COMPARATOR_BWRAP=$PWD/scripts/bwrap-pkgs lake comparator --config comparator/config.json
 PKGS=$(readlink -f "$PWD/.lake/packages")
+# The symlink may reach the store through another symlink (e.g. ~/.lean-packages); bind that path too.
+LINK=$(readlink "$PWD/.lake/packages" || true)
+binds=(--ro-bind "$PKGS" "$PKGS")
+if [[ -n $LINK && $LINK == /* && $LINK != "$PKGS" ]]; then binds+=(--ro-bind "$PKGS" "$LINK"); fi
 args=(); done=0
 for a in "$@"; do
-  if [[ $done == 0 && $a == "--" ]]; then args+=(--ro-bind "$PKGS" "$PKGS"); done=1; fi
+  if [[ $done == 0 && $a == "--" ]]; then args+=("${binds[@]}"); done=1; fi
   args+=("$a")
 done
 exec /usr/bin/bwrap "${args[@]}"
