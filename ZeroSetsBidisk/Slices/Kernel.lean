@@ -223,8 +223,7 @@ theorem exists_isSliceKernel {μ : Measure (ℂ × ℂ)} (h0 : μ (bidisc : Set 
       lintegral_map hF measurable_swap]
     refine lintegral_congr_ae ?_
     filter_upwards [show ∀ᵐ z ∂μ, z ∈ (bidisc : Set (ℂ × ℂ)) from h0] with z hz
-    have hz' : z ∈ bidisc := hz
-    have hkz : k z.swap = (g z)⁻¹ := indicator_of_mem (s := {x : ℂ × ℂ | x.swap ∈ bidisc}) hz' _
+    have hkz : k z.swap = (g z)⁻¹ := indicator_of_mem (s := {x : ℂ × ℂ | x.swap ∈ bidisc}) hz _
     simp only [Pi.mul_apply, hkz]
     rw [← mul_assoc, ENNReal.mul_inv_cancel (hgpos z hz) (hgt z).ne, one_mul]
   refine ⟨κ, ⟨fun w ↦ ?_, fun w K hKd hKc ↦ ?_, fun K hKd hKc ↦ ?_⟩, hcomp⟩
