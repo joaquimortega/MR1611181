@@ -50,6 +50,28 @@ theorem measurable_tKer : Measurable (Function.uncurry tKer) := by
 theorem measurable_bKer : Measurable (Function.uncurry bKer) := by
   unfold bKer Function.uncurry rho; fun_prop
 
+section comp
+
+variable {X : Type*} [MeasurableSpace X] {f g : X → ℂ}
+
+theorem measurable_mKer_comp (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ mKer (f x) (g x) :=
+  (measurable_mKer.comp (hf.prodMk hg) :)
+
+theorem measurable_hKer_comp (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ hKer (f x) (g x) :=
+  (measurable_hKer.comp (hf.prodMk hg) :)
+
+theorem measurable_tKer_comp (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ tKer (f x) (g x) :=
+  (measurable_tKer.comp (hf.prodMk hg) :)
+
+theorem measurable_bKer_comp (hf : Measurable f) (hg : Measurable g) :
+    Measurable fun x ↦ bKer (f x) (g x) :=
+  (measurable_bKer.comp (hf.prodMk hg) :)
+
+end comp
+
 theorem volume_disc_lt_top : volume disc < ∞ := measure_ball_lt_top
 
 theorem volume_restrict_bidisc : (volume : Measure (ℂ × ℂ)).restrict bidisc =
