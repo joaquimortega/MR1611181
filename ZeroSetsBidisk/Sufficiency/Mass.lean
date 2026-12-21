@@ -5,7 +5,9 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import ZeroSetsBidisk.Stub.D
+public import ZeroSetsBidisk.Potentials
+public import ZeroSetsBidisk.TestOperators
+public import ZeroSetsBidisk.Slices
 
 /-!
 # The mass of the slices
@@ -24,15 +26,6 @@ namespace ZB
 /-! ## Measurability -/
 
 theorem measurableSet_bidisc : MeasurableSet (bidisc : Set (ℂ × ℂ)) := bidisc.isOpen.measurableSet
-
-theorem measurable_mKer : Measurable (Function.uncurry mKer) := by
-  unfold mKer Function.uncurry rho; fun_prop
-
-theorem measurable_hKer : Measurable (Function.uncurry hKer) := by
-  unfold hKer Function.uncurry rho; fun_prop
-
-theorem measurable_tKer : Measurable (Function.uncurry tKer) := by
-  unfold tKer Function.uncurry rho; fun_prop
 
 section comp
 

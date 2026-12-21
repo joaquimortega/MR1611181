@@ -7,8 +7,8 @@ Depends on: M01, M02 (`lintegral_bKer_rpow_le`), M03 (`lintegral_potential_rpow_
 `lintegral_cubePotential_rpow_le`), M04, M05, M06, M07. Provides: `sol`, `exists_lintegral_sol_rpow_le`,
 `coeff_eq_integral_sol`, `sufficiency`, and for M10 `lintegral_sliceMass_lt_top_iff`, `measurable_sliceMass`.
 
-**Status: every proof of the module is written in Lean.** The only `sorry`s are the interface statements of
-M01–M07 in `ZeroSetsBidisk/Stub/D.lean`. See "Integration" for a trial with the real modules A, B, C.
+**Status: proved.** The module uses the real modules M01–M08, without stubs. The proofs below are complete at the level of
+each step; the exact Lean statement of each declaration is in the file named in the heading of its section.
 
 ## 0. Route: verdict and differences
 
@@ -124,33 +124,22 @@ conditions on exponents are closed by `decide`.) The three uses with derivatives
 
 ## 7. NOTEBOOK candidates (paper)
 
-* p. 116, the display after "integrating first in `z₁`": `∫_{ζ₁∈D} θ₁₁(D_{ζ₁},z₂)^{p-1}(1-|ζ₁|²)²θ₁₁(ζ₁,z₂)dm(ζ₁)` lacks the integration in `z₂`.
-* p. 115: `(1-|ζ₂|)^{2p-2}` and `(1-|z₂|)^{2p}` should be `(1-|ζ₂|²)^{2p-2}`, `(1-|z₂|²)^{2p}`; in the last line of (15),
-  `(1-|z₁|²)^{2p-2}` should be `(1-|ζ₁|²)^{2p-2}`; `D²_ζ` should be `D_ζ`.
-* p. 116, last step: `Θⁿ → Θ` with `Θⁿ` smooth on the closed bidisc and controlled norms is only quoted, and a weakly
-  convergent subsequence `u_n → u` needs `p > 1`. Not needed here.
-* p. 111: the Stokes argument is applied to a form with a logarithmic pole at `ζ₂ = z₂` and coefficients unbounded in
-  `z₂`; the paper does not remove a small disc. Not needed here.
-* Gap or simplification: with the weight `1-|ζ|²` in the projections the kernels give all `1 ≤ p < ∞`.
+All were checked on the printed pages, and all are already in `NOTEBOOK.md`; nothing is to be added.
 
-## 8. Requests and integration
+* p. 116, after "integrating first in `z₁`": the integration in `z₂` is missing (N-29).
+* p. 115: `(1-|ζ₂|)`, `(1-|z₂|)` for `(1-|ζ₂|²)`, `(1-|z₂|²)`; `z₁` for `ζ₁` in the last line of (15); `D²_ζ` for `D_ζ` (N-26).
+* p. 116, last step: regularization only quoted, weak limit needs `p > 1` (N-30, N-31). Not needed here (D-07).
+* p. 111: Stokes with a logarithmic pole, without comment (N-21). Not needed here (D-06).
+* The weighted kernels give all `1 ≤ p < ∞` (D-03, D-05).
 
-Used from other modules, with the names of the drafts in `../bp-A`, `../bp-B`, `../bp-C`: exactly the list in `Stub/D.lean`.
-One statement there does not exist elsewhere: `exists_norm_dz_opFst_kerM_le`. It follows in ten lines from B's
-`exists_hasDecay` (field `dz_opFst_kerM`), and must go in `Sufficiency/Decay.lean` at integration.
+## 8. Interfaces
 
-**Trial integration** (21 December, working copies of A, B, C, none of them final): `Stub/D.lean` replaced by the real
-modules. Everything compiled, and `#print axioms` for `sufficiency`, `necessity`, `theorem21`, `theorem24` gave only
-`propext`, `Classical.choice`, `Quot.sound`. It is in `scratch/int` of worktree bp-D (not committed); the edits are
-those of `scratch/int/integ.py`:
+* M02: `lintegral_bKer_rpow_le`, `measurable_bKer_comp`. M03: `lintegral_potential_rpow_le`, `lintegral_cubePotential_rpow_le`.
+* M04: `norm_tKer_le` (3), `abs_hKer_le` (7), `measurable_mKer`, `measurable_hKer`, `measurable_tKer`.
+* M05: (O1), (O3), (O4), and `exists_opFst_kerM_bounds`, whose second component gives `exists_norm_dz_opFst_kerM_le`.
+* M06: `exists_density`, `IsDensity.integral_dz_eq`, `.integral_dzbar_eq`. M07: `IsSlicing.lintegral_left`, `.lintegral_right`.
 
-1. `Kernels.lean` imports `Operators` and loses its copies of `mem_disc`, `isOpen_disc`, `rho_pos`, `rho_le_one`,
-   `rho_le_two_mul`, `measurable_rho`, `measurable_bKer` (also in A).
-2. `Potentials.lean` imports `Kernels` in place of `Stub.A`.
-3. `Sufficiency/Mass.lean` imports `Potentials`, `TestOperators.Decay`, `Slices` in place of `Stub.D` and loses
-   `measurable_mKer`, `measurable_hKer`, `measurable_tKer` (also in B).
-4. `Sufficiency/Decay.lean` receives `exists_norm_dz_opFst_kerM_le`.
-5. `MainTheorem.lean` imports `Necessity`.
+The differences between the interface first assumed and the real modules were of notation only. No open requests.
 
 ## 9. Implementation notes
 

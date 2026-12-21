@@ -6,6 +6,7 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import ZeroSetsBidisk.Sufficiency
+public import ZeroSetsBidisk.Necessity
 
 /-!
 # The main theorem
