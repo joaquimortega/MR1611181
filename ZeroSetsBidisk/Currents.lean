@@ -49,7 +49,7 @@ theorem exists_cutoffTest {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bi
       (by simpa using hηd n ζ hζ)
   refine ⟨φ, C, fun l z hz ↦ ?_, fun n l z hz ↦ ?_⟩
   · filter_upwards [hηe z.1 hz.1, hηe z.2 hz.2] with n h1 h2
-    refine dz_congr ?_
+    refine dz_congr_nhds ?_
     filter_upwards [continuous_fst.continuousAt.eventually h1,
       continuous_snd.continuousAt.eventually h2] with w h1 h2
     simp only [hφ, h1, h2, one_mul]
@@ -108,8 +108,8 @@ theorem tendsto_coeff_testDz (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} {j
 /-- **Extended closedness**, `∂Θ = 0`: for `G` smooth on the bidisc,
 `∫ ∂_l G H_jk dσ = ∫ ∂_j G H_lk dσ` whenever the integrals converge, together with those of
 `G / ρ(z_l)` and `G / ρ(z_j)`. -/
-theorem integral_dz_eq (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
-    {j k l : Fin 2} (h1 : Integrable (fun z ↦ dz l G z * H j k z) σ)
+theorem integral_dz_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
+    (h1 : Integrable (fun z ↦ dz l G z * H j k z) σ)
     (h2 : Integrable (fun z ↦ G z / rho (coord l z) * H j k z) σ)
     (h3 : Integrable (fun z ↦ dz j G z * H l k z) σ)
     (h4 : Integrable (fun z ↦ G z / rho (coord j z) * H l k z) σ) :
@@ -122,21 +122,21 @@ theorem integral_dz_eq (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} (hG : Co
 /-- **Extended closedness**, `∂̄Θ = 0`: for `G` smooth on the bidisc,
 `∫ ∂̄_l G H_jk dσ = ∫ ∂̄_k G H_jl dσ` whenever the integrals converge, together with those of
 `G / ρ(z_l)` and `G / ρ(z_k)`. -/
-theorem integral_dzbar_eq (h : IsDensity Θ σ H) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
-    {j k l : Fin 2} (h1 : Integrable (fun z ↦ dzbar l G z * H j k z) σ)
+theorem integral_dzbar_eq (h : IsDensity Θ σ H) (j k l : Fin 2) {G : ℂ × ℂ → ℂ} (hG : ContDiffOn ℝ ∞ G bidisc)
+    (h1 : Integrable (fun z ↦ dzbar l G z * H j k z) σ)
     (h2 : Integrable (fun z ↦ G z / rho (coord l z) * H j k z) σ)
     (h3 : Integrable (fun z ↦ dzbar k G z * H j l z) σ)
     (h4 : Integrable (fun z ↦ G z / rho (coord k z) * H j l z) σ) :
     ∫ z, dzbar l G z * H j k z ∂σ = ∫ z, dzbar k G z * H j l z ∂σ := by
   have hc : ∀ {F : ℂ × ℂ → ℂ}, Integrable F σ → Integrable (fun z ↦ conj (F z)) σ :=
     fun hF ↦ Complex.conjCLE.toContinuousLinearMap.integrable_comp hF
-  have h0 := h.integral_dz_eq (G := fun z ↦ conj (G z)) (j := k) (k := j) (l := l)
+  have h0 := h.integral_dz_eq k j l (G := fun z ↦ conj (G z))
     (Complex.conjCLE.contDiff.comp_contDiffOn hG)
-    (by simpa [dz_conj, h.conj_symm] using hc h1) (by simpa [h.conj_symm] using hc h2)
-    (by simpa [dz_conj, h.conj_symm] using hc h3) (by simpa [h.conj_symm] using hc h4)
+    (by simpa [dz_conj_comp, h.conj_symm] using hc h1) (by simpa [h.conj_symm] using hc h2)
+    (by simpa [dz_conj_comp, h.conj_symm] using hc h3) (by simpa [h.conj_symm] using hc h4)
   have h5 := congrArg conj h0
   rw [← integral_conj, ← integral_conj] at h5
-  simpa [dz_conj, h.conj_symm] using h5
+  simpa [dz_conj_comp, h.conj_symm] using h5
 
 end IsDensity
 
@@ -174,7 +174,7 @@ theorem swapTest_testDzbar (φ : 𝓓(bidisc, ℂ)) (l : Fin 2) :
 theorem ClosedPositiveCurrent.swap_coeff (Θ : ClosedPositiveCurrent) (j k : Fin 2)
     (φ : 𝓓(bidisc, ℂ)) : Θ.swap.coeff j k φ = Θ.coeff (1 - j) (1 - k) (swapTest φ) := rfl
 
-theorem swap_mem_bidisc {z : ℂ × ℂ} : z.swap ∈ bidisc ↔ z ∈ bidisc := and_comm
+theorem swap_mem_bidisc_iff {z : ℂ × ℂ} : z.swap ∈ bidisc ↔ z ∈ bidisc := and_comm
 
 theorem IsDensity.swap {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
     {H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ} (h : IsDensity Θ σ H) :
@@ -183,10 +183,10 @@ theorem IsDensity.swap {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
     rw [Measure.map_apply measurable_swap bidisc.isOpen.measurableSet.compl]
     convert h.measure_compl using 2
     ext z
-    exact not_congr swap_mem_bidisc
+    exact not_congr swap_mem_bidisc_iff
   lt_top K hK hKc := by
     rw [Measure.map_apply measurable_swap hKc.measurableSet]
-    refine h.lt_top _ (fun z hz ↦ swap_mem_bidisc.1 (hK hz)) ?_
+    refine h.lt_top _ (fun z hz ↦ swap_mem_bidisc_iff.1 (hK hz)) ?_
     exact (Homeomorph.prodComm ℂ ℂ).isCompact_preimage.2 hKc
   measurable j k := (h.measurable _ _).comp measurable_swap
   conj_symm j k z := h.conj_symm _ _ _

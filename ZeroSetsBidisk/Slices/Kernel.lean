@@ -6,12 +6,10 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import ZeroSetsBidisk.Currents
-public import TauCeti.MeasureTheory.Measure.FiniteOnPartitionCode
 
 /-!
 # Slice kernels: measure theory
 
-* `ZB.IsSliceKernel.isSFiniteKernel`: slice kernels are s-finite.
 * `ZB.exists_isSliceKernel`: disintegration of a measure, locally finite on the bidisc, whose
   second marginal is absolutely continuous, by a kernel that is locally finite at every point.
 * `ZB.IsSliceKernel.ae_eq_of_compProd_eq`: uniqueness of the disintegration.
@@ -65,32 +63,6 @@ theorem exists_subset_discK_prod {K : Set (ℂ × ℂ)} (hK : IsCompact K)
     (by rintro _ ⟨z, hz, rfl⟩; exact (hKd hz).2)
   exact ⟨max m n, fun z hz ↦ ⟨discK_mono (le_max_left _ _) (hm ⟨z, hz, rfl⟩),
     discK_mono (le_max_right _ _) (hn ⟨z, hz, rfl⟩)⟩⟩
-
-/-- Slice kernels are s-finite. -/
-theorem IsSliceKernel.isSFiniteKernel {κ : Kernel ℂ ℂ} (h : IsSliceKernel κ) :
-    IsSFiniteKernel κ := by
-  let C : ℕ → Set ℂ := disjointed fun n ↦ discK n ∪ discᶜ
-  have hC : ∀ n, MeasurableSet (C n) := MeasurableSet.disjointed fun n ↦
-    (measurableSet_discK n).union measurableSet_disc.compl
-  have hcover : ⋃ n, C n = univ := by
-    rw [iUnion_disjointed]
-    refine eq_univ_of_forall fun ζ ↦ ?_
-    by_cases hζ : ζ ∈ disc
-    · obtain ⟨n, hn⟩ := mem_discK_of_mem_disc hζ
-      exact mem_iUnion.2 ⟨n, Or.inl hn⟩
-    · exact mem_iUnion.2 ⟨0, Or.inr hζ⟩
-  obtain ⟨Y, _, _, _, enc, D, _, henc, hD⟩ :=
-    TauCeti.MeasureTheory.exists_standardBorelSpace_code hC (disjoint_disjointed _) hcover
-  have : κ = D.comap (fun w ↦ enc (κ w)) (henc.comp κ.measurable) := by
-    ext1 w
-    rw [Kernel.comap_apply, hD]
-    intro n
-    refine ((measure_mono (disjointed_subset _ n)).trans_lt
-      ((measure_union_le _ _).trans_lt ?_)).ne
-    rw [h.measure_compl, add_zero]
-    exact h.lt_top w _ (discK_subset n) (isCompact_discK n)
-  rw [this]
-  infer_instance
 
 section Uniqueness
 

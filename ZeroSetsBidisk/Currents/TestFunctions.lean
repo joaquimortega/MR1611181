@@ -5,7 +5,7 @@ Authors: Joaquim Ortega-Cerdà
 -/
 module
 
-public import ZeroSetsBidisk.KernelDefs
+public import ZeroSetsBidisk.Disc
 public import ZeroSetsBidisk.Currents.PositiveFunctional
 public import TauCeti.Analysis.Complex.Wirtinger.Basic
 
@@ -30,48 +30,34 @@ namespace ZB
 /-- The unit disc as an open set. -/
 @[expose] def discOpens : Opens ℂ := ⟨disc, isOpen_ball⟩
 
-theorem mem_disc {ζ : ℂ} : ζ ∈ disc ↔ ‖ζ‖ < 1 := by simp [disc]
-
-theorem measurableSet_disc : MeasurableSet disc := isOpen_ball.measurableSet
-
-theorem rho_pos {ζ : ℂ} (h : ζ ∈ disc) : 0 < rho ζ := by
-  have := mem_disc.1 h
-  have := norm_nonneg ζ
-  unfold rho
-  nlinarith
-
 theorem mem_disc_of_rho_pos {ζ : ℂ} (h : 0 < rho ζ) : ζ ∈ disc := by
   unfold rho at h
   rw [mem_disc]
   nlinarith [norm_nonneg ζ]
 
-theorem mem_bidisc {z : ℂ × ℂ} : z ∈ bidisc ↔ z.1 ∈ disc ∧ z.2 ∈ disc := Iff.rfl
+theorem mem_bidisc_iff {z : ℂ × ℂ} : z ∈ bidisc ↔ z.1 ∈ disc ∧ z.2 ∈ disc := Iff.rfl
 
 /-- The coordinate `z_l`. -/
 @[expose] def coord (l : Fin 2) (z : ℂ × ℂ) : ℂ := if l = 0 then z.1 else z.2
 
 theorem coord_mem_disc {z : ℂ × ℂ} (hz : z ∈ bidisc) (l : Fin 2) : coord l z ∈ disc := by
   fin_cases l
-  · exact (mem_bidisc.1 hz).1
-  · exact (mem_bidisc.1 hz).2
+  · exact (mem_bidisc_iff.1 hz).1
+  · exact (mem_bidisc_iff.1 hz).2
 
 /-! ### Wirtinger derivatives -/
 
-theorem dz_eq (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) :
+theorem dz_eq_wirtingerDeriv (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) :
     dz j φ z = wirtingerDeriv φ z (dir j) := by
   rw [TauCeti.wirtingerDeriv_apply, dz, smul_eq_mul, smul_eq_mul]
   ring
 
-theorem dzbar_eq (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) :
+theorem dzbar_eq_conjWirtingerDeriv (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) :
     dzbar j φ z = conjWirtingerDeriv φ z (dir j) := by
   rw [TauCeti.conjWirtingerDeriv_apply, dzbar, smul_eq_mul, smul_eq_mul]
   ring
 
-theorem dzbar_congr {j : Fin 2} {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (h : φ =ᶠ[𝓝 z] ψ) :
-    dzbar j φ z = dzbar j ψ z := by
-  rw [dzbar, dzbar, h.fderiv_eq]
-
-theorem dz_congr {j : Fin 2} {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (h : φ =ᶠ[𝓝 z] ψ) :
+theorem dz_congr_nhds {j : Fin 2} {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (h : φ =ᶠ[𝓝 z] ψ) :
     dz j φ z = dz j ψ z := by
   rw [dz, dz, h.fderiv_eq]
 
@@ -85,18 +71,18 @@ theorem dz_mul {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (hφ : Differentiab
   ring
 
 /-- `∂̄ φ̄` is the conjugate of `∂φ`. -/
-theorem dzbar_conj (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
+theorem dzbar_conj_comp (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
     dzbar j (fun w ↦ conj (φ w)) z = conj (dz j φ z) := by
-  rw [dz_eq, dzbar_eq, TauCeti.conjWirtingerDeriv_conj_comp_apply]
+  rw [dz_eq_wirtingerDeriv, dzbar_eq_conjWirtingerDeriv, TauCeti.conjWirtingerDeriv_conj_comp_apply]
 
 /-- `∂ φ̄` is the conjugate of `∂̄φ`. -/
-theorem dz_conj (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
+theorem dz_conj_comp (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
     dz j (fun w ↦ conj (φ w)) z = conj (dzbar j φ z) := by
-  rw [dz_eq, dzbar_eq, TauCeti.wirtingerDeriv_conj_comp_apply]
+  rw [dz_eq_wirtingerDeriv, dzbar_eq_conjWirtingerDeriv, TauCeti.wirtingerDeriv_conj_comp_apply]
 
 theorem norm_dz_le (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) : ‖dz j φ z‖ ≤ ‖fderiv ℝ φ z‖ := by
   have h : ‖dir j‖ = 1 := by fin_cases j <;> simp [dir]
-  rw [dz_eq]
+  rw [dz_eq_wirtingerDeriv]
   simpa [h] using TauCeti.norm_wirtingerDeriv_apply_le (g := φ) (x := z) (dir j)
 
 section Product
@@ -135,16 +121,16 @@ theorem dzbar_one_fst_mul_snd (hf : DifferentiableAt ℝ f z.1) (hg : Differenti
 end Product
 
 @[simp]
-theorem testDz_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : testDz j φ z = dz j φ z := rfl
+theorem testDz_eval (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : testDz j φ z = dz j φ z := rfl
 
 @[simp]
-theorem testDzbar_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
+theorem testDzbar_eval (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
     testDzbar j φ z = dzbar j φ z := rfl
 
 /-! ### Products of test functions -/
 
 /-- The test function `χ(z₁) ψ(z₂)`. -/
-@[expose] def tensorTest (χ ψ : 𝓓(discOpens, ℂ)) : 𝓓(bidisc, ℂ) where
+@[expose] def prodTest (χ ψ : 𝓓(discOpens, ℂ)) : 𝓓(bidisc, ℂ) where
   toFun z := χ z.1 * ψ z.2
   contDiff' := (χ.contDiff.comp contDiff_fst).mul (ψ.contDiff.comp contDiff_snd)
   hasCompactSupport' := HasCompactSupport.intro
@@ -159,8 +145,8 @@ theorem testDzbar_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
     exact ⟨subset_tsupport _ (left_ne_zero_of_mul hz), subset_tsupport _ (right_ne_zero_of_mul hz)⟩
 
 @[simp]
-theorem tensorTest_apply (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
-    tensorTest χ ψ z = χ z.1 * ψ z.2 := (rfl)
+theorem prodTest_apply (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
+    prodTest χ ψ z = χ z.1 * ψ z.2 := (rfl)
 
 /-! ### The exchange of the variables -/
 
@@ -182,7 +168,7 @@ theorem tensorTest_apply (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
 @[simp]
 theorem swapTest_apply (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : swapTest φ z = φ z.swap := (rfl)
 
-theorem fderiv_comp_swap (φ : ℂ × ℂ → ℂ) (z v : ℂ × ℂ) :
+theorem fderiv_comp_swap_apply (φ : ℂ × ℂ → ℂ) (z v : ℂ × ℂ) :
     fderiv ℝ (fun w ↦ φ w.swap) z v = fderiv ℝ φ z.swap v.swap := by
   have h := (ContinuousLinearEquiv.prodComm ℝ ℂ ℂ).comp_right_fderiv (f := φ) (x := z)
   exact DFunLike.congr_fun h v
@@ -194,11 +180,11 @@ theorem dir_swap (j : Fin 2) : (dir j).swap = dir (1 - j) := by
 
 theorem dz_comp_swap (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
     dz j (fun w ↦ φ w.swap) z = dz (1 - j) φ z.swap := by
-  rw [dz, dz, fderiv_comp_swap, fderiv_comp_swap, swap_smul', dir_swap]
+  rw [dz, dz, fderiv_comp_swap_apply, fderiv_comp_swap_apply, swap_smul', dir_swap]
 
 theorem dzbar_comp_swap (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) (j : Fin 2) :
     dzbar j (fun w ↦ φ w.swap) z = dzbar (1 - j) φ z.swap := by
-  rw [dzbar, dzbar, fderiv_comp_swap, fderiv_comp_swap, swap_smul', dir_swap]
+  rw [dzbar, dzbar, fderiv_comp_swap_apply, fderiv_comp_swap_apply, swap_smul', dir_swap]
 
 /-! ### Cutoffs -/
 
@@ -230,7 +216,7 @@ theorem hasFDerivAt_rho (ζ : ℂ) : HasFDerivAt rho (-((2 : ℝ) • innerSL �
   rw [show (2 : ℝ) • innerSL ℝ ζ = (2 : ℕ) • innerSL ℝ ζ by simp [two_smul]]
   exact h
 
-theorem contDiff_rho : ContDiff ℝ ∞ rho := contDiff_const.sub (contDiff_norm_sq ℝ)
+theorem contDiff_rho_real : ContDiff ℝ ∞ rho := contDiff_const.sub (contDiff_norm_sq ℝ)
 
 /-- Cutoffs `η_n → 1` of the disc whose derivatives are `O(1 / ρ)`, uniformly in `n`. -/
 theorem exists_cutoff : ∃ (η : ℕ → ℂ → ℂ) (C : ℝ), (∀ n, ContDiff ℝ ∞ (η n)) ∧
@@ -239,12 +225,12 @@ theorem exists_cutoff : ∃ (η : ℕ → ℂ → ℂ) (C : ℝ), (∀ n, ContDi
     ∀ n, ∀ ζ ∈ disc, ‖fderiv ℝ (η n) ζ‖ ≤ C / rho ζ := by
   obtain ⟨M, hM0, hM, hM1⟩ := exists_deriv_smoothTransition_le
   let a : ℕ → ℂ → ℝ := fun n ζ ↦ n * rho ζ - 1
-  have ha : ∀ n, ContDiff ℝ ∞ (a n) := fun n ↦ (contDiff_const.mul contDiff_rho).sub contDiff_const
+  have ha : ∀ n, ContDiff ℝ ∞ (a n) := fun n ↦ (contDiff_const.mul contDiff_rho_real).sub contDiff_const
   refine ⟨fun n ζ ↦ (Real.smoothTransition (a n ζ) : ℂ), 4 * M, fun n ↦ ?_, fun n ↦ ?_,
     fun n ζ ↦ ?_, fun ζ hζ ↦ ?_, fun n ζ hζ ↦ ?_⟩
   · exact Complex.ofRealCLM.contDiff.comp (Real.smoothTransition.contDiff.comp (ha n))
   · have hcl : IsClosed {ζ : ℂ | 1 ≤ n * rho ζ} :=
-      isClosed_le continuous_const (continuous_const.mul contDiff_rho.continuous)
+      isClosed_le continuous_const (continuous_const.mul contDiff_rho_real.continuous)
     have hsub : {ζ : ℂ | 1 ≤ n * rho ζ} ⊆ disc := fun ζ (hζ : 1 ≤ n * rho ζ) ↦
       mem_disc_of_rho_pos (pos_of_mul_pos_right (one_pos.trans_le hζ) n.cast_nonneg)
     refine ⟨_, hsub, (isCompact_closedBall (0 : ℂ) 1).of_isClosed_subset hcl
@@ -262,7 +248,7 @@ theorem exists_cutoff : ∃ (η : ℕ → ℂ → ℂ) (C : ℝ), (∀ n, ContDi
       rw [div_lt_iff₀ (rho_pos hζ)] at hN
       exact hN.trans_le (mul_le_mul_of_nonneg_right (by exact_mod_cast hn) (rho_pos hζ).le)
     filter_upwards [(isOpen_lt continuous_const
-      (continuous_const.mul contDiff_rho.continuous)).mem_nhds h] with w hw
+      (continuous_const.mul contDiff_rho_real.continuous)).mem_nhds h] with w hw
     have hw' : 2 < n * rho w := hw
     rw [Real.smoothTransition.one_of_one_le, Complex.ofReal_one]
     simp only [a]

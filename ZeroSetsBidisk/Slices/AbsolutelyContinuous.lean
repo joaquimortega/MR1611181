@@ -91,19 +91,19 @@ theorem IsDensity.integral_mul_eq_cauchyTransform (h : IsDensity Θ σ H)
     by_cases hw : g w = 0
     · rw [hw, mul_zero]
     · rw [hg w hw, one_mul]
-  have h1 := Θ.closed_dzbar 0 0 1 (tensorTest χ₁ ψ)
+  have h1 := Θ.closed_dzbar 0 0 1 (prodTest χ₁ ψ)
   rw [h.coeff_eq, h.coeff_eq] at h1
-  have e1 : ∀ z, testDzbar 1 (tensorTest χ₁ ψ) z =
+  have e1 : ∀ z, testDzbar 1 (prodTest χ₁ ψ) z =
       χ₁ z.1 * g z.2 + χ₁ z.1 * (conjWirtingerDeriv χ₂ z.2 1 * cauchyTransform g z.2) := fun z ↦ by
     refine (dzbar_one_fst_mul_snd (hd χ₁ _) (hd ψ _)).trans ?_
     rw [hψ', mul_add]
-  have e2 : ∀ z, testDzbar 0 (tensorTest χ₁ ψ) z =
+  have e2 : ∀ z, testDzbar 0 (prodTest χ₁ ψ) z =
       conjWirtingerDeriv χ₁ z.1 1 * (χ₂ z.2 * cauchyTransform g z.2) := fun z ↦ by
     refine (dzbar_zero_fst_mul_snd (hd χ₁ _) (hd ψ _)).trans ?_
     rw [hψ]
-  have i1 := h.integrable_testFunction (testDzbar 1 (tensorTest χ₁ ψ)) 0 0
-  have i2 := h.integrable_testFunction (tensorTest χ₁ g) 0 0
-  simp only [e1, tensorTest_apply, add_mul] at i1 i2
+  have i1 := h.integrable_testFunction (testDzbar 1 (prodTest χ₁ ψ)) 0 0
+  have i2 := h.integrable_testFunction (prodTest χ₁ g) 0 0
+  simp only [e1, prodTest_apply, add_mul] at i1 i2
   have i3 := i1.sub i2
   simp only [Pi.sub_def, add_sub_cancel_left] at i3
   simp only [e1, e2, add_mul] at h1
@@ -117,8 +117,8 @@ theorem IsDensity.exists_integral_le (h : IsDensity Θ σ H) (χ₁ χ₂ : 𝓓
       ‖∫ z, χ₁ z.1 * g z.2 * H 0 0 z ∂σ‖ ≤ A * M := by
   have hd : ∀ (f : 𝓓(discOpens, ℂ)) ζ, DifferentiableAt ℝ f ζ := fun f ζ ↦
     f.contDiff.contDiffAt.differentiableAt (by simp)
-  let T₀ := testDzbar 0 (tensorTest χ₁ χ₂)
-  let T₁ := testDzbar 1 (tensorTest χ₁ χ₂)
+  let T₀ := testDzbar 0 (prodTest χ₁ χ₂)
+  let T₁ := testDzbar 1 (prodTest χ₁ χ₂)
   have e0 : ∀ z, T₀ z = conjWirtingerDeriv χ₁ z.1 1 * χ₂ z.2 := fun z ↦
     dzbar_zero_fst_mul_snd (hd χ₁ _) (hd χ₂ _)
   have e1 : ∀ z, T₁ z = χ₁ z.1 * conjWirtingerDeriv χ₂ z.2 1 := fun z ↦
@@ -153,14 +153,14 @@ theorem IsDensity.measure_prod_le (h : IsDensity Θ σ H) {K N : Set ℂ} (hK : 
     (hχK : ∀ z ∈ K, χ₁ z = 1) (hgN : ∀ z ∈ N, g z = 1) :
     h.diagMeasure 0 (K ×ˢ N) ≤
       ENNReal.ofReal ‖∫ z, ofRealTest χ₁ z.1 * ofRealTest g z.2 * H 0 0 z ∂σ‖ := by
-  have hi := h.integrable_testFunction (tensorTest (ofRealTest χ₁) (ofRealTest g)) 0 0
+  have hi := h.integrable_testFunction (prodTest (ofRealTest χ₁) (ofRealTest g)) 0 0
   have e : ∀ z, ofRealTest χ₁ z.1 * ofRealTest g z.2 * H 0 0 z =
       ((χ₁ z.1 * g z.2 * ‖H 0 0 z‖ : ℝ) : ℂ) := fun z ↦ by
     conv_lhs => rw [h.diag_eq]
     simp
   have h0 : ∀ z : ℂ × ℂ, 0 ≤ χ₁ z.1 * g z.2 * ‖H 0 0 z‖ := fun z ↦
     mul_nonneg (mul_nonneg (hχ _) (hg _)) (norm_nonneg _)
-  simp only [tensorTest_apply, e] at hi
+  simp only [prodTest_apply, e] at hi
   have hi' : Integrable (fun z : ℂ × ℂ ↦ χ₁ z.1 * g z.2 * ‖H 0 0 z‖) σ := by
     simpa using hi.re
   simp only [e]
