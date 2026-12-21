@@ -8,8 +8,8 @@ Theorem 2.1 for **arbitrary closed positive (1,1)-currents** on D² and **all 1 
 proves 1 < p and cites Charpentier/Andersson for p = 1), with norm estimates; Prop 2.2; Cor 2.3;
 Theorem 2.4; Lemmas 2.6, 2.7, 2.8; the kernel inequality of p. 109. Not formalized: Theorem 2.5
 (Andersson's formula, replaced by a weighted one), the remark on Dⁿ, n > 2 (unproved in the paper).
-Statement-level definitions: `Defs.lean` (frozen). Pinned main statements: `Statements.lean`
-(frozen; each moves verbatim to its module file). Namespace `ZB`.
+Statement-level definitions: `Defs.lean` (frozen). Main statements: listed in `../README.md`
+(frozen before the proofs were written; see `scripts/check_statements.py`). Namespace `ZB`.
 
 ## 2. Route (0-based indices: coordinate z₁ ↔ 0, z₂ ↔ 1; ρ = 1-|ζ|², a = ζ̄z, all measures Lebesgue)
 

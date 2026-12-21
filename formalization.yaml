@@ -72,7 +72,7 @@ classification:
 status:
   scope: >-
     All numbered results of the paper except Theorem 2.5 (Andersson's formula, replaced by a weighted analogue). The Remark
-    on Dⁿ, n > 2, is not formalized. LINES lines in FILES files; no sorry, no added axiom, no native_decide; warning-free
+    on Dⁿ, n > 2, is not formalized. About 11100 lines in 40 files; no sorry, no added axiom, no native_decide; warning-free
     build with the Mathlib standard linter set.
   sorry_count: 0
   sorry_in_definitions: 0
@@ -175,7 +175,7 @@ automation:
         statements, the analysis and the notebook; Sonnet agents did the quality pass and the corrected TeX. Every agent
         worked in its own git worktree with memory-capped builds. Main statements were frozen by script.
       cost:
-        wall_time: "WALL"
+        wall_time: "about an hour and a half elapsed, from the first commit (2026-12-21) to the final checks (2026-12-22)"
         hardware: "API-only models; local workstation (16 cores, 31 GB RAM) for Lean builds"
       prompting_notes: >-
         The user asked for a blueprint by modules with detailed proofs, independent reviews, cheap implementers, a notebook
