@@ -50,37 +50,6 @@ variable {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)} {H : Fin 2 →
 
 /-! ## Measurability -/
 
-theorem IsDensity.sFinite (h : IsDensity Θ σ H) : SFinite σ := by
-  let K : ℕ → Set (ℂ × ℂ) := fun n ↦
-    closedBall 0 (1 - 1 / ((n : ℝ) + 1)) ×ˢ closedBall 0 (1 - 1 / ((n : ℝ) + 1))
-  have hK : ∀ n, MeasurableSet (K n) := fun n ↦
-    isClosed_closedBall.measurableSet.prod isClosed_closedBall.measurableSet
-  have hKd : ∀ n, K n ⊆ bidisc := fun n ↦ by
-    have h1 : closedBall (0 : ℂ) (1 - 1 / ((n : ℝ) + 1)) ⊆ disc := closedBall_subset_ball (by
-      have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-      linarith)
-    exact prod_mono h1 h1
-  have hU : ⋃ n, disjointed K n = bidisc := by
-    rw [iUnion_disjointed]
-    refine Subset.antisymm (iUnion_subset hKd) fun z hz ↦ ?_
-    have hz' : 0 < 1 - ‖z‖ := by
-      have h1 : ‖z.1‖ < 1 := by simpa [disc] using hz.1
-      have h2 : ‖z.2‖ < 1 := by simpa [disc] using hz.2
-      have := max_lt h1 h2
-      rw [Prod.norm_def]; linarith
-    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hz'
-    refine mem_iUnion.2 ⟨n, ?_, ?_⟩ <;> simp only [mem_closedBall, dist_zero_right]
-    · have := norm_fst_le z; linarith
-    · have := norm_snd_le z; linarith
-  have hsum : σ = Measure.sum fun n ↦ σ.restrict (disjointed K n) := by
-    rw [← Measure.restrict_iUnion (disjoint_disjointed K) (fun n ↦ MeasurableSet.disjointed hK n),
-      hU, Measure.restrict_eq_self_of_ae_mem (show ∀ᵐ z ∂σ, z ∈ bidisc from h.measure_compl)]
-  have : ∀ n, IsFiniteMeasure (σ.restrict (disjointed K n)) := fun n ↦ ⟨by
-    rw [Measure.restrict_apply_univ]
-    exact (measure_mono (disjointed_subset K n)).trans_lt
-      (h.lt_top (K n) (hKd n) ((isCompact_closedBall 0 _).prod (isCompact_closedBall 0 _)))⟩
-  rw [hsum]; infer_instance
-
 theorem stronglyMeasurable_solA [IsSFiniteKernel κ₁] : StronglyMeasurable (solA κ₁) := by
   have h : StronglyMeasurable fun q : (ℂ × ℂ) × ℂ ↦ mKer q.2 q.1.1 :=
     (measurable_mKer.comp
@@ -98,7 +67,7 @@ theorem stronglyMeasurable_solB [IsSFiniteKernel κ₂] : StronglyMeasurable (so
   exact h2.integral_prod_right'
 
 theorem stronglyMeasurable_solC (h : IsDensity Θ σ H) : StronglyMeasurable (solC σ H) := by
-  have := h.sFinite
+  have := h.sigmaFinite
   have h1 : Measurable fun q : (ℂ × ℂ) × (ℂ × ℂ) ↦
       tKer q.2.1 q.1.1 * conj (tKer q.2.2 q.1.2) * H 0 1 q.2 :=
     ((measurable_tKer_comp (by fun_prop) (by fun_prop)).mul
@@ -215,11 +184,7 @@ theorem exists_enorm_solB_le : ∃ C : ℝ≥0, ∀ (κ₂ : Kernel ℂ ℂ), �
 /-- Positivity: `2 ρ₀ ρ₁ |H₀₁| ≤ ρ₀² H₀₀ + ρ₁² H₁₁`. -/
 theorem IsDensity.two_mul_norm_le (h : IsDensity Θ σ H) (a b : ℝ) (ζ : ℂ × ℂ) :
     2 * (a * b * ‖H 0 1 ζ‖) ≤ a ^ 2 * ‖H 0 0 ζ‖ + b ^ 2 * ‖H 1 1 ζ‖ := by
-  have h1 := h.nonneg_diag 1 ζ
-  have h0' := Complex.re_le_norm (H 0 0 ζ)
-  have h1' := Complex.re_le_norm (H 1 1 ζ)
-  have h2 : ‖H 0 1 ζ‖ ^ 2 ≤ ‖H 0 0 ζ‖ * ‖H 1 1 ζ‖ :=
-    (h.norm_sq_le ζ).trans (mul_le_mul h0' h1' h1 (norm_nonneg _))
+  have h2 := h.norm_sq_le ζ
   refine le_of_sq_le_sq ?_ (by positivity) 
   nlinarith [sq_nonneg (a ^ 2 * ‖H 0 0 ζ‖ - b ^ 2 * ‖H 1 1 ζ‖),
     mul_le_mul_of_nonneg_left h2 (sq_nonneg (a * b))]
@@ -282,7 +247,7 @@ theorem exists_enorm_solC_le : ∃ C : ℝ≥0, ∀ {Θ : ClosedPositiveCurrent}
     _ ≤ ∫⁻ ζ, C * (bKer ζ.2 z.2 * cubeKer ζ.1 z.1 * ‖H 0 0 ζ‖ₑ +
           bKer ζ.1 z.1 * cubeKer ζ.2 z.2 * ‖H 1 1 ζ‖ₑ) ∂σ := by
         refine lintegral_mono_ae ?_
-        filter_upwards [show ∀ᵐ ζ ∂σ, ζ ∈ bidisc from h.measure_compl] with ζ hζ
+        filter_upwards [h.ae_mem] with ζ hζ
           using hC h z hz ζ hζ
     _ = C * (∫⁻ ζ, bKer ζ.2 z.2 * cubeKer ζ.1 z.1 * ‖H 0 0 ζ‖ₑ ∂σ +
           ∫⁻ ζ, bKer ζ.1 z.1 * cubeKer ζ.2 z.2 * ‖H 1 1 ζ‖ₑ ∂σ) := by
@@ -321,9 +286,9 @@ theorem lintegral_kernel_pdisc_rpow_le_sliceMass (h₁ : IsSliceKernel κ₁) (h
   have := h₁.isSFiniteKernel
   have := h₂.isSFiniteKernel
   have hm₁ : Measurable fun z : ℂ × ℂ ↦ κ₁ z.2 (pdisc ε z.1) ^ p :=
-    ((measurable_kernel_pdisc κ₁ ε).comp measurable_swap).pow_const p
+    ((measurable_kernel_pdisc' κ₁ ε).comp measurable_swap).pow_const p
   have hm₂ : Measurable fun z : ℂ × ℂ ↦ κ₂ z.1 (pdisc ε z.2) ^ p :=
-    (measurable_kernel_pdisc κ₂ ε).pow_const p
+    (measurable_kernel_pdisc' κ₂ ε).pow_const p
   rw [← lintegral_bidisc_symm hm₁, ← lintegral_bidisc hm₂]
   exact ⟨lintegral_mono fun z ↦ ENNReal.rpow_le_rpow le_self_add (by linarith),
     lintegral_mono fun z ↦ ENNReal.rpow_le_rpow le_add_self (by linarith)⟩
@@ -425,8 +390,8 @@ theorem exists_lintegral_sol_rpow_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 :
     intro z hz
     have h3 : ‖2 * (solC σ H z).re‖ₑ ≤ 2 * c * majC κ₁ κ₂ z := by
       rw [eNorm_mul, mul_assoc]
-      refine mul_le_mul' (le_of_eq
-        (by simp [Real.eNorm_eq_ofReal_abs])) (le_trans ?_ (hc h hκ z hz))
+      refine mul_le_mul' (le_of_eq (by simp [Real.eNorm_eq_ofReal_abs]))
+        (le_trans ?_ (hc h hκ z hz))
       rw [← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal (Complex.abs_re_le_norm _)
     calc ‖sol κ₁ κ₂ σ H z‖ₑ ^ p
@@ -444,7 +409,8 @@ theorem exists_lintegral_sol_rpow_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 :
   have tb : (b : ℝ≥0∞) ^ p ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hp0 (by simp)
   have tc : (2 * c : ℝ≥0∞) ^ p ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg hp0 (by finiteness)
   have hmAB : Measurable fun z ↦
-      (2 : ℝ≥0∞) ^ p * (majA κ₁ z ^ p + (b : ℝ≥0∞) ^ p * majB κ₂ z ^ p) := (hmA.add (hmB.const_mul ((b : ℝ≥0∞) ^ p))).const_mul ((2 : ℝ≥0∞) ^ p)
+      (2 : ℝ≥0∞) ^ p * (majA κ₁ z ^ p + (b : ℝ≥0∞) ^ p * majB κ₂ z ^ p) :=
+    (hmA.add (hmB.const_mul ((b : ℝ≥0∞) ^ p))).const_mul ((2 : ℝ≥0∞) ^ p)
   calc ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ‖sol κ₁ κ₂ σ H z‖ₑ ^ p
       ≤ ∫⁻ z in (bidisc : Set (ℂ × ℂ)), 2 ^ p * (2 ^ p * (majA κ₁ z ^ p + b ^ p * majB κ₂ z ^ p) +
           (2 * c) ^ p * majC κ₁ κ₂ z ^ p) :=
