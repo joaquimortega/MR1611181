@@ -7,3 +7,4 @@ public import ZeroSetsBidisk.Slices
 public import ZeroSetsBidisk.Necessity
 public import ZeroSetsBidisk.LogModulus
 public import ZeroSetsBidisk.ZeroVarieties
+public import ZeroSetsBidisk.TestOperators
