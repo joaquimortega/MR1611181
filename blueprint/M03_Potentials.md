@@ -83,13 +83,6 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.2) z.1 ^ p ≤
       C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p
 
-theorem lintegral_kernel_rpow_le_snd {Φ : Measure ℂ → ℂ → ℝ≥0∞} {p ε : ℝ} {C : ℝ≥0}
-    (h : ∀ μ : Measure ℂ, SFinite μ → μ discᶜ = 0 →
-      ∫⁻ z in disc, Φ μ z ^ p ≤ C * ∫⁻ z in disc, μ (pdisc ε z) ^ p)
-    {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.1) z.2 ^ p ≤
-      C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.1 (pdisc ε z.2) ^ p
-
 theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
     (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc δ z.1) ^ p < ∞ ↔

@@ -136,7 +136,7 @@ All were checked on the printed pages, and all are already in `NOTEBOOK.md`; not
 
 * M02: `lintegral_bKer_rpow_le`, `measurable_bKer_comp`. M03: `lintegral_potential_rpow_le`, `lintegral_cubePotential_rpow_le`.
 * M04: `norm_tKer_le` (3), `abs_hKer_le` (7), `measurable_mKer`, `measurable_hKer`, `measurable_tKer`.
-* M05: (O1), (O3), (O4), and `exists_opFst_kerM_bounds`, whose second component gives `exists_norm_dz_opFst_kerM_le`.
+* M05: (O1), (O3), (O4), and `exists_norm_dz_opFst_kerM_le`.
 * M06: `exists_density`, `IsDensity.integral_dz_eq`, `.integral_dzbar_eq`. M07: `IsSlicing.lintegral_left`, `.lintegral_right`.
 
 The differences between the interface first assumed and the real modules were of notation only. No open requests.

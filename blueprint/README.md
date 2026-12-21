@@ -35,8 +35,8 @@ One-variable facts (all checked numerically by the coordinator):
 Operators on functions F(w,ζ₂) (kernel integrated in its second variable): M=opFst m, H, T, T̄. For
 F smooth on D², supported in K×D, K compact:
  (O1) M,H,T,T̄ F smooth on D²; derivatives in the other variable commute with them;
- (O2) decay in ρ = ρ(ζ₁) with sup norms only, |·| ≤ C sup_w|F(w,ζ₂)| uniformly on D²: |MF|, |∂₀MF| ≤ Cρ²
-      (resp. ρ), |HF| ≤ Cρ, |TF| ≤ Cρ², |∂₀TF| ≤ Cρ. No derivative of F is used.
+ (O2) only |∂₀Mφ| ≤ Cρ(ζ₁) for test functions φ is needed; the other boundary rates come from the kernel bounds
+      (M09 §3);
  (O3) ∂₀∂̄₀ MF = F - HF;  M∂₀∂̄₀F = F;  H∂₀∂̄₀F = 0;
  (O4) H∂₀F = ∂₀T∂₀F;  T∂̄₀F = 0;  T̄∂₀F = 0;  ∂̄₀M∂₀F = F - T∂₀F;  ∂₀M∂̄₀F = F - T̄∂̄₀F.
       (the fourth: integration by parts in w and the kernel identity ∂̄_ζ∂_w S = -∂_w t, where m = L + S
@@ -75,6 +75,7 @@ pluriharmonic distribution = Re G a.e., G holomorphic (Weyl's lemma +
 ## 3. Modules
 | Module | File | Content | Depends | Author |
 |---|---|---|---|---|
+| – | Calculus | disc, bidisc, second derivatives, exchange of the variables, test functions | – | – |
 | M01 | Disc | pseudohyperbolic discs: automorphisms, comparabilities, areas ≃ ρ², inclusions, symmetry, measurability | – | A |
 | M02 | Operators | (K4) integral estimate, `lemma26` (Schur), Lᵖ-boundedness of B and of averages, with parameters | M01 | A |
 | M03 | Potentials | `proposition22`; one-variable potential estimate; | M01, M02, M04 (only `abs_mKer_le`) | A |
@@ -87,20 +88,20 @@ pluriharmonic distribution = Re G a.e., G holomorphic (Weyl's lemma +
 | M10 | MainTheorem | `theorem21`, `theorem24` | M03, M08, M09 | D |
 | M11 | LogModulus | the current i∂∂̄log|h|, its slices | Defs only | E |
 | M12 | ZeroVarieties | pluriharmonic Weyl lemma, `corollary23` | M07, M10, M11 | E |
-| M13 | PaperLemmas | Lemma 2.7 (measure form), `lemma28`, inequality of p. 109 | M01, M02, M06 | A |
+| M13 | PaperLemmas | Lemma 2.7 (measure form), `lemma28`, inequality of p. 109 | M01, M02, M03, M06, M07 | A |
 
 ### Interface contract (exact names; authors implement these, and may only change them by agreement in "Requests")
 M01: `mem_pdisc_comm`, `measurableSet_pdisc`, `volume_pdisc_le/_ge` (∃ constants, · ρ²), `rho_le_of_mem_pdisc`,
- `norm_one_sub_le_of_mem_pdisc` (|1-ζ̄w| ≃ |1-η̄w| for η∈D_ζ), `pdisc_subset_of_mem` (z∈D_ζ(ε) → D_z(ε) ⊆ D_ζ(δ), some δ<1).
+ `norm_one_sub_le_of_mem_pdisc` (|1-ζ̄w| ≃ |1-η̄w| for η∈D_ζ), `exists_pdisc_subset` (z∈D_ζ(δ) → D_z(δ) ⊆ D_ζ(ε), some δ>0).
 M02: `lintegral_bKer_rpow_le {p} (hp : 1 ≤ p) : ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, Measurable g → ∫⁻ z in disc,
  (∫⁻ w in disc, bKer w z * g w)^p ≤ C * ∫⁻ z in disc, g z ^ p`; `lintegral_average_rpow_le` (same for
  ρ(z)⁻² ∫_{D_z(r)} g).
-M03: `lintegral_potential_rpow_le (hp) (hε0) (hε1) : ∃ C : ℝ≥0, ∀ μ : Measure ℂ, [SFinite μ], μ discᶜ = 0 →
+M03: `lintegral_potential_rpow_le (hp) (hε0) (hε1) : ∃ C : ℝ≥0, ∀ μ : Measure ℂ, SFinite μ → μ discᶜ = 0 →
  ∫⁻ z in disc, (∫⁻ ζ, ‖mKer ζ z‖ₑ ∂μ)^p ≤ C * ∫⁻ z in disc, μ (pdisc ε z)^p` and the same for
  `ENNReal.ofReal (rho ζ ^ 3 / ‖1 - conj ζ * z‖^3)` (`lintegral_cubePotential_rpow_le`).
-M04: `mKer_eq`, `abs_mKer_le`, `norm_qKer_le`, `abs_hKer_le`, `norm_tKer_le`, `dz/dzbar` identities.
+M04: `mKer_eq`, `abs_mKer_le`, `abs_hKer_le`, `norm_tKer_le`, `dz/dzbar` identities.
 M05: a predicate `FstCompact F` (F smooth on D², ∃ K ⊆ disc compact, F(w,·)=0 for w ∉ K) and the lemmas (O1)–(O4),
- stated with `dz`, `dzbar`, `opFst`, `opSnd`; decay lemmas with constants.
+ stated with `dz`, `dzbar`, `opFst`, `opSnd`; the bound of `∂₀Mφ`.
 M06: `ClosedPositiveCurrent.exists_density : ∃ (σ) (H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ), IsDensity Θ σ H`;
  `IsDensity.integral_dz_eq`, `IsDensity.integral_dzbar_eq` (extended closedness);
  `measure_eq_of_forall_testFunction`.

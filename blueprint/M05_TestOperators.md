@@ -1,7 +1,7 @@
 # M05 TestOperators (`ZeroSetsBidisk/TestOperators.lean`, folder `TestOperators/`)
 
 Depends on: M04; Tau Ceti (`Complex.locallyIntegrable_inv`, `planarNewtonianKernel`, Cauchy-Pompeiu).
-Provides: (O1)-(O4) for `opFst` and `opSnd`, the function `mixedG` and its bounds.
+Provides: (O1), (O3), (O4) for `opFst` and `opSnd`, and the bound of `∂₀Mφ`.
 **Status: every declaration is proved (no `sorry`; axioms propext, Classical.choice, Quot.sound).**
 
 ## Overview, and differences from README §2
@@ -9,18 +9,17 @@ M = `opFst kerM`, H = `opFst kerH`, T = `opFst tKer`, T̄ = `opFst kerTbar`; ind
 * m = L + S: L is a convolution in the first variable, S is smooth on D×D. No near/far splitting is needed.
 * (O4) is proved by integration by parts and the identity ∂̄_ζ∂_w S = -∂_w t of M04, not by the maximum principle. So (O3), (O4)
   do not depend on the decay estimates.
-* (O2) holds with **sup |F(·,ζ₂)| only**, uniformly for all ζ ∈ D²; no derivative of F and no neighbourhood of K are needed,
-  because ∂₀MF = ∫ ∂_ζm(ζ₁,w) F(w,ζ₂) dm(w) with ∂_ζm = (ρ²/π)u²/(ζ-w) - t̄.
+* Of (O2) only |∂₀Mφ| ≤ Cρ₀ is needed (§4).
 
 ## 1. `Basic.lean`
 Classes: `SuppFst K F` (F ∈ C^∞(D²) and F(w,ζ₂) = 0 for w ∉ K, ζ₂ ∈ D), `SuppSnd K F` (:= `SuppFst K (F ∘ Prod.swap)`),
 `FstCompact F` (∃ compact K ⊆ D), `SndCompact F`. No condition on F is imposed for ζ₂ ∉ D. Closed under `dz j`, `dzbar j`, `star`
 (conjugation), and satisfied by test functions (`exists_suppFst_suppSnd` gives one K for both variables).
 
-Calculus: `dz_congr`, `dzbar_congr` (equality on D² suffices), `contDiffOn_dz`, `contDiffOn_dzbar`, `dz_dz_comm`, `dz_dzbar_comm`,
-`dzbar_dzbar_comm`, `dz_conj`, `dzbar_conj`, exchange of the coordinates (`dz_one_eq` etc.), slices (`dz_zero_eq_slice`).
+Calculus: `dz_congr`, `dzbar_congr` (equality on D² suffices), `contDiffOn_dz`, `contDiffOn_dzbar`, `contDiffAt_two`, `dz_conj`, `dzbar_conj`, slices (`dz_zero_eq_slice`); the commutations
+of the derivatives and the exchange of the coordinates are in `Calculus.lean`.
 
-Operators: `opSnd_eq` (`opSnd k F ζ = opFst k (F ∘ swap) ζ.swap`, by `rfl`), `conj_opFst`, `conj_opSnd`, `opFst_congr`, `opSnd_congr`.
+Operators: `opSnd_eq` (`opSnd k F ζ = opFst k (F ∘ swap) ζ.swap`, by `rfl`), `conj_opFst`, `conj_opSnd`, `opFst_congr`.
 
 Parameters: `contDiffOn_integral_param`, `hasFDerivAt_integral_param`: p ↦ ∫ g(p,w) dm(w) for g smooth on s×ℂ, supported in w ∈ k compact.
 Proof: this is the convolution of the constant 1 with g(p,·) at 0; use Mathlib's `contDiffOn_convolution_right_with_param` and
@@ -54,34 +53,14 @@ Kernels k smooth on D×D: `contDiffOn_opFst_of_smooth`; `dz_zero_opFst_of_smooth
 | (O4) ∂̄₀M∂₀F = F-T∂₀F | `dzbar_opFst_kerM_dz` | M∂₀F = L∂₀F - ∫∂_wS F; ∂̄_ζ∂_wS = -∂_wt |
 | (O4) ∂₀M∂̄₀F = F-T̄∂̄₀F | `dz_opFst_kerM_dzbar` | conjugate |
 
-`integrable_opFst_of_smooth`, `integrable_opFst_kerM`: integrability of the integrands. For `opSnd` and `SndCompact F`, by
-exchange of the coordinates: `dz_zero_opSnd_{kerM,tKer,kerTbar}`, `dz_dzbar_opSnd_kerM`, `opSnd_kerM_dz_dzbar`, `opSnd_kerH_dz_dzbar`,
-`opSnd_kerH_dz_eq`, `opSnd_tKer_dzbar`, `opSnd_kerTbar_dz`, `dzbar_opSnd_kerM_dz`, `dz_opSnd_kerM_dzbar`.
+`integrable_opFst_of_smooth`: integrability of the integrands. For `opSnd` and `SndCompact F`, by
+exchange of the coordinates: `dz_zero_opSnd_{kerM,tKer,kerTbar}`, `opSnd_kerM_dz_dzbar`, `opSnd_tKer_dzbar`, `opSnd_kerTbar_dz`,
+`dz_opSnd_kerM_dzbar`.
 
-## 4. `Decay.lean` (O2)
-`exists_integral_inv_norm_le`: sup_{z∈D} ∫_D|z-w|⁻¹dm(w) < ∞. `KernelBounds K C`: for w ∈ K, ζ ∈ D,
-|m| ≤ Cρ³(1+|ζ-w|⁻¹), |∂_ζm| ≤ Cρ²(1+|ζ-w|⁻¹), |h|, |q|, |∂̄_ζt| ≤ Cρ, |t| ≤ Cρ² (`exists_kernelBounds`, C = 20B⁴; for m use
-1+log(d²/r²) ≤ 4(1+1/r), d ≤ 2). `exists_lintegral_kernel_le`: ∫_K|m(ζ,w)|dm(w) ≤ Cρ³, ∫_K|h| ≤ Cρ, ∫_K|t| ≤ Cρ² (Fubini).
-
-`DecayBound K C n T`: |T F(ζ)| ≤ C ρ(ζ₁)ⁿ A for all `SuppFst K F`, ζ ∈ D², A ≥ sup_{w∈D}|F(w,ζ₂)| (same ζ₂, so A may depend on ζ₂).
-`exists_hasDecay : ∃ C, HasDecay K C` with the fields (n in parentheses): `opFst_kerM` (3), `dz_opFst_kerM`, `dzbar_opFst_kerM` (2),
-`dz_dzbar_opFst_kerM` (1, for ∂₀∂̄₀MF - F), `opFst_kerH` (1), `opFst_tKer`, `opFst_kerTbar` (2), `dz_opFst_tKer`, `dzbar_opFst_tKer` (1).
-For `opSnd`: `HasDecay.opSnd_{kerM,kerH,tKer,kerTbar}`, `HasDecay.dz_opSnd_kerM`, `HasDecay.dzbar_opSnd_kerM`; in general `DecayBound.snd`.
-
-For a test function φ:
-* `exists_opFst_kerM_bounds`: |Mφ| ≤ Cρ₀³, |∂₀Mφ|, |∂̄₀Mφ| ≤ Cρ₀², |∂₀∂̄₀Mφ| ≤ C;
-* `exists_product_bounds`: |H₀M₁φ| ≤ Cρ₀ρ₁³, |T₀T̄₁φ|, |T̄₀T₁φ| ≤ Cρ₀²ρ₁²;
-* `mixedG φ` = G = T₀∂₀M₁∂̄₁φ: `contDiffOn_mixedG`, `dz_zero_mixedG` (∂₀G = H₀M₁∂₀∂̄₁φ), `dz_one_mixedG`
-  (∂₁G = T₀∂₀φ - T₀T̄₁∂₀∂̄₁φ), and `exists_mixedG_bounds`: |G| ≤ Cρ₀²ρ₁³, |∂₁G| ≤ Cρ₀²ρ₁², |∂₀G| ≤ Cρ₀ρ₁³.
-
-## 5. Use in the four cases of README §2 (for author D)
-Apply `IsDensity.integral_dz_eq`/`_dzbar_eq` to the following G; the weights available are ρ₀² on H₀₀, ρ₁² on H₁₁, ρ₀ρ₁ on H₀₁.
-"Compact" means that G = 0 for ζ₂ outside a compact subset of D, so only the power of ρ₀ matters.
-* (1,1), first step: G = ∂̄₁M₀φ = M₀∂̄₁φ (compact): ∂₁G, G/ρ₁ ≲ ρ₀³ against H₀₀; ∂₀G, G/ρ₀ ≲ ρ₀² against H₁₀. Second step:
-  G = ∂₀M₀φ (compact): ∂̄₁G, G/ρ₁ ≲ ρ₀² against H₁₀; ∂̄₀G ≲ 1, G/ρ₀ ≲ ρ₀ against H₁₁.
-* (0,1), first term: G = M₀∂₀φ (compact): ∂̄₁G, G/ρ₁ ≲ ρ₀³ against H₀₀; ∂̄₀G, G/ρ₀ ≲ ρ₀² against H₀₁.
-* (0,1), second term: G = `mixedG φ`: ∂₀G, G/ρ₀ ≲ ρ₀ρ₁³ against H₁₁; ∂₁G, G/ρ₁ ≲ ρ₀²ρ₁² against H₀₁.
-* (0,1), sum: Θ₀₁(φ - T₀∂₀φ) + Θ₀₁(T₀∂₀φ - T₀T̄₁∂₀∂̄₁φ) + Θ₀₁(T₀T̄₁∂₀∂̄₁φ) = Θ₀₁(φ).
+## 4. `Decay.lean`: the one boundary estimate used
+`exists_integral_inv_norm_le`: sup_{z∈D} ∫_D|z-w|⁻¹dm(w) < ∞. `dzM` = ∂_ζm, `dz_zero_opFst_kerM_eq`: ∂₀MF = ∫dzM F.
+`exists_norm_dzM_le`: |∂_ζm| ≤ Cρ²(1+|ζ-w|⁻¹) for w ∈ K. `exists_norm_dz_opFst_kerM_le`: |∂₀Mφ| ≤ Cρ₀ for a test function φ.
+The other decay estimates (O2) are not needed: M09 bounds the kernels itself (`KernelDecay`), and they were removed in the quality pass.
 
 ## NOTEBOOK candidates
 * The remark of p. 111 "t(ζ,z) = 0 when |ζ| = 1", used for Stokes' theorem, is replaced by |t| ≤ Cρ² and extended closedness, so no

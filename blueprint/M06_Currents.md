@@ -23,8 +23,9 @@ The coefficients `θ_jk` of a `ClosedPositiveCurrent` are only linear functional
   (`ext_of_generate_finite` on closed sets, after restriction to an exhaustion).
 
 ## `Currents/TestFunctions.lean`: calculus
-`dz_eq_wirtingerDeriv`, `dzbar_eq_conjWirtingerDeriv` (bridge to Tau Ceti), `dz_mul`, conjugation rules, `norm_dz_le`; products
-`prodTest χ ψ (z) = χ(z₁)ψ(z₂)` with `dz_zero_fst_mul_snd` etc.; `swapTest φ = φ ∘ swap` with `dz_comp_swap : dz j (φ∘swap) z = dz (1-j) φ z.swap`.
+`dz_eq_wirtingerDeriv`, `dzbar_eq_conjWirtingerDeriv` (bridge to Tau Ceti), `dz_mul`, conjugation rules; products
+`prodTest χ ψ (z) = χ(z₁)ψ(z₂)` with `dz_zero_fst_mul_snd` etc.; `prodTest`, `swapTest φ = φ ∘ swap` and
+`dz_comp_swap : dz j (φ∘swap) z = dz (1-j) φ z.swap` are in `Calculus.lean`.
 * `exists_cutoff`: `η_n(ζ) = S(nρ(ζ) - 1)`, `S = Real.smoothTransition`: smooth, `0 ≤ η_n ≤ 1`, compact support in `D`, `η_n = 1` near each `ζ ∈ D` for `n` large,
   and `‖dη_n‖ ≤ 2M n 1_{ρ ≤ 2/n} ≤ 4M/ρ` with `M = sup|S'|` (`exists_deriv_smoothTransition_le`).
 

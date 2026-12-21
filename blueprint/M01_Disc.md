@@ -14,8 +14,6 @@ with N(ζ,z) = |1-ζ̄z| (symmetric, `norm_one_sub_comm`):
 * `rho_le_of_mem_pdisc`: with (b), ρ(ζ) ≤ 2N ≤ 4ρ(η)/(1-ε²); the primed version is the reverse, by symmetry.
 * `norm_sub_le_of_mem_pdisc`: |η-ζ| < εN ≤ 2ερ(ζ)/(1-ε²).
 * `norm_one_sub_le_of_mem_pdisc`: N(η,w) ≤ N(ζ,w)+|η-ζ| ≤ (1+4ε/(1-ε²))N(ζ,w).
-* `pdisc_subset_of_mem`: for w ∈ D_z(ε), z ∈ D_ζ(ε), A = 1+4ε/(1-ε²), B = 2/(1-ε²): N(w,ζ) ≤ AN(z,ζ) and
-  N(z,ζ) ≤ Bρ(z), Bρ(ζ), ρ(z) ≤ 2Bρ(w), so N(w,ζ)² ≤ 2A²B³ρ(w)ρ(ζ), hence 1-|φ|² ≥ 1/(2A²B³) and δ = max(ε, √(1-c)).
 * `exists_pdisc_subset`: δ = min(1/2, ε/20): |w-ζ| ≤ δ(N(w,z)+N(z,ζ)) ≤ 8δN(w,ζ) < εN(w,ζ).
 * Areas: ball(z, ερ(z)/2) ⊆ D_z(ε) ⊆ closedBall(z, 2ερ(z)/(1-ε²)) and `Complex.volume_ball`.
 * `pdiscRel ε = {(ζ,z) : z ∈ D, ζ ∈ D_z(ε)}` is measurable; measurability in the centre is
@@ -72,8 +70,6 @@ theorem pdisc_subset_disc (ε : ℝ) (z : ℂ) : pdisc ε z ⊆ disc
 
 theorem pdisc_mono {δ ε : ℝ} (h : δ ≤ ε) (z : ℂ) : pdisc δ z ⊆ pdisc ε z
 
-theorem self_mem_pdisc {ε : ℝ} (hε : 0 < ε) {z : ℂ} (hz : z ∈ disc) : z ∈ pdisc ε z
-
 theorem mem_pdisc_comm {ε : ℝ} {ζ z : ℂ} (hζ : ζ ∈ disc) (hz : z ∈ disc) :
     ζ ∈ pdisc ε z ↔ z ∈ pdisc ε ζ
 
@@ -109,9 +105,6 @@ theorem norm_one_sub_le_of_mem_pdisc' {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 
 
 theorem div_le_inv_of_notMem_pdisc {ε : ℝ} (hε : 0 < ε) {ζ z : ℂ} (hζ : ζ ∈ disc)
     (h : ζ ∉ pdisc ε z) : ‖1 - conj ζ * z‖ / ‖ζ - z‖ ≤ ε⁻¹
-
-theorem pdisc_subset_of_mem {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
-    ∃ δ, ε ≤ δ ∧ δ < 1 ∧ ∀ ζ ∈ disc, ∀ z ∈ pdisc ε ζ, pdisc ε z ⊆ pdisc δ ζ
 
 theorem exists_pdisc_subset {ε : ℝ} (hε0 : 0 < ε) :
     ∃ δ, 0 < δ ∧ δ ≤ ε ∧ δ < 1 ∧ ∀ ζ ∈ disc, ∀ z ∈ pdisc δ ζ, pdisc δ z ⊆ pdisc ε ζ
