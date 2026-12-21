@@ -67,6 +67,10 @@ theorem dzbar_eq (j : Fin 2) (φ : ℂ × ℂ → ℂ) (z : ℂ × ℂ) :
   rw [TauCeti.conjWirtingerDeriv_apply, dzbar, smul_eq_mul, smul_eq_mul]
   ring
 
+theorem dzbar_congr {j : Fin 2} {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (h : φ =ᶠ[𝓝 z] ψ) :
+    dzbar j φ z = dzbar j ψ z := by
+  rw [dzbar, dzbar, h.fderiv_eq]
+
 theorem dz_congr {j : Fin 2} {φ ψ : ℂ × ℂ → ℂ} {z : ℂ × ℂ} (h : φ =ᶠ[𝓝 z] ψ) :
     dz j φ z = dz j ψ z := by
   rw [dz, dz, h.fderiv_eq]
@@ -130,10 +134,17 @@ theorem dzbar_one_fst_mul_snd (hf : DifferentiableAt ℝ f z.1) (hg : Differenti
 
 end Product
 
+@[simp]
+theorem testDz_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) : testDz j φ z = dz j φ z := rfl
+
+@[simp]
+theorem testDzbar_apply (j : Fin 2) (φ : 𝓓(bidisc, ℂ)) (z : ℂ × ℂ) :
+    testDzbar j φ z = dzbar j φ z := rfl
+
 /-! ### Products of test functions -/
 
 /-- The test function `χ(z₁) ψ(z₂)`. -/
-def tensorTest (χ ψ : 𝓓(discOpens, ℂ)) : 𝓓(bidisc, ℂ) where
+@[expose] def tensorTest (χ ψ : 𝓓(discOpens, ℂ)) : 𝓓(bidisc, ℂ) where
   toFun z := χ z.1 * ψ z.2
   contDiff' := (χ.contDiff.comp contDiff_fst).mul (ψ.contDiff.comp contDiff_snd)
   hasCompactSupport' := HasCompactSupport.intro
@@ -154,7 +165,7 @@ theorem tensorTest_apply (χ ψ : 𝓓(discOpens, ℂ)) (z : ℂ × ℂ) :
 /-! ### The exchange of the variables -/
 
 /-- The test function `φ(z₂, z₁)`. -/
-def swapTest : 𝓓(bidisc, ℂ) →ₗ[ℂ] 𝓓(bidisc, ℂ) where
+@[expose] def swapTest : 𝓓(bidisc, ℂ) →ₗ[ℂ] 𝓓(bidisc, ℂ) where
   toFun φ :=
     { toFun := fun z ↦ φ z.swap
       contDiff' := φ.contDiff.comp (contDiff_snd.prodMk contDiff_fst)
