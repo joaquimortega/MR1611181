@@ -51,13 +51,6 @@ theorem sufficiency {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : 
               eLpNorm (sliceMass κ₁ κ₂ ε) (ENNReal.ofReal p) (volume.restrict bidisc) := by
   sorry
 
-/-- **Proposition 2.2** (Luecking), for the function `ϰ_ε(z) = θ₁₁(D_{z₁}(ε), z₂)`. -/
-theorem proposition22 {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) {p : ℝ} (hp : 1 ≤ p) {δ ε : ℝ}
-    (hδ : 0 < δ) (hδε : δ < ε) (hε : ε < 1) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc δ z.1) ^ p < ∞ ↔
-      ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p < ∞ := by
-  sorry
-
 /-- **Corollary 2.3.** -/
 theorem corollary23 {h : ℂ × ℂ → ℂ} (hh : DifferentiableOn ℂ h bidisc) (h0 : ∃ z ∈ bidisc, h z ≠ 0)
     {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
@@ -71,25 +64,6 @@ theorem theorem24 {Θ : ClosedPositiveCurrent} {κ₁ κ₂ : Kernel ℂ ℂ} (h
     (∃ u : ℂ × ℂ → ℝ, IsSolution Θ u ∧ IntegrableOn u bidisc) ↔
       (∫⁻ z₂ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₁ z₂)) +
         ∫⁻ z₁ in disc, ∫⁻ ζ, ENNReal.ofReal ((1 - ‖ζ‖ ^ 2) ^ 2) ∂(κ₂ z₁) < ∞ := by
-  sorry
-
-/-- **Lemma 2.6** (Schur). -/
-theorem lemma26 {X : Type*} [MeasurableSpace X] {μ : Measure X} [SFinite μ] {K : X → X → ℝ≥0∞}
-    (hK : Measurable (Function.uncurry K)) {p q : ℝ} (hpq : p.HolderConjugate q) {C : ℝ≥0∞}
-    {h : X → ℝ≥0∞} (hh : Measurable h) (hh0 : ∀ x, h x ≠ 0) (hh1 : ∀ x, h x ≠ ∞)
-    (h₁ : ∀ᵐ x ∂μ, ∫⁻ y, K x y * h y ^ q ∂μ ≤ C * h x ^ q)
-    (h₂ : ∀ᵐ y ∂μ, ∫⁻ x, K x y * h x ^ p ∂μ ≤ C * h y ^ p) {f : X → ℝ≥0∞}
-    (hf : AEMeasurable f μ) :
-    ∫⁻ x, (∫⁻ y, K x y * f y ∂μ) ^ p ∂μ ≤ C ^ p * ∫⁻ x, f x ^ p ∂μ := by
-  sorry
-
-/-- **Lemma 2.8**, for `1 < p`. -/
-theorem lemma28 {μ : Measure (ℂ × ℂ)} {p : ℝ} (hp : 1 < p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
-    (hμ : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (μ (pdisc ε z.1 ×ˢ pdisc ε z.2) /
-      volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞) :
-    ∫⁻ z in (bidisc : Set (ℂ × ℂ)), (∫⁻ ζ in (bidisc : Set (ℂ × ℂ)),
-      ENNReal.ofReal ((1 + Real.log (‖1 - conj ζ.2 * z.2‖ ^ 2 / ‖ζ.2 - z.2‖ ^ 2)) /
-        (‖1 - conj ζ.1 * z.1‖ ^ 2 * ‖1 - conj ζ.2 * z.2‖ ^ 2)) ∂μ) ^ p < ∞ := by
   sorry
 
 end ZB

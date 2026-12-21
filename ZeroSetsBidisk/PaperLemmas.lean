@@ -114,7 +114,7 @@ theorem exists_lintegral_sliceBox_le_fst {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (h�
             ∫⁻ w in pdisc ε z.2, G (z.1, w) := by
           rw [ENNReal.ofReal_inv_of_pos (by positivity), div_eq_mul_inv]; ring
       _ = _ := by
-          rw [← mul_assoc, hB, ← ENNReal.ofReal_mul (by positivity),
+          rw [hB, ← mul_assoc (ENNReal.ofReal (A / (c * c))), ← ENNReal.ofReal_mul (by positivity),
             ← ENNReal.ofReal_mul (by positivity)]
           congr 2
           field_simp
@@ -155,19 +155,74 @@ theorem lintegral_box_left (hκ : IsSlicing Θ κ₁ κ₂) (hH : IsDensity Θ �
     ∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2, ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ ∂σ =
       ∫⁻ w in pdisc ε z.2, ∫⁻ ζ in pdisc ε z.1, ENNReal.ofReal (rho ζ ^ 2) ∂κ₁ w := by
   have hS := measurableSet_box ε z
-  have hF : Measurable ((pdisc ε z.1 ×ˢ pdisc ε z.2).indicator
-      fun ζ : ℂ × ℂ ↦ ENNReal.ofReal (rho ζ.1 ^ 2)) :=
+  set F : ℂ × ℂ → ℝ≥0∞ := (pdisc ε z.1 ×ˢ pdisc ε z.2).indicator
+    fun ζ ↦ ENNReal.ofReal (rho ζ.1 ^ 2)
+  have hF : Measurable F :=
     ((measurable_rho.comp measurable_fst).pow_const 2).ennreal_ofReal.indicator hS
-  have h := hκ.lintegral_left hH hF
-  rw [← lintegral_indicator hS]
-  refine le_antisymm (le_of_eq ?_) (le_of_eq ?_)
-  all_goals sorry
+  have e : ∀ w, ∫⁻ ζ, F (ζ, w) ∂κ₁ w = (pdisc ε z.2).indicator
+      (fun w ↦ ∫⁻ ζ in pdisc ε z.1, ENNReal.ofReal (rho ζ ^ 2) ∂κ₁ w) w := by
+    intro w
+    by_cases hw : w ∈ pdisc ε z.2
+    · rw [indicator_of_mem hw, ← lintegral_indicator (measurableSet_pdisc ε z.1)]
+      refine lintegral_congr fun ζ ↦ ?_
+      by_cases hζ : ζ ∈ pdisc ε z.1 <;> simp [F, hζ, hw]
+    · rw [indicator_of_notMem hw]
+      simp [F, hw]
+  calc _ = ∫⁻ ζ, F ζ * ‖H 0 0 ζ‖ₑ ∂σ := by
+        rw [← lintegral_indicator hS]
+        refine lintegral_congr fun ζ ↦ ?_
+        by_cases hζ : ζ ∈ pdisc ε z.1 ×ˢ pdisc ε z.2
+        · simp only [F, indicator_of_mem hζ]
+        · simp only [F, indicator_of_notMem hζ, zero_mul]
+    _ = _ := by
+        rw [hκ.lintegral_left hH hF]
+        simp only [e]
+        rw [lintegral_indicator (measurableSet_pdisc ε z.2),
+          Measure.restrict_restrict (measurableSet_pdisc ε z.2),
+          inter_eq_self_of_subset_left (pdisc_subset_disc ε z.2)]
 
 /-- `ρ₁² θ₂₂` of a box, in terms of the slices. -/
 theorem lintegral_box_right (hκ : IsSlicing Θ κ₁ κ₂) (hH : IsDensity Θ σ H) (ε : ℝ) (z : ℂ × ℂ) :
     ∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2, ENNReal.ofReal (rho ζ.2 ^ 2) * ‖H 1 1 ζ‖ₑ ∂σ =
       ∫⁻ w in pdisc ε z.1, ∫⁻ ζ in pdisc ε z.2, ENNReal.ofReal (rho ζ ^ 2) ∂κ₂ w := by
-  sorry
+  have hS := measurableSet_box ε z
+  set F : ℂ × ℂ → ℝ≥0∞ := (pdisc ε z.1 ×ˢ pdisc ε z.2).indicator
+    fun ζ ↦ ENNReal.ofReal (rho ζ.2 ^ 2)
+  have hF : Measurable F :=
+    ((measurable_rho.comp measurable_snd).pow_const 2).ennreal_ofReal.indicator hS
+  have e : ∀ w, ∫⁻ ζ, F (w, ζ) ∂κ₂ w = (pdisc ε z.1).indicator
+      (fun w ↦ ∫⁻ ζ in pdisc ε z.2, ENNReal.ofReal (rho ζ ^ 2) ∂κ₂ w) w := by
+    intro w
+    by_cases hw : w ∈ pdisc ε z.1
+    · rw [indicator_of_mem hw, ← lintegral_indicator (measurableSet_pdisc ε z.2)]
+      refine lintegral_congr fun ζ ↦ ?_
+      by_cases hζ : ζ ∈ pdisc ε z.2 <;> simp [F, hζ, hw]
+    · rw [indicator_of_notMem hw]
+      simp [F, hw]
+  calc _ = ∫⁻ ζ, F ζ * ‖H 1 1 ζ‖ₑ ∂σ := by
+        rw [← lintegral_indicator hS]
+        refine lintegral_congr fun ζ ↦ ?_
+        by_cases hζ : ζ ∈ pdisc ε z.1 ×ˢ pdisc ε z.2
+        · simp only [F, indicator_of_mem hζ]
+        · simp only [F, indicator_of_notMem hζ, zero_mul]
+    _ = _ := by
+        rw [hκ.lintegral_right hH hF]
+        simp only [e]
+        rw [lintegral_indicator (measurableSet_pdisc ε z.1),
+          Measure.restrict_restrict (measurableSet_pdisc ε z.1),
+          inter_eq_self_of_subset_left (pdisc_subset_disc ε z.1)]
+
+/-- Integrals over boxes depend measurably on the centre. -/
+theorem measurable_lintegral_boxRel (μ : Measure (ℂ × ℂ)) [SFinite μ] (ε : ℝ) {F : ℂ × ℂ → ℝ≥0∞}
+    (hF : Measurable F) :
+    Measurable fun z ↦ ∫⁻ ζ in {ζ | (ζ, z) ∈ boxRel ε}, F ζ ∂μ := by
+  have h := ((hF.comp measurable_fst).indicator (measurableSet_boxRel ε)).lintegral_prod_left'
+    (μ := μ)
+  convert h using 2 with z
+  have hS : MeasurableSet {ζ | (ζ, z) ∈ boxRel ε} :=
+    measurable_prodMk_right (measurableSet_boxRel ε)
+  rw [← lintegral_indicator hS]
+  rfl
 
 /-- The positivity of the current: `ρ₀ρ₁ |θ₁₂| ≤ ρ₀² θ₁₁ + ρ₁² θ₂₂` (p. 113, top). -/
 theorem IsDensity.mixed_le (hH : IsDensity Θ σ H) {ζ : ℂ × ℂ} (h1 : ζ.1 ∈ disc) (h2 : ζ.2 ∈ disc) :
@@ -180,9 +235,6 @@ theorem IsDensity.mixed_le (hH : IsDensity Θ σ H) {ζ : ℂ × ℂ} (h1 : ζ.1
   rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine ENNReal.ofReal_le_ofReal ?_
-  have hx := norm_nonneg (H 0 1 ζ)
-  have hy := norm_nonneg (H 0 0 ζ)
-  have hz := norm_nonneg (H 1 1 ζ)
   refine le_of_sq_le_sq ?_ (by positivity)
   calc (rho ζ.1 * rho ζ.2 * ‖H 0 1 ζ‖) ^ 2 = (rho ζ.1 * rho ζ.2) ^ 2 * ‖H 0 1 ζ‖ ^ 2 := by ring
     _ ≤ (rho ζ.1 * rho ζ.2) ^ 2 * (‖H 0 0 ζ‖ * ‖H 1 1 ζ‖) := by gcongr
@@ -209,7 +261,40 @@ theorem lemma27 (hκ : IsSlicing Θ κ₁ κ₂) (hH : IsDensity Θ σ H) {p : �
   have hfst : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ((∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2,
         (ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ + ENNReal.ofReal (rho ζ.2 ^ 2) * ‖H 1 1 ζ‖ₑ)
           ∂σ) / volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞ := by
-    sorry
+    have _ := hH.sigmaFinite
+    obtain ⟨C₁, h₁⟩ := exists_lintegral_sliceBox_le_fst hp hε0 hε1
+    obtain ⟨C₂, h₂⟩ := exists_lintegral_sliceBox_le_snd hp hε0 hε1
+    have hF₁ : Measurable fun ζ : ℂ × ℂ ↦ ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ :=
+      ((measurable_rho.comp measurable_fst).pow_const 2).ennreal_ofReal.mul
+        (hH.measurable 0 0).eNorm
+    set l : ℂ × ℂ → ℝ≥0∞ := fun z ↦ (∫⁻ ζ in {ζ | (ζ, z) ∈ boxRel ε},
+      ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ ∂σ) / volume {ζ | (ζ, z) ∈ boxRel ε}
+    have hl : Measurable l := (measurable_lintegral_boxRel σ ε hF₁).div
+      (measurable_measure_prodMk_right (measurableSet_boxRel ε))
+    set r : ℂ × ℂ → ℝ≥0∞ := fun z ↦ (∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2,
+      ENNReal.ofReal (rho ζ.2 ^ 2) * ‖H 1 1 ζ‖ₑ ∂σ) / volume (pdisc ε z.1 ×ˢ pdisc ε z.2)
+    have hle : ∀ z ∈ (bidisc : Set (ℂ × ℂ)), l z = (∫⁻ w in pdisc ε z.2, ∫⁻ ζ in pdisc ε z.1,
+        ENNReal.ofReal (rho ζ ^ 2) ∂κ₁ w) / volume (pdisc ε z.1 ×ˢ pdisc ε z.2) := fun z hz ↦ by
+      simp only [l]
+      rw [setOf_mem_boxRel_left hz, lintegral_box_left hκ hH]
+    have hl1 : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), l z ^ p < ∞ := by
+      have e := setLIntegral_congr_fun (μ := volume) hS fun z hz ↦ congrArg (· ^ p) (hle z hz)
+      refine e.trans_lt ((h₁ κ₁ hκ.left).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_))
+      exact (lintegral_mono fun z ↦ ENNReal.rpow_le_rpow le_self_add hp0).trans_lt hf
+    have hr1 : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), r z ^ p < ∞ := by
+      simp only [r, lintegral_box_right hκ hH]
+      refine (h₂ κ₂ hκ.right).trans_lt (ENNReal.mul_lt_top ENNReal.coe_lt_top ?_)
+      exact (lintegral_mono fun z ↦ ENNReal.rpow_le_rpow le_add_self hp0).trans_lt hf
+    have h2 : (2 : ℝ≥0∞) ^ (p - 1) ≠ ∞ := ENNReal.rpow_ne_top_of_nonneg (by linarith) (by simp)
+    calc _ ≤ ∫⁻ z in (bidisc : Set (ℂ × ℂ)), 2 ^ (p - 1) * (l z ^ p + r z ^ p) := by
+          refine setLIntegral_mono' hS fun z hz ↦ ?_
+          rw [lintegral_add_left hF₁, ENNReal.add_div]
+          refine le_trans (le_of_eq ?_) (ENNReal.rpow_add_le_mul_rpow_add_rpow _ _ hp)
+          simp only [l, r]
+          rw [setOf_mem_boxRel_left hz]
+      _ < ∞ := by
+          rw [lintegral_const_mul' _ _ h2, lintegral_add_left (hl.pow_const p)]
+          exact ENNReal.mul_lt_top h2.lt_top (ENNReal.add_lt_top.2 ⟨hl1, hr1⟩)
   refine ⟨hfst, (setLIntegral_mono' hS fun z _ ↦ ?_).trans_lt hfst⟩
   refine ENNReal.rpow_le_rpow (ENNReal.div_le_div_right ?_ _) hp0
   refine setLIntegral_mono' (measurableSet_box ε z) fun ζ hζ ↦ ?_

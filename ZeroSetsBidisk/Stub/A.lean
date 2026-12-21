@@ -38,6 +38,10 @@ structure IsDensity (Θ : ClosedPositiveCurrent) (σ : Measure (ℂ × ℂ))
 variable {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)} {H : Fin 2 → Fin 2 → ℂ × ℂ → ℂ}
   {κ₁ κ₂ : Kernel ℂ ℂ}
 
+/-- M06, copied from `Currents/Density.lean`. -/
+theorem IsDensity.sigmaFinite (h : IsDensity Θ σ H) : SigmaFinite σ := by
+  sorry
+
 /-- M07. -/
 theorem IsSlicing.lintegral_left (hκ : IsSlicing Θ κ₁ κ₂) (h : IsDensity Θ σ H)
     {F : ℂ × ℂ → ℝ≥0∞} (hF : Measurable F) :
