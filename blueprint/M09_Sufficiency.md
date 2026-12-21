@@ -124,7 +124,7 @@ conditions on exponents are closed by `decide`.) The three uses with derivatives
 
 ## 7. NOTEBOOK candidates (paper)
 
-* p. 116, l. 6–8: `∫_{ζ₁∈D} θ₁₁(D_{ζ₁},z₂)^{p-1}(1-|ζ₁|²)²θ₁₁(ζ₁,z₂)dm(ζ₁)` lacks the integration in `z₂`.
+* p. 116, the display after "integrating first in `z₁`": `∫_{ζ₁∈D} θ₁₁(D_{ζ₁},z₂)^{p-1}(1-|ζ₁|²)²θ₁₁(ζ₁,z₂)dm(ζ₁)` lacks the integration in `z₂`.
 * p. 115: `(1-|ζ₂|)^{2p-2}` and `(1-|z₂|)^{2p}` should be `(1-|ζ₂|²)^{2p-2}`, `(1-|z₂|²)^{2p}`; in the last line of (15),
   `(1-|z₁|²)^{2p-2}` should be `(1-|ζ₁|²)^{2p-2}`; `D²_ζ` should be `D_ζ`.
 * p. 116, last step: `Θⁿ → Θ` with `Θⁿ` smooth on the closed bidisc and controlled norms is only quoted, and a weakly
