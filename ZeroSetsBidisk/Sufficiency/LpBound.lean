@@ -185,7 +185,7 @@ theorem exists_enorm_solB_le : ∃ C : ℝ≥0, ∀ (κ₂ : Kernel ℂ ℂ), �
 theorem IsDensity.two_mul_norm_le (h : IsDensity Θ σ H) (a b : ℝ) (ζ : ℂ × ℂ) :
     2 * (a * b * ‖H 0 1 ζ‖) ≤ a ^ 2 * ‖H 0 0 ζ‖ + b ^ 2 * ‖H 1 1 ζ‖ := by
   have h2 := h.norm_sq_le ζ
-  refine le_of_sq_le_sq ?_ (by positivity) 
+  refine le_of_sq_le_sq ?_ (by positivity)
   nlinarith [sq_nonneg (a ^ 2 * ‖H 0 0 ζ‖ - b ^ 2 * ‖H 1 1 ζ‖),
     mul_le_mul_of_nonneg_left h2 (sq_nonneg (a * b))]
 

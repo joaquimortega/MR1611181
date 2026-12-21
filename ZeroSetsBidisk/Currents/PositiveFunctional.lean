@@ -180,7 +180,7 @@ theorem exists_measure_of_nonneg : ∃ μ : Measure E, μ (Ω : Set E)ᶜ = 0 �
   obtain ⟨Λ, hΛ0, hΛ⟩ := exists_positive_extension L hL
   have : LocallyCompactSpace Ω := Ω.isOpen.locallyCompactSpace
   let Λ' : C_c(Ω, ℝ) →ₚ[ℝ] ℝ := PositiveLinearMap.mk₀ Λ fun f hf ↦ hΛ0 f fun x ↦ hf x
-  have he : MeasurableEmbedding ((↑) : Ω → E) := 
+  have he : MeasurableEmbedding ((↑) : Ω → E) :=
     MeasurableEmbedding.subtypeVal Ω.isOpen.measurableSet
   let μ := (RealRMK.rieszMeasure Λ').map ((↑) : Ω → E)
   have hμ : ∀ K ⊆ (Ω : Set E), IsCompact K → μ K < ⊤ := fun K hKΩ hK ↦ by

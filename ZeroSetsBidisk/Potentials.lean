@@ -214,7 +214,7 @@ theorem lintegral_kernel_rpow_le_fst {Φ : Measure ℂ → ℂ → ℝ≥0∞} {
     {κ : Kernel ℂ ℂ} (hκ : IsSliceKernel κ) :
     ∫⁻ z in (bidisc : Set (ℂ × ℂ)), Φ (κ z.2) z.1 ^ p ≤
       C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), κ z.2 (pdisc ε z.1) ^ p := by
-  have _ := hκ.isSFiniteKernel
+  have := hκ.isSFiniteKernel
   set G : ℂ × ℂ → ℝ≥0∞ := fun z ↦ (disc ×ˢ disc).indicator (fun z ↦ κ z.2 (pdisc ε z.1)) z
   have hG : Measurable G := measurable_kernel_pdisc κ ε
   have hGe : ∀ z ∈ disc ×ˢ disc, G z = κ z.2 (pdisc ε z.1) := fun z hz ↦ indicator_of_mem hz _
@@ -266,7 +266,7 @@ theorem log_rpow_le {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (hε0 : 0 < ε) (hε1 : 
       ENNReal.ofReal ((2 * p) ^ p * (2 / (1 - ε ^ 2)) * rho ζ * ‖ζ - z‖ ^ (-1 : ℝ)) := by
   have hp0 : 0 < p := by linarith
   have _ : 0 < 1 - ε ^ 2 := by nlinarith
-  have _ := rho_pos hζ
+  have := rho_pos hζ
   have hN : 0 < ‖1 - conj ζ * z‖ := norm_one_sub_pos hζ hz.1
   have hNρ : ‖1 - conj ζ * z‖ ≤ 2 / (1 - ε ^ 2) * rho ζ :=
     norm_one_sub_le_rho hε0.le hε1 hz.1 ((mem_pdisc_comm hz.1 hζ).1 hz)

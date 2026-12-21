@@ -84,7 +84,7 @@ theorem exists_lintegral_sliceBox_le_fst {p : ℝ} (hp : 1 ≤ p) {ε : ℝ} (h�
     exact rho_le_of_mem_pdisc' hε0.le hε1 hz hζ
   obtain ⟨B, hB⟩ : ∃ B : ℝ≥0, (B : ℝ≥0∞) = ENNReal.ofReal (A / (c * c)) := ⟨_, rfl⟩
   refine ⟨B ^ p * C, fun κ hκ ↦ ?_⟩
-  have _ := hκ.isSFiniteKernel
+  have := hκ.isSFiniteKernel
   set G : ℂ × ℂ → ℝ≥0∞ := fun z ↦ (disc ×ˢ disc).indicator (fun z ↦ κ z.2 (pdisc ε z.1)) z
   have hG : Measurable G := measurable_kernel_pdisc κ ε
   have hGe : ∀ z ∈ disc ×ˢ disc, G z = κ z.2 (pdisc ε z.1) := fun z hz ↦ indicator_of_mem hz _
@@ -262,7 +262,7 @@ theorem lemma27 {Θ : ClosedPositiveCurrent} {σ : Measure (ℂ × ℂ)}
   have hfst : ∫⁻ z in (bidisc : Set (ℂ × ℂ)), ((∫⁻ ζ in pdisc ε z.1 ×ˢ pdisc ε z.2,
         (ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ + ENNReal.ofReal (rho ζ.2 ^ 2) * ‖H 1 1 ζ‖ₑ)
           ∂σ) / volume (pdisc ε z.1 ×ˢ pdisc ε z.2)) ^ p < ∞ := by
-    have _ := hH.sigmaFinite
+    have := hH.sigmaFinite
     obtain ⟨C₁, h₁⟩ := exists_lintegral_sliceBox_le_fst hp hε0 hε1
     obtain ⟨C₂, h₂⟩ := exists_lintegral_sliceBox_le_snd hp hε0 hε1
     have hF₁ : Measurable fun ζ : ℂ × ℂ ↦ ENNReal.ofReal (rho ζ.1 ^ 2) * ‖H 0 0 ζ‖ₑ :=

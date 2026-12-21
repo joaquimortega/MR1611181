@@ -6,7 +6,6 @@ Authors: Joaquim Ortega-Cerdà
 module
 
 public import ZeroSetsBidisk.Operators.ForelliRudin
-import TauCeti.MeasureTheory.Integral.SchurTest
 import TauCeti.MeasureTheory.Function.Lp.LIntegralRpow
 import TauCeti.MeasureTheory.Measure.Prod
 
@@ -149,7 +148,7 @@ theorem lintegral_rpow_prod_fst_le {X Y : Type*} [MeasurableSpace X] [Measurable
 
 /-- An operator bounded on `Lᵖ(ν)`, acting on the second variable, is bounded on `Lᵖ(μ × ν)`. -/
 theorem lintegral_rpow_prod_snd_le {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    {μ : Measure X} {ν : Measure Y} [SFinite μ] [SFinite ν] {T : (Y → ℝ≥0∞) → Y → ℝ≥0∞} {p : ℝ}
+    {μ : Measure X} {ν : Measure Y} [SFinite ν] {T : (Y → ℝ≥0∞) → Y → ℝ≥0∞} {p : ℝ}
     {C : ℝ≥0∞} (hT : ∀ g, AEMeasurable g ν → ∫⁻ y, T g y ^ p ∂ν ≤ C * ∫⁻ y, g y ^ p ∂ν)
     {G : X × Y → ℝ≥0∞} (hG : AEMeasurable G (μ.prod ν)) :
     ∫⁻ z, T (fun y ↦ G (z.1, y)) z.2 ^ p ∂μ.prod ν ≤ C * ∫⁻ z, G z ^ p ∂μ.prod ν := by
@@ -337,7 +336,7 @@ theorem lintegral_bKer_col_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) :
   calc _ = ∫⁻ z in disc, ENNReal.ofReal (rho w) *
         ENNReal.ofReal (rho z ^ (-s) / ‖1 - conj z * w‖ ^ 3) := by
         refine setLIntegral_congr_fun measurableSet_disc fun z hz ↦ ?_
-        have _ := rho_pos hz
+        have := rho_pos hz
         rw [bKer, ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul hρw.le,
           norm_one_sub_comm w z]
         congr 1; ring
@@ -359,7 +358,7 @@ theorem lintegral_pKer_row_le {s : ℝ} (hs0 : 0 < s) (hs1 : s < 1) :
     (by push_cast; linarith)
   refine ⟨C, fun z hz ↦ (le_of_eq ?_).trans ((h z hz).trans (le_of_eq ?_))⟩
   · refine setLIntegral_congr_fun measurableSet_disc fun w hw ↦ ?_
-    have _ := rho_pos hw
+    have := rho_pos hw
     rw [pKer, ← ENNReal.ofReal_mul (by positivity)]
     congr 1; ring
   · congr 3; push_cast; ring
@@ -474,7 +473,7 @@ theorem lintegral_pKer_rpow_le {p : ℝ} (hp : 1 < p) :
     (fun _ h0 h1 ↦ lintegral_pKer_col_le h0 h1) hp
 
 /-- Averages over the discs `D_z(r)` are bounded on `Lᵖ(D)`, `1 ≤ p < ∞`; a.e. measurable `g`. -/
-theorem lintegral_average_rpow_le' {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
+theorem lintegral_average_rpow_le {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     ∃ C : ℝ≥0, ∀ g : ℂ → ℝ≥0∞, AEMeasurable g (volume.restrict disc) →
       ∫⁻ z in disc, (ENNReal.ofReal ((rho z ^ 2)⁻¹) * ∫⁻ w in pdisc r z, g w) ^ p ≤
         C * ∫⁻ z in disc, g z ^ p := by
@@ -531,7 +530,7 @@ theorem lintegral_average_rpow_le_fst {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 
       ∫⁻ z in (bidisc : Set (ℂ × ℂ)),
         (ENNReal.ofReal ((rho z.1 ^ 2)⁻¹) * ∫⁻ w in pdisc r z.1, G (w, z.2)) ^ p ≤
         C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p := by
-  obtain ⟨C, h⟩ := lintegral_average_rpow_le' hp hr0 hr1
+  obtain ⟨C, h⟩ := lintegral_average_rpow_le hp hr0 hr1
   refine ⟨C, fun G hG ↦ ?_⟩
   rw [restrict_bidisc] at hG ⊢
   exact lintegral_rpow_prod_fst_le
@@ -543,7 +542,7 @@ theorem lintegral_average_rpow_le_snd {p : ℝ} (hp : 1 ≤ p) {r : ℝ} (hr0 : 
       ∫⁻ z in (bidisc : Set (ℂ × ℂ)),
         (ENNReal.ofReal ((rho z.2 ^ 2)⁻¹) * ∫⁻ w in pdisc r z.2, G (z.1, w)) ^ p ≤
         C * ∫⁻ z in (bidisc : Set (ℂ × ℂ)), G z ^ p := by
-  obtain ⟨C, h⟩ := lintegral_average_rpow_le' hp hr0 hr1
+  obtain ⟨C, h⟩ := lintegral_average_rpow_le hp hr0 hr1
   refine ⟨C, fun G hG ↦ ?_⟩
   rw [restrict_bidisc] at hG ⊢
   exact lintegral_rpow_prod_snd_le
